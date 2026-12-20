@@ -1,5 +1,5 @@
 // TGVM : garde l'application en cache (hors ligne) et isole Forge pour qu'elle utilise tous les cœurs.
-const CACHE = "tgvm-site-3.2b";
+const CACHE = "tgvm-site-3.2c";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -15,7 +15,8 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const hit = await caches.match(q, { ignoreSearch: true });
     const net = fetch(q).then(r => { if (r && r.status === 200 && r.type === "basic") { const c = r.clone(); caches.open(CACHE).then(k => k.put(q, c)); } return r; }).catch(() => hit);
-    const r = hit || await net;
+    // les pages s'ouvrent d'abord depuis Internet (toujours la dernière version), le cache sert hors ligne
+    const r = (q.mode === "navigate" ? (await net) || hit : hit || await net);
     if (!r) return Response.error();
     return forgeDoc ? coi(r) : r;
   })());
