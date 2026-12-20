@@ -47,7 +47,7 @@ function saveAll() {
   for (const jb of jobs.values()) if (!convs.includes(jb.c)) convs.unshift(jb.c);
   convs = convs.filter(c => c.turns.length || c === conv); convs.sort((a, b) => b.t - a.t);
   store.set('cur', conv.id);
-  for (;;) { try { localStorage.setItem('forge.convs', JSON.stringify(convs)); break; } catch (e) { if (convs.length > 1) convs.pop(); else break; } }   // si le stockage est plein, on retire le plus ancien
+  for (;;) { try { localStorage.setItem('forge.convs', JSON.stringify(convs)); break; } catch (e) { if (typeof toast === 'function') toast('⚠️ Mémoire de Forge pleine : le plus ancien projet a été retiré. Pense à « Exporter » dans Projets.'); if (convs.length > 1) convs.pop(); else break; } }   // si le stockage est plein, on retire le plus ancien
 }
 let speed = store.get(LOCAL ? 'lspeed' : 'speed', LOCAL ? 'petit' : 'default'); if (!API_MODEL_OK(speed)) speed = LOCAL ? 'petit' : 'default';
 function API_MODEL_OK(s) { return LOCAL ? !!LOCAL_M[s] : ['quick', 'default', 'complex', 'fable'].includes(s); }
@@ -485,7 +485,7 @@ async function send(auto) {
   pending = []; drawAtts();
   $('inp').value = ''; autosize();
   if (conv.partial) { conv.turns.push({ role: 'assistant', content: conv.partial }); delete conv.partial; }
-  turns.push({ role: 'user', content, shown: text, files: names }); saveAll();
+  turns.push({ role: 'user', content, shown: text, files: names }); saveAll(); try { localStorage.removeItem('forge.draft.' + conv.id); } catch (e) { }
   addMsg('user', text, names);
   const job = { c: conv, text, names, images, auto, shown: '', ctl: new AbortController(), state: 'queue' };
   jobs.set(conv.id, job);
@@ -544,14 +544,17 @@ $('send').onclick = () => send();
 $('stop').onclick = () => { const j = jobs.get(conv.id); if (!j) return; j.ctl.abort(); if (j.state === 'queue') { const i = queue.indexOf(j); if (i >= 0) queue.splice(i, 1); jobs.delete(conv.id); conv.turns.pop(); saveAll(); if (j.b) j.b.closest('.m').remove(); const m = [...$('msgs').querySelectorAll('.m.u')].pop(); if (m) m.remove(); syncUI(); } };
 addEventListener('beforeunload', e => { if (jobs.size) { e.preventDefault(); e.returnValue = ''; } });
 const autosize = () => { const t = $('inp'); t.style.height = 'auto'; t.style.height = Math.min(200, t.scrollHeight) + 'px'; };
-$('inp').addEventListener('input', autosize);
+$('inp').addEventListener('input', () => { autosize(); try { localStorage.setItem('forge.draft.' + conv.id, $('inp').value); } catch (e) { } });
+function loadDraft() { let d = ''; try { d = localStorage.getItem('forge.draft.' + conv.id) || ''; } catch (e) { } $('inp').value = d; autosize(); }
+addEventListener('pagehide', () => { try { saveAll(); } catch (e) { } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) try { saveAll(); } catch (e) { } });
 $('inp').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
 function openConv(c) {
   const oj = jobs.get(conv.id); if (oj) detachView(oj);
   saveAll(); conv = c; turns = c.turns; lastHtml = c.lastHtml || ''; pending = []; drawAtts(); delete c.unread;
   $('msgs').querySelectorAll('.m').forEach(m => m.remove()); $('empty').hidden = turns.length > 0;
   restore(); store.set('cur', conv.id); $('projs').hidden = true;
-  const nj = jobs.get(c.id); if (nj) attachView(nj);
+  const nj = jobs.get(c.id); if (nj) attachView(nj); loadDraft();
   syncUI();
   if (!lastHtml) { const f = $('stage').querySelector('iframe'); if (f) f.remove(); $('ph').hidden = false; $('ptitle').textContent = 'Aperçu'; }
 }
@@ -597,7 +600,7 @@ function restore() { let lastB = null; for (const t of turns) { const bb = addMs
   if (conv.partial && !jobs.has(conv.id)) { const b = addMsg('assistant', conv.partial); const p = document.createElement('p'); p.className = 'err'; p.innerHTML = '⏸ Forge a été fermé pendant qu’il écrivait. Ce qui était écrit est gardé. <button class="btn red">Continuer</button>'; b.appendChild(p);
     p.querySelector('button').onclick = () => { $('inp').value = 'Continue exactement là où tu t’es arrêté, sans répéter ce qui est déjà écrit. Si c’était du code HTML, renvoie le fichier COMPLET.'; send(); }; }
   $('msgs').scrollTop = 1e9; }
-restore(); saveAll();
+restore(); saveAll(); loadDraft();
 
 // --- dictée à la voix et installation (dans Claude)
 let dict = null, listening = false, baseText = '';
