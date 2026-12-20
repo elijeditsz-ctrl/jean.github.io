@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_EXT = !!(window.chrome && chrome.runtime && chrome.runtime.id);
 const LOCAL = !!window.FORGE_LOCAL;   // Forge Libre : modèle libre sur l'ordinateur, sans Claude
+const INSTANT = [['tgv', /\b(tgv|trains?|métro|rails?)\b/i, 'TGV Express'], ['snake', /\b(snake|serpent)\b/i, 'Snake'], ['pong', /\bpong\b/i, 'Pong'],
+  ['casse', /(casse.?briques?|breakout|arkanoid)/i, 'Casse-briques'], ['plateforme', /(plate.?formes?|platformer|mario)/i, 'Plateforme'], ['tir', /(tir spatial|shoot.?em|space invaders?|vaisseau|shmup)/i, 'Tir spatial']];
 const LOCAL_M = {
   petit: { id: 'Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC', n: 'Qwen2.5-Coder 1,5 B', go: '1 Go', txt: 'Petit : rapide, 4 Go de RAM suffisent, pour les petits jeux' },
   moyen: { id: 'Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC', n: 'Qwen2.5-Coder 3 B', go: '2 Go', txt: 'Moyen : meilleur code, demande environ 8 Go de RAM' },
@@ -58,8 +60,8 @@ $('speed').onclick = e => { const b = e.target.closest('button'); if (b) setSpee
 setSpeed(speed);
 
 const IDEAS = ["Un Pong à deux joueurs au clavier", "Un Tetris complet avec niveaux, score et pièce suivante", "Un Snake avec un score et une vitesse qui augmente", "Un casse-briques avec bonus, particules et 10 niveaux", "Explique-moi la différence entre let, const et var en JavaScript"];
-$('ideas').innerHTML = IDEAS.map((t, i) => `<button class="idea" data-i="${i}">${esc(t)}</button>`).join('');
-$('ideas').onclick = e => { const b = e.target.closest('.idea'); if (b) { $('inp').value = IDEAS[b.dataset.i]; send(); } };
+$('ideas').innerHTML = '<p class="instT">⚡ Jeux prêts en 1 seconde</p><div class="instR">' + INSTANT.map(x => `<button class="idea inst" data-q="Fais-moi un jeu ${esc(x[2])}">${esc(x[2])}</button>`).join('') + '</div><p class="instT">Ou demande à l’IA</p>' + IDEAS.map((t, i) => `<button class="idea" data-i="${i}">${esc(t)}</button>`).join('');
+$('ideas').onclick = e => { const b = e.target.closest('.idea'); if (b) { $('inp').value = b.dataset.q || IDEAS[b.dataset.i]; send(); } };
 
 // ================================================================ fichiers joints
 let pending = [];   // {name, kind:'text'|'image', text?, blob?, note?}
@@ -414,6 +416,17 @@ async function callModel(input, images, onText, signal) {
 }
 const ERR = { not_granted: "Tu n'as pas autorisé Forge à utiliser Claude. Recharge la page pour réessayer.", rate_limited: "Limite d'utilisation atteinte pour l'instant. Réessaie un peu plus tard.", session_expired: 'Reconnecte-toi à Claude, puis réessaie.', refused: "Je ne peux pas aider avec cette demande. Reformule-la autrement.", sampling_disabled: "Claude n'est pas disponible pour ce compte.", prompt_too_large: 'La conversation ou les fichiers sont trop longs : clique sur « Nouveau » ou joins moins de fichiers.', no_key: 'Ajoute ta clé API Anthropic ci-dessous pour commencer.', no_net: "Impossible de télécharger le modèle : vérifie ta connexion Internet (seul le premier lancement en a besoin), puis renvoie ton message.", no_gpu: "Pas de puce graphique utilisable (WebGPU) ici : choisis « Moteur : Processeur » sous la zone de texte, Forge marchera sur le processeur (plus lent).", image_rejected: 'Une image a été refusée (format ou taille). Essaie une autre image.', images_unavailable: "Les images ne sont pas disponibles ici : envoie plutôt du texte ou un PDF." };
 
+// Jeux instantanés : pour une demande simple d'un jeu connu, Forge donne tout de suite un jeu complet et testé (0 seconde),
+// puis l'IA s'occupe des modifications demandées ensuite.
+async function instantFor(text) {
+  if (store.get('instant', true) === false || text.length > 220) return null;
+  if (turns.some(t => t.role === 'assistant' && /```html/i.test(t.content))) return null;   // un jeu existe déjà : c'est une modification
+  if (!/\b(jeu|jeux|game|fais|fait|faire|crée|cree|créer|creer|génère|genere|code|veux|voudrais)\b/i.test(text) && text.length > 40) return null;
+  const m = INSTANT.find(x => x[1].test(text)); if (!m) return null;
+  try { const r = await fetch('instant/' + m[0] + '.html'); if (!r.ok) return null; const code = (await r.text()).trim();
+    return '⚡ **' + m[2] + ' : prêt tout de suite** (jeu intégré à Forge, sans attendre l’IA). Joue dans l’aperçu, puis demande-moi des changements : « ajoute des niveaux », « change les couleurs », « rends-le plus difficile »…\n\n```html\n' + code + '\n```'; }
+  catch (e) { return null; }
+}
 async function send(auto) {
   if (auto !== true) autoFixN = 0;
   if (listening && dict) { try { await dict.stop(); } catch (e) { } }
@@ -434,7 +447,8 @@ async function send(auto) {
   onLoad = r => P.loading(r);
   const paint = () => { raf = 0; renderLive(b, shown, P); scrollEnd(); };
   try {
-    const r = await callModel(buildInput(), images, t => { shown = t; if (!raf) raf = requestAnimationFrame(paint); }, ctl.signal);
+    const inst = (auto !== true && !names.length) ? await instantFor(text) : null;
+    const r = inst ? { text: inst, by: 'Forge ⚡ instantané' } : await callModel(buildInput(), images, t => { shown = t; if (!raf) raf = requestAnimationFrame(paint); }, ctl.signal);
     if (raf) cancelAnimationFrame(raf);
     shown = r.text;
     const html = parts(shown).filter(p => p.t === 'code' && p.done && isHtml(p)).pop();
@@ -528,6 +542,10 @@ if (!IS_EXT && window.claude && window.claude.use) claude.use('downloads').then(
 if (!IS_EXT && window.claude && window.claude.use) {
   claude.use('sample').then(s => { if (s) { sample = s; setMode('claude'); } else setMode('api'); }).catch(() => setMode('api'));
 } else setMode(LOCAL ? 'local' : 'api');
+if (!IS_EXT && !window.studio && /^https?:$/.test(location.protocol) && /\/forge\//.test(location.pathname)) {
+  const a = document.createElement('a'); a.className = 'btn home'; a.href = '../'; a.textContent = '← Accueil'; a.title = 'Revenir à TGVM Studio';
+  const top = document.querySelector('.top'); top.insertBefore(a, top.firstChild);
+}
 if (LOCAL) {
   $('engSel').value = store.get('eng', 'auto');
   $('engSel').onchange = () => { store.set('eng', $('engSel').value); setSpeed(speed); };

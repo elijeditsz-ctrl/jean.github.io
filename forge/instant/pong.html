@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Pong</title><style>html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;touch-action:none;font-family:system-ui,sans-serif}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W=0,H=0,S=1;
+function resize(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.min(W,H)/600}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault();onKey&&onKey(e.key)});addEventListener('keyup',e=>{keys[e.key]=false});
+let state='titre',score=0,best=0,last=performance.now(),tt=0;try{best=+localStorage.getItem('best_'+document.title)||0}catch(e){}
+function saveBest(){if(score>best){best=score;try{localStorage.setItem('best_'+document.title,best)}catch(e){}}}
+function txt(t,x,y,sz,c,al){ctx.fillStyle=c||'#fff';ctx.font='700 '+Math.round(sz*S)+'px system-ui,sans-serif';ctx.textAlign=al||'center';ctx.fillText(t,x,y)}
+function screen(title,sub,hint){ctx.fillStyle='rgba(5,8,20,.72)';ctx.fillRect(0,0,W,H);txt(title,W/2,H/2-40*S,54,'#ffd23f');txt(sub,W/2,H/2+10*S,22,'#fff');txt(hint,W/2,H/2+50*S,16,'#9fb0c8')}
+const parts=[];function boom(x,y,c,n){for(let i=0;i<(n||16);i++){const a=Math.random()*6.28,v=(60+Math.random()*220)*S;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+Math.random()*.4,c})}}
+function drawParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*S*dt;p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=Math.min(1,p.l*2);ctx.fillStyle=p.c;ctx.fillRect(p.x-3*S,p.y-3*S,6*S,6*S)}ctx.globalAlpha=1}
+let onKey=null;
+// Pong : contre l'ordinateur, le premier à 7 gagne
+let py=0,ay=0,bx=0,by=0,vx=0,vy=0,ps=0,as=0,win='';const PH=()=>90*S,PW=()=>14*S;
+function serve(d){bx=W/2;by=H/2;const a=(Math.random()*.8-.4);const v=420*S;vx=Math.cos(a)*v*d;vy=Math.sin(a)*v}
+function reset(){ps=0;as=0;score=0;py=H/2;ay=H/2;serve(1);state='jeu'}
+onKey=k=>{if((k===' '||k==='Enter'||k==='r'||k==='R')&&state!=='jeu')reset()};
+addEventListener('pointerdown',e=>{if(state!=='jeu')reset()});addEventListener('pointermove',e=>{if(state==='jeu')py=e.clientY});
+function update(dt){const sp=520*S*dt;if(keys.ArrowUp||keys.z||keys.w)py-=sp;if(keys.ArrowDown||keys.s)py+=sp;py=Math.max(PH()/2,Math.min(H-PH()/2,py));
+ ay+=Math.max(-360*S*dt,Math.min(360*S*dt,(by-ay)*.9));ay=Math.max(PH()/2,Math.min(H-PH()/2,ay));
+ bx+=vx*dt;by+=vy*dt;if(by<10*S||by>H-10*S){vy=-vy;by=Math.max(10*S,Math.min(H-10*S,by))}
+ const hit=(x,y,d)=>{if(Math.abs(bx-x)<PW()&&Math.abs(by-y)<PH()/2+8*S&&Math.sign(vx)===d){vx=-vx*1.06;vy+=(by-y)*4;boom(bx,by,'#4fe3ff',10)}};hit(40*S,py,-1);hit(W-40*S,ay,1);
+ if(bx<-20){as++;boom(20,by,'#ff4d4d',20);serve(1)}if(bx>W+20){ps++;score=ps;boom(W-20,by,'#7ee08f',20);serve(-1)}
+ if(ps>=7||as>=7){win=ps>=7?'GAGNÉ !':'PERDU !';score=ps*10;saveBest();state='fin'}}
+function draw(dt){ctx.fillStyle='#0b1020';ctx.fillRect(0,0,W,H);ctx.fillStyle='#26344d';for(let y=10;y<H;y+=34*S)ctx.fillRect(W/2-3*S,y,6*S,18*S);
+ txt(ps,W/2-70*S,80*S,56,'#7ee08f');txt(as,W/2+70*S,80*S,56,'#ff4d4d');ctx.fillStyle='#fff';ctx.fillRect(40*S-PW()/2,py-PH()/2,PW(),PH());ctx.fillRect(W-40*S-PW()/2,ay-PH()/2,PW(),PH());
+ if(state==='jeu'){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(bx,by,9*S,0,7);ctx.fill()}drawParts(dt);
+ if(state==='titre')screen('PONG','Contre l’ordinateur, le premier à 7 gagne','↑ ↓ ou glisse le doigt · Espace pour jouer');
+ if(state==='fin')screen(win,ps+' à '+as,'R, Espace ou touche l’écran pour rejouer')}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tt+=dt;if(state==='jeu')update(dt);draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>

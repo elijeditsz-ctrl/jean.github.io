@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tir spatial</title><style>html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;touch-action:none;font-family:system-ui,sans-serif}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W=0,H=0,S=1;
+function resize(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.min(W,H)/600}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault();onKey&&onKey(e.key)});addEventListener('keyup',e=>{keys[e.key]=false});
+let state='titre',score=0,best=0,last=performance.now(),tt=0;try{best=+localStorage.getItem('best_'+document.title)||0}catch(e){}
+function saveBest(){if(score>best){best=score;try{localStorage.setItem('best_'+document.title,best)}catch(e){}}}
+function txt(t,x,y,sz,c,al){ctx.fillStyle=c||'#fff';ctx.font='700 '+Math.round(sz*S)+'px system-ui,sans-serif';ctx.textAlign=al||'center';ctx.fillText(t,x,y)}
+function screen(title,sub,hint){ctx.fillStyle='rgba(5,8,20,.72)';ctx.fillRect(0,0,W,H);txt(title,W/2,H/2-40*S,54,'#ffd23f');txt(sub,W/2,H/2+10*S,22,'#fff');txt(hint,W/2,H/2+50*S,16,'#9fb0c8')}
+const parts=[];function boom(x,y,c,n){for(let i=0;i<(n||16);i++){const a=Math.random()*6.28,v=(60+Math.random()*220)*S;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+Math.random()*.4,c})}}
+function drawParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*S*dt;p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=Math.min(1,p.l*2);ctx.fillStyle=p.c;ctx.fillRect(p.x-3*S,p.y-3*S,6*S,6*S)}ctx.globalAlpha=1}
+let onKey=null;
+// Tir spatial : détruis les vagues d'ennemis, évite leurs tirs
+let sx=0,shots=[],foes=[],eshots=[],stars=[],wave=0,lives=3,cool=0,inv=0,touchX=null;
+for(let i=0;i<120;i++)stars.push({x:Math.random(),y:Math.random(),z:.3+Math.random()});
+function spawnWave(){wave++;const n=5+wave*2;for(let i=0;i<n;i++)foes.push({x:(i%8+1)*W/9,y:-40*S-Math.floor(i/8)*60*S,t:Math.random()*6,hp:wave>3&&i%4===0?3:1,big:wave>3&&i%4===0})}
+function reset(){sx=W/2;shots=[];foes=[];eshots=[];wave=0;lives=3;score=0;inv=0;spawnWave();state='jeu'}
+onKey=k=>{if((k===' '||k==='Enter'||k==='r'||k==='R')&&state!=='jeu')reset()};
+addEventListener('pointerdown',e=>{if(state!=='jeu')reset();touchX=e.clientX});addEventListener('pointermove',e=>{if(touchX!==null)touchX=e.clientX});addEventListener('pointerup',()=>touchX=null);
+function update(dt){const SY=H-70*S;if(keys.ArrowLeft||keys.q||keys.a)sx-=520*S*dt;if(keys.ArrowRight||keys.d)sx+=520*S*dt;if(touchX!==null)sx+=(touchX-sx)*Math.min(1,dt*12);sx=Math.max(20*S,Math.min(W-20*S,sx));
+ inv=Math.max(0,inv-dt);if((cool-=dt)<=0&&(keys[' ']||touchX!==null||true)){cool=.22;shots.push({x:sx,y:SY-24*S})}
+ for(const s of shots)s.y-=760*S*dt;shots=shots.filter(s=>s.y>-20&&!s.dead);
+ for(const f of foes){f.t+=dt;f.y+=(f.y<120*S+((f.x*7)%160)*S?90:12)*S*dt;f.x+=Math.sin(f.t*1.5)*60*S*dt;if(Math.random()<dt*(.12+wave*.04))eshots.push({x:f.x,y:f.y+16*S});
+  for(const s of shots)if(!s.dead&&Math.abs(s.x-f.x)<(f.big?30:20)*S&&Math.abs(s.y-f.y)<(f.big?26:18)*S){s.dead=1;if(--f.hp<=0){f.dead=1;score+=f.big?50:10;boom(f.x,f.y,f.big?'#ff9f1c':'#ff4d4d',f.big?30:16)}}
+  if(f.y>H+30*S)f.dead=1;if(!f.dead&&inv<=0&&Math.abs(f.x-sx)<30*S&&Math.abs(f.y-SY)<30*S){f.dead=1;hurt()}}
+ foes=foes.filter(f=>!f.dead);for(const e of eshots){e.y+=300*S*dt;if(inv<=0&&Math.abs(e.x-sx)<16*S&&Math.abs(e.y-SY)<20*S){e.dead=1;hurt()}}eshots=eshots.filter(e=>e.y<H+10&&!e.dead);
+ if(!foes.length){score+=wave*20;spawnWave()}}
+function hurt(){lives--;inv=1.5;boom(sx,H-70*S,'#4fe3ff',28);if(lives<=0){state='fin';saveBest()}}
+function draw(dt){ctx.fillStyle='#05060f';ctx.fillRect(0,0,W,H);for(const s of stars){s.y=(s.y+dt*.08*s.z)%1;ctx.fillStyle='rgba(255,255,255,'+s.z*.8+')';ctx.fillRect(s.x*W,s.y*H,2*s.z*S,2*s.z*S)}
+ ctx.fillStyle='#7ee08f';for(const s of shots)ctx.fillRect(s.x-2*S,s.y-10*S,4*S,14*S);ctx.fillStyle='#ff9f1c';for(const e of eshots)ctx.fillRect(e.x-3*S,e.y-6*S,6*S,12*S);
+ for(const f of foes){const r=(f.big?28:18)*S;ctx.fillStyle=f.big?'#ff9f1c':'#d94a8c';ctx.beginPath();ctx.moveTo(f.x,f.y+r);ctx.lineTo(f.x-r,f.y-r*.6);ctx.lineTo(f.x,f.y-r*.2);ctx.lineTo(f.x+r,f.y-r*.6);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(f.x-3*S,f.y-2*S,6*S,6*S)}
+ const SY=H-70*S;if(state!=='titre'&&!(inv>0&&Math.floor(tt*12)%2)){ctx.fillStyle='#4fe3ff';ctx.beginPath();ctx.moveTo(sx,SY-26*S);ctx.lineTo(sx-22*S,SY+18*S);ctx.lineTo(sx,SY+8*S);ctx.lineTo(sx+22*S,SY+18*S);ctx.fill();ctx.fillStyle='#ff9f1c';ctx.fillRect(sx-5*S,SY+10*S,10*S,6*S+Math.random()*8*S)}
+ drawParts(dt);txt('Score '+score,16*S,36*S,24,'#fff','left');txt('Vague '+wave,W/2,36*S,20,'#9fb0c8');txt('❤'.repeat(Math.max(0,lives)),W-16*S,36*S,24,'#ff4d4d','right');
+ if(state==='titre')screen('TIR SPATIAL','Le vaisseau tire tout seul','← → ou glisse le doigt · Espace pour jouer');
+ if(state==='fin')screen('VAISSEAU DÉTRUIT','Score '+score+' · vague '+wave+' · record '+best,'R, Espace ou touche l’écran pour rejouer')}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tt+=dt;if(state==='jeu')update(dt);draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>
