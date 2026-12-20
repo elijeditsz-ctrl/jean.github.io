@@ -43,6 +43,8 @@ let turns = conv.turns;
 let busy = false, ctl = null, sample = null, mode = 'wait', lastHtml = conv.lastHtml || '', imgOk = false, downloads = null;
 function saveAll() {
   conv.turns = turns; conv.lastHtml = lastHtml; conv.t = Date.now(); if (turns.length) conv.title = titleOf(turns);
+  if (!convs.includes(conv)) convs.unshift(conv);   // un nouveau projet n'était jamais ajouté à la liste : il n'était pas sauvegardé
+  for (const jb of jobs.values()) if (!convs.includes(jb.c)) convs.unshift(jb.c);
   convs = convs.filter(c => c.turns.length || c === conv); convs.sort((a, b) => b.t - a.t);
   store.set('cur', conv.id);
   for (;;) { try { localStorage.setItem('forge.convs', JSON.stringify(convs)); break; } catch (e) { if (convs.length > 1) convs.pop(); else break; } }   // si le stockage est plein, on retire le plus ancien
@@ -280,9 +282,10 @@ function showPrev(on) { $('app').classList.toggle('showPrev', on); if (on && hid
 $('toPrev').onclick = () => showPrev(true); $('toChat').onclick = () => showPrev(false);
 
 // ================================================================ appel du modèle
-function buildInput() {
-  let lastCode = -1; turns.forEach((t, i) => { if (t.role === 'assistant' && /```html/.test(t.content)) lastCode = i; });
-  let msgs = turns.map((t, i) => (t.role === 'assistant' && i !== lastCode) ? { role: t.role, content: t.content.replace(/```[\s\S]*?(```|$)/g, '```\n[ancien code omis]\n```') } : { role: t.role, content: t.content });
+function buildInput(ts) {
+  ts = ts || turns;
+  let lastCode = -1; ts.forEach((t, i) => { if (t.role === 'assistant' && /```html/.test(t.content)) lastCode = i; });
+  let msgs = ts.map((t, i) => (t.role === 'assistant' && i !== lastCode) ? { role: t.role, content: t.content.replace(/```[\s\S]*?(```|$)/g, '```\n[ancien code omis]\n```') } : { role: t.role, content: t.content });
   const size = () => msgs.reduce((n, t) => n + t.content.length, 0);
   while (msgs.length > 2 && size() > 200000) msgs.splice(0, 2);
   if (size() > 230000) { const l = msgs[msgs.length - 1]; l.content = l.content.slice(0, 230000) + '\n[… tronqué]'; }
@@ -356,7 +359,7 @@ async function localSummary(eng, dropped, cid) {
   }
   return base.text;
 }
-async function callModel(input, images, onText, signal) {
+async function callModel(input, images, onText, signal, cid) {
   if (mode === 'local') {
     const eng = await localEngine(speed);
     // le petit modèle a une mémoire courte : instructions + derniers messages, ~11 000 caractères au plus.
@@ -373,7 +376,7 @@ async function callModel(input, images, onText, signal) {
     const dropped = all.slice(0, all.length - msgs.length);
     let summary = '';
     // le résumé coûte une génération de plus : on ne le fait que pour les projets de jeu
-    if (game && dropped.length) { try { summary = await localSummary(eng, dropped, conv ? conv.id : 'x'); } catch (e) { summary = ''; } }
+    if (game && dropped.length) { try { summary = await localSummary(eng, dropped, cid || (conv ? conv.id : 'x')); } catch (e) { summary = ''; } }
     const sys = (game ? LOCAL_RULES : LOCAL_GEN) + (summary ? '\n\nRésumé de ce qui a déjà été fait dans ce projet :\n' + summary : '');
     const used = Math.ceil((sys.length + msgs.reduce((n, m) => n + m.content.length, 0)) / 3.2);
     const maxTok = game ? Math.max(800, 8000 - used) : Math.max(400, Math.min(2000, 6000 - used));
@@ -418,21 +421,62 @@ const ERR = { not_granted: "Tu n'as pas autorisé Forge à utiliser Claude. Rech
 
 // Jeux instantanés : pour une demande simple d'un jeu connu, Forge donne tout de suite un jeu complet et testé (0 seconde),
 // puis l'IA s'occupe des modifications demandées ensuite.
-async function instantFor(text) {
+async function instantFor(text, ts) {
+  ts = ts || turns;
   if (store.get('instant', true) === false || text.length > 220) return null;
-  if (turns.some(t => t.role === 'assistant' && /```html/i.test(t.content))) return null;   // un jeu existe déjà : c'est une modification
+  if (ts.some(t => t.role === 'assistant' && /```html/i.test(t.content))) return null;   // un jeu existe déjà : c'est une modification
   if (!/\b(jeu|jeux|game|fais|fait|faire|crée|cree|créer|creer|génère|genere|code|veux|voudrais)\b/i.test(text) && text.length > 40) return null;
   const m = INSTANT.find(x => x[1].test(text)); if (!m) return null;
   try { const r = await fetch('instant/' + m[0] + '.html'); if (!r.ok) return null; const code = (await r.text()).trim();
     return '⚡ **' + m[2] + ' : prêt tout de suite** (jeu intégré à Forge, sans attendre l’IA). Joue dans l’aperçu, puis demande-moi des changements : « ajoute des niveaux », « change les couleurs », « rends-le plus difficile »…\n\n```html\n' + code + '\n```'; }
   catch (e) { return null; }
 }
+// ================================================================ plusieurs projets en même temps
+// Chaque projet a sa propre tâche. Sur l'ordinateur (modèle libre), une seule tâche calcule à la fois et les autres
+// attendent leur tour automatiquement ; avec l'API, jusqu'à 3 tournent ensemble. Une tâche continue quand tu changes
+// de projet, de fenêtre ou d'appli ; son texte est sauvegardé au fur et à mesure.
+const jobs = new Map(), queue = []; let running = 0, wake = null; const TITLE0 = document.title;
+const LIMIT = () => mode === 'local' ? 1 : 3;
+function toast(msg, cid) {
+  let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.innerHTML = esc(msg) + (cid ? ' <button class="btn">Ouvrir</button>' : ''); t.className = 'on';
+  if (cid) t.querySelector('button').onclick = () => { const c = convs.find(x => x.id === cid); if (c) openConv(c); t.className = ''; };
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.className = ''; }, 9000);
+}
+function persist() {
+  if (!convs.includes(conv)) convs.unshift(conv); for (const jb of jobs.values()) if (!convs.includes(jb.c)) convs.unshift(jb.c);
+  for (;;) { try { localStorage.setItem('forge.convs', JSON.stringify(convs)); break; } catch (e) { const i = convs.map(c => !jobs.has(c.id) && c !== conv).lastIndexOf(true); if (i >= 0) convs.splice(i, 1); else break; } }
+}
+async function keepAwake() {
+  try { if (jobs.size && !wake && navigator.wakeLock && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    if (!jobs.size && wake) { await wake.release(); wake = null; } } catch (e) { }
+}
+document.addEventListener('visibilitychange', keepAwake);
+function syncUI() {
+  const j = jobs.get(conv.id); busy = !!j; ctl = j ? j.ctl : null;
+  $('send').hidden = busy; $('stop').hidden = !busy;
+  let q = $('qInfo'); if (!q) { q = document.createElement('div'); q.id = 'qInfo'; const c = document.querySelector('.comp'); c.parentNode.insertBefore(q, c); }
+  const others = [...jobs.values()].filter(x => x.c !== conv);
+  q.hidden = !others.length;
+  if (others.length) q.innerHTML = '⏳ Forge travaille aussi sur ' + others.map(x => '<a href="#" data-id="' + esc(x.c.id) + '">« ' + esc(x.c.title.slice(0, 30)) + ' »</a>' + (x.state === 'queue' ? ' (en attente)' : '')).join(', ') + '. Tu peux continuer ici.';
+  q.onclick = ev => { const a = ev.target.closest('a[data-id]'); if (a) { ev.preventDefault(); const c = convs.find(x => x.id === a.dataset.id); if (c) openConv(c); } };
+  document.title = jobs.size ? '⏳ Forge (' + jobs.size + ')' : TITLE0;
+  keepAwake();
+}
+// branche la bulle de réponse d'une tâche sur l'écran (quand son projet est affiché)
+function attachView(job) {
+  const b = addMsg('assistant', ''); job.b = b;
+  if (job.state === 'queue') { job.P = null; b.innerHTML = '<p class="wait">⌛ En attente : Forge finit d’abord un autre projet. Ta demande partira toute seule.</p>'; }
+  else { job.P = Progress(b, job.names.length > 0); if (job.shown) renderLive(b, job.shown, job.P); }
+  scrollEnd();
+}
+function detachView(job) { if (job.P) job.P.stop(); job.P = null; job.b = null; }
 async function send(auto) {
   if (auto !== true) autoFixN = 0;
   if (listening && dict) { try { await dict.stop(); } catch (e) { } }
   let text = $('inp').value.trim(); baseText = '';
   const ready = pending.filter(a => a.kind === 'text' || a.kind === 'image');
-  if ((!text && !ready.length) || busy || mode === 'wait') return;
+  if ((!text && !ready.length) || jobs.has(conv.id) || mode === 'wait') return;
   if (pending.some(a => a.kind === 'wait')) { $('inp').placeholder = 'Lecture des fichiers… attends une seconde'; return; }
   if (mode === 'api' && !store.get('key', '')) { $('keyBox').classList.add('on'); $('keyIn').focus(); return; }
   if (!text) text = 'Regarde ces fichiers et dis-moi ce que tu peux en faire.';
@@ -440,53 +484,88 @@ async function send(auto) {
   for (const a of ready) { names.push(a.name); if (a.kind === 'image') { images.push(a.blob); content += `\n\n[Image jointe : ${a.name}]`; } else content += `\n\n--- Fichier joint : ${a.name} ---\n\`\`\`\n${a.text}\n\`\`\``; }
   pending = []; drawAtts();
   $('inp').value = ''; autosize();
+  if (conv.partial) { conv.turns.push({ role: 'assistant', content: conv.partial }); delete conv.partial; }
   turns.push({ role: 'user', content, shown: text, files: names }); saveAll();
-  addMsg('user', text, names); const b = addMsg('assistant', ''); const P = Progress(b, names.length > 0); scrollEnd();
-  busy = true; $('send').hidden = true; $('stop').hidden = false; ctl = new AbortController();
-  let shown = '', raf = 0;
-  onLoad = r => P.loading(r);
-  const paint = () => { raf = 0; renderLive(b, shown, P); scrollEnd(); };
-  try {
-    const inst = (auto !== true && !names.length) ? await instantFor(text) : null;
-    const r = inst ? { text: inst, by: 'Forge ⚡ instantané' } : await callModel(buildInput(), images, t => { shown = t; if (!raf) raf = requestAnimationFrame(paint); }, ctl.signal);
-    if (raf) cancelAnimationFrame(raf);
-    shown = r.text;
-    const html = parts(shown).filter(p => p.t === 'code' && p.done && isHtml(p)).pop();
-    const progEl = b.querySelector('.prog'); P.finish(true, !!html, r.by, parts(shown).some(p => p.t === 'code'));
-    render(b, shown); if (progEl) { const keep = progEl.cloneNode(true); keep.querySelector('.tail').hidden = true; b.prepend(keep); }
-    if (r.truncated) b.insertAdjacentHTML('beforeend', '<p class="err">Réponse coupée (trop longue). Écris « continue » ou demande une version plus courte.</p>');
-    turns.push({ role: 'assistant', content: shown }); saveAll();
-    if (html) { addChips(b); loadPreview(html.v); if (matchMedia('(max-width:820px)').matches) { const nb = document.createElement('p'); nb.innerHTML = '<button class="btn red">▶ Jouer au jeu</button>'; nb.firstChild.onclick = () => showPrev(true); b.appendChild(nb); } }
-  } catch (e) {
-    if (raf) cancelAnimationFrame(raf); P.stop();
-    let code = e && e.code; const partial = (e && e.text) || shown;
-    if (LOCAL && !code && /fetch|network/i.test(String((e && e.message) || e))) code = 'no_net';
-    if (code === 'cancelled' || (e && (e.name === 'AbortError' || /abort/i.test(e.message || ''))) && ctl && ctl.signal.aborted) { render(b, partial); b.insertAdjacentHTML('beforeend', '<p class="err">Arrêté.</p>'); if (partial) { turns.push({ role: 'assistant', content: partial }); saveAll(); } }
-    else { if (LOCAL && !code) console.error(e); render(b, partial); b.insertAdjacentHTML('beforeend', '<p class="err">' + esc(ERR[code] || ('Erreur : ' + ((e && e.message) || String(e || 'connexion interrompue')).slice(0, 300) + (LOCAL ? ' — si la mémoire manque, choisis un modèle plus petit.' : '. Tu peux renvoyer ton message.'))) + '</p>'); if (!partial) { turns.pop(); saveAll(); } else { turns.push({ role: 'assistant', content: partial }); saveAll(); } }
-  } finally { busy = false; $('send').hidden = false; $('stop').hidden = true; $('inp').focus(); }
+  addMsg('user', text, names);
+  const job = { c: conv, text, names, images, auto, shown: '', ctl: new AbortController(), state: 'queue' };
+  jobs.set(conv.id, job);
+  // jeu instantané : pas besoin du modèle, il part tout de suite sans attendre les autres projets
+  job.inst = (auto !== true && !names.length) ? await instantFor(text, conv.turns) : null;
+  if (job.inst) { runJob(job); return; }
+  queue.push(job);
+  if (running >= LIMIT()) attachView(job);
+  syncUI(); pump();
 }
-$('send').onclick = () => send(); $('stop').onclick = () => ctl && ctl.abort();
+function pump() {
+  while (running < LIMIT() && queue.length) { const job = queue.shift(); if (job.ctl.signal.aborted) continue; running++; runJob(job).finally(() => { running--; pump(); }); }
+}
+async function runJob(job) {
+  const c = job.c; job.state = 'run';
+  if (c === conv) { if (job.b) { job.b.closest('.m').remove(); } attachView(job); }
+  syncUI();
+  let raf = 0, lastSave = 0;
+  const paint = () => { raf = 0; if (job.b && job.P) { renderLive(job.b, job.shown, job.P); if (c === conv) scrollEnd(); } };
+  onLoad = r => job.P && job.P.loading(r);
+  const finishTurn = content => { c.turns.push({ role: 'assistant', content }); delete c.partial; c.t = Date.now(); c.title = titleOf(c.turns); if (c === conv) saveAll(); else persist(); };
+  try {
+    const r = job.inst ? { text: job.inst, by: 'Forge ⚡ instantané' } : await callModel(buildInput(c.turns), job.images, t => {
+      job.shown = t; if (!raf) raf = requestAnimationFrame(paint);
+      if (Date.now() - lastSave > 3000) { lastSave = Date.now(); c.partial = t; persist(); }   // sauvegarde en cours de route
+    }, job.ctl.signal, c.id);
+    if (raf) cancelAnimationFrame(raf);
+    const shown = job.shown = r.text;
+    const html = parts(shown).filter(p => p.t === 'code' && p.done && isHtml(p)).pop();
+    if (html) c.lastHtml = html.v;
+    finishTurn(shown);
+    if (job.b) {
+      const b = job.b, progEl = b.querySelector('.prog'); if (job.P) job.P.finish(true, !!html, r.by, parts(shown).some(p => p.t === 'code'));
+      render(b, shown); if (progEl) { const keep = progEl.cloneNode(true); keep.querySelector('.tail').hidden = true; b.prepend(keep); }
+      if (r.truncated) b.insertAdjacentHTML('beforeend', '<p class="err">Réponse coupée (trop longue). Écris « continue » ou demande une version plus courte.</p>');
+      if (html) { addChips(b); if (matchMedia('(max-width:820px)').matches) { const nb = document.createElement('p'); nb.innerHTML = '<button class="btn red">▶ Jouer au jeu</button>'; nb.firstChild.onclick = () => showPrev(true); b.appendChild(nb); } }
+    }
+    if (html && c === conv) loadPreview(html.v);
+    if (c !== conv) { c.unread = 1; persist(); toast('✅ Forge a fini « ' + c.title.slice(0, 40) + ' »', c.id); }
+    else if (document.hidden) toast('✅ Forge a fini « ' + c.title.slice(0, 40) + ' »');
+  } catch (e) {
+    if (raf) cancelAnimationFrame(raf); if (job.P) job.P.stop();
+    let code = e && e.code; const partial = (e && e.text) || job.shown;
+    if (LOCAL && !code && /fetch|network/i.test(String((e && e.message) || e))) code = 'no_net';
+    const b = job.b;
+    if (job.ctl.signal.aborted && (code === 'cancelled' || (e && (e.name === 'AbortError' || /abort/i.test(e.message || ''))))) { if (b) { render(b, partial); b.insertAdjacentHTML('beforeend', '<p class="err">Arrêté.</p>'); } if (partial) finishTurn(partial); else { delete c.partial; c === conv ? saveAll() : persist(); } }
+    else {
+      if (LOCAL && !code) console.error(e);
+      if (b) { render(b, partial); b.insertAdjacentHTML('beforeend', '<p class="err">' + esc(ERR[code] || ('Erreur : ' + ((e && e.message) || String(e || 'connexion interrompue')).slice(0, 300) + (LOCAL ? ' — si la mémoire manque, choisis un modèle plus petit.' : '. Tu peux renvoyer ton message.'))) + '</p>'); }
+      if (!partial) { c.turns.pop(); delete c.partial; c === conv ? saveAll() : persist(); } else finishTurn(partial);
+      if (c !== conv) toast('⚠️ Problème dans « ' + c.title.slice(0, 40) + ' »', c.id);
+    }
+  } finally { jobs.delete(c.id); detachView(job); syncUI(); if (c === conv) $('inp').focus(); }
+}
+$('send').onclick = () => send();
+$('stop').onclick = () => { const j = jobs.get(conv.id); if (!j) return; j.ctl.abort(); if (j.state === 'queue') { const i = queue.indexOf(j); if (i >= 0) queue.splice(i, 1); jobs.delete(conv.id); conv.turns.pop(); saveAll(); if (j.b) j.b.closest('.m').remove(); const m = [...$('msgs').querySelectorAll('.m.u')].pop(); if (m) m.remove(); syncUI(); } };
+addEventListener('beforeunload', e => { if (jobs.size) { e.preventDefault(); e.returnValue = ''; } });
 const autosize = () => { const t = $('inp'); t.style.height = 'auto'; t.style.height = Math.min(200, t.scrollHeight) + 'px'; };
 $('inp').addEventListener('input', autosize);
 $('inp').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
 function openConv(c) {
-  if (busy) ctl.abort();
-  saveAll(); conv = c; turns = c.turns; lastHtml = c.lastHtml || ''; pending = []; drawAtts();
+  const oj = jobs.get(conv.id); if (oj) detachView(oj);
+  saveAll(); conv = c; turns = c.turns; lastHtml = c.lastHtml || ''; pending = []; drawAtts(); delete c.unread;
   $('msgs').querySelectorAll('.m').forEach(m => m.remove()); $('empty').hidden = turns.length > 0;
   restore(); store.set('cur', conv.id); $('projs').hidden = true;
+  const nj = jobs.get(c.id); if (nj) attachView(nj);
+  syncUI();
   if (!lastHtml) { const f = $('stage').querySelector('iframe'); if (f) f.remove(); $('ph').hidden = false; $('ptitle').textContent = 'Aperçu'; }
 }
 $('newBtn').onclick = () => { const c = { id: 'p' + Date.now(), title: 'Nouveau projet', t: Date.now(), turns: [], lastHtml: '' }; convs.unshift(c); openConv(c); };
 function drawProjs() {
   const list = convs.filter(c => c.turns.length || c === conv);
   $('pjList').innerHTML = list.map(c => { const d = new Date(c.t); const n = c.turns.filter(t => t.role === 'user').length;
-    return `<div class="pj ${c === conv ? 'cur' : ''}" data-id="${esc(c.id)}"><div>${esc(c.title)}<small>${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · ${n} message${n > 1 ? 's' : ''}${c.lastHtml ? ' · jeu' : ''}</small></div><button class="del" data-id="${esc(c.id)}">Supprimer</button></div>`; }).join('') || '<p>Aucun projet pour l\'instant.</p>';
+    return `<div class="pj ${c === conv ? 'cur' : ''}" data-id="${esc(c.id)}"><div>${esc(c.title)}<small>${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · ${n} message${n > 1 ? 's' : ''}${c.lastHtml ? ' · jeu' : ''}${jobs.has(c.id) ? (jobs.get(c.id).state === 'queue' ? ' · ⌛ en attente' : ' · ⏳ en cours') : c.unread ? ' · ✅ nouveau' : c.partial ? ' · ⏸ interrompu' : ''}</small></div><button class="del" data-id="${esc(c.id)}">Supprimer</button></div>`; }).join('') || '<p>Aucun projet pour l\'instant.</p>';
 }
 $('projBtn').onclick = () => { saveAll(); drawProjs(); $('pjNote').textContent = ''; $('projs').hidden = !$('projs').hidden; };
 $('pjClose').onclick = () => { $('projs').hidden = true; };
 $('pjList').onclick = e => {
   const del = e.target.closest('.del');
-  if (del) { if (del.dataset.ok) { convs = convs.filter(c => c.id !== del.dataset.id); if (conv.id === del.dataset.id) { const c = convs[0] || { id: 'p' + Date.now(), title: 'Nouveau projet', t: Date.now(), turns: [], lastHtml: '' }; if (!convs.length) convs.push(c); openConv(c); $('projs').hidden = false; } saveAll(); drawProjs(); } else { del.dataset.ok = 1; del.textContent = 'Confirmer ?'; } return; }
+  if (del) { if (del.dataset.ok) { const dj = jobs.get(del.dataset.id); if (dj) { dj.ctl.abort(); const qi = queue.indexOf(dj); if (qi >= 0) queue.splice(qi, 1); } convs = convs.filter(c => c.id !== del.dataset.id); if (conv.id === del.dataset.id) { const c = convs[0] || { id: 'p' + Date.now(), title: 'Nouveau projet', t: Date.now(), turns: [], lastHtml: '' }; if (!convs.length) convs.push(c); openConv(c); $('projs').hidden = false; } saveAll(); drawProjs(); } else { del.dataset.ok = 1; del.textContent = 'Confirmer ?'; } return; }
   const p = e.target.closest('.pj'); if (p) { const c = convs.find(x => x.id === p.dataset.id); if (c) openConv(c); }
 };
 $('expBtn').onclick = async () => { saveAll(); const d = new Date(); const ok = await saveFile('Forge_sauvegarde_' + d.toISOString().slice(0, 10) + '.json', JSON.stringify({ forge: 1, convs }, null, 0), 'application/json'); $('pjNote').textContent = ok ? 'Sauvegarde exportée. Garde ce fichier : « Importer » le recharge sur n\'importe quel appareil.' : "L'export a été refusé."; };
@@ -514,7 +593,10 @@ function setMode(m) {
   }
 }
 // restaure la conversation
-function restore() { let lastB = null; for (const t of turns) { const bb = addMsg(t.role, t.role === 'user' ? (t.shown || t.content) : t.content, t.files); if (t.role === 'assistant' && /```html/.test(t.content)) lastB = bb; } if (lastB) addChips(lastB); if (lastHtml) loadPreview(lastHtml); $('msgs').scrollTop = 1e9; }
+function restore() { let lastB = null; for (const t of turns) { const bb = addMsg(t.role, t.role === 'user' ? (t.shown || t.content) : t.content, t.files); if (t.role === 'assistant' && /```html/.test(t.content)) lastB = bb; } if (lastB) addChips(lastB); if (lastHtml) loadPreview(lastHtml);
+  if (conv.partial && !jobs.has(conv.id)) { const b = addMsg('assistant', conv.partial); const p = document.createElement('p'); p.className = 'err'; p.innerHTML = '⏸ Forge a été fermé pendant qu’il écrivait. Ce qui était écrit est gardé. <button class="btn red">Continuer</button>'; b.appendChild(p);
+    p.querySelector('button').onclick = () => { $('inp').value = 'Continue exactement là où tu t’es arrêté, sans répéter ce qui est déjà écrit. Si c’était du code HTML, renvoie le fichier COMPLET.'; send(); }; }
+  $('msgs').scrollTop = 1e9; }
 restore(); saveAll();
 
 // --- dictée à la voix et installation (dans Claude)
@@ -543,7 +625,7 @@ if (!IS_EXT && window.claude && window.claude.use) {
   claude.use('sample').then(s => { if (s) { sample = s; setMode('claude'); } else setMode('api'); }).catch(() => setMode('api'));
 } else setMode(LOCAL ? 'local' : 'api');
 if (!IS_EXT && !window.studio && /^https?:$/.test(location.protocol) && /\/forge\//.test(location.pathname)) {
-  const a = document.createElement('a'); a.className = 'btn home'; a.href = '../'; a.textContent = '← Accueil'; a.title = 'Revenir à TGVM Studio';
+  const a = document.createElement('a'); a.className = 'btn home'; a.href = '../'; a.onclick = ev => { if (jobs.size) { ev.preventDefault(); window.open('../', '_blank'); toast('Forge continue de travailler ici. L’accueil s’est ouvert dans une autre fenêtre.'); } }; a.textContent = '← Accueil'; a.title = 'Revenir à TGVM Studio';
   const top = document.querySelector('.top'); top.insertBefore(a, top.firstChild);
 }
 if (LOCAL) {
@@ -554,6 +636,6 @@ if (LOCAL) {
   hasGpu().then(() => setSpeed(speed));
   // le modèle déjà téléchargé est rechargé tout de suite en arrière-plan : la première réponse arrive plus vite
   const warm = store.get('warm', '');
-  if (warm) setTimeout(async () => { if (busy || engine) return; const k = await pickKind(); if (warm === k + ':' + speed) { const t = $('speedTxt').textContent; $('speedTxt').textContent = 'Préparation du modèle…'; try { await localEngine(speed); } catch (e) { } $('speedTxt').textContent = t; } }, 1500);
+  if (warm) setTimeout(async () => { if (jobs.size || engine) return; const k = await pickKind(); if (warm === k + ':' + speed) { const t = $('speedTxt').textContent; $('speedTxt').textContent = 'Préparation du modèle…'; try { await localEngine(speed); } catch (e) { } $('speedTxt').textContent = t; } }, 1500);
 } else { const s = document.querySelector('.eng'); if (s) s.hidden = true; }
 }
