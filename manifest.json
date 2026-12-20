@@ -1,0 +1,26 @@
+{
+  "name": "TGV M — Le Monde",
+  "short_name": "TGV M",
+  "description": "Jeu 3D de trains et de villes. Fonctionne hors ligne.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#2a2622",
+  "theme_color": "#2a2622",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
