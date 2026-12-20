@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infos et documents</title><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#2a2622"><link rel="icon" type="image/png" href="../icon-192.png">
+<style>:root{--bg:#0b1220;--card:#131d30;--line:#26344d;--txt:#eef3fb;--muted:#9fb0c8;--rose:#e0307f;--cyan:#33d6ff}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+body{padding:18px 16px 40px}main{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+a{color:var(--cyan)}h1{margin:0;font-size:clamp(24px,4vw,34px)}h2{margin:10px 0 0;font-size:19px}.muted{color:var(--muted)}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.back{background:var(--card);border:1px solid var(--line);color:var(--txt);text-decoration:none;border-radius:999px;padding:8px 14px;font-weight:700}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;color:#fff;background:var(--rose)}.btn.alt{background:transparent;border:1px solid var(--line);color:var(--txt)}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+</style>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){})</script><style>pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;color:var(--muted)}li{margin:6px 0;line-height:1.5}</style></head><body><main><div class="top"><a class="back" href="../">← Accueil</a><h1>Infos et documents</h1></div><section class="card"><h2>En bref</h2><ul>
+<li><b>8 éditions</b> du jeu, toutes dans l’appli : Chromebook, ULTIME, ULTRA-Chrome, Mac, Gamer-Pro, Mobile, Gratuite, v15.</li>
+<li><b>Jeu en ligne</b>, places par salon : 2 en gratuit, 4 Essentielle, 8 Premium, 16 Collector, 20 Créateur.</li>
+<li><b>Sauvegarde</b> : le jeu enregistre ta partie tout seul toutes les 15 secondes et quand tu fermes. Forge enregistre chaque projet tout seul.</li>
+<li><b>Forge Libre 3</b> : l’IA qui code sur ton ordinateur, 6 jeux prêts en 1 seconde, plusieurs projets en même temps.</li></ul></section>
+<section class="card"><h2>Documents</h2><ul><li><a href="docs/DOSSIER-RESTE-A-FAIRE-3.2.pdf" target="_blank" rel="noopener">Ce qu’il reste à faire (3.2)</a></li><li><a href="docs/DOSSIER-FINAL-3.1.pdf" target="_blank" rel="noopener">Dossier final 3.1</a></li><li><a href="docs/PLAN-TGVM-v3.pdf" target="_blank" rel="noopener">Plan TGVM v3</a></li><li><a href="docs/repliques-tous-personnages.txt" target="_blank" rel="noopener">Répliques de tous les personnages</a></li></ul></section>
+<section class="card"><h2>Lisez-moi complet</h2><pre>TGV M — Le Monde 3.1 · édition complète
+jeu/            les 8 éditions (ouvrir le fichier .html dans Chrome)
+videos/         tutoriel Full HD (6 min 36) + version courte
+documents/      dossier final 3.1, reste à faire, plan
+captures/       captures en pleine qualité (3.1, 13 trains, 3.0)
+code-source/    code du jeu (node build.js pour reconstruire)
+
+AJOUT : VERSIONS EXTENSION CHROME (Chromebook)
+- jeu/extensions-chrome/ : les versions extension Chrome (dossiers décompressés, prêts pour chrome://extensions &gt; Charger l&#x27;extension non empaquetée) des éditions ChromeOS, ULTIME-ChromeOS et ULTRA-ChromeOS, (les .zip en double ont été retirés pour la taille).
+- forge/ : Forge Libre, l&#x27;IA de code en HTML/extension (Forge_Libre.zip et dossier Forge_Libre), sans Claude ni abonnement.
+
+MISE À JOUR (décembre 2026)
+- Mon personnage : les changements de couleurs (peau, cheveux, haut, bas, chaussures) et de silhouette (costaud, mince) s&#x27;appliquent maintenant au modèle 3D TGVM détaillé.
+- Coiffure, barbe, lunettes, yeux, côté féminin, haut, shorts, bijoux : le jeu passe automatiquement sur le corps classique, où ces changements se voient. Le modèle 3D reste réactivable dans 🧍 Modèle 3D.
+- Jeu en ligne : mode « Par Internet » (relais public, à tester entre deux appareils) et mode « Même ordinateur (essai) ».
+- Forge Libre 2 (forge/Forge_v2) : correction automatique des erreurs du jeu, réponses plus rapides, mode général polyvalent.
+- Les extensions Chrome (jeu/extensions-chrome) et le code source (code-source) sont ceux de cette mise à jour.
+
+VIDÉO TUTORIEL 3.2 AVEC BANDE SON
+- videos/Tutoriel-video-TGVM-3.2-FullHD-son.mp4 : la vidéo Full HD avec musique par thème et effets d&#x27;impact (la 3.1 Full HD sans son a été retirée : même images que la 3.2 ; la version courte reste).
+- videos/bande-son/ : la musique (musique.flac, même qualité que le WAV, en plus léger) et le script qui la fabrique (make_music.py).
+
+
+MISE À JOUR 3.2 (20 décembre 2026)
+- L&#x27;APPLICATION TGVM STUDIO (appli web) : toutes les éditions du jeu + Forge dans une seule appli qui s&#x27;installe depuis Chrome.
+  Adresse : https://elijeditsz-ctrl.github.io/jean.github.io/  → ⋮ → Installer TGVM Studio. Marche hors ligne.
+  Le code qui fabrique le site est dans code-source/appli-web/make_site.py.
+- Jeu en ligne : places par salon : 2 en gratuit, 4 Essentielle, 8 Premium, 16 Collector, 20 Créateur. Tout le monde peut créer un salon.
+- Bouton « ⌂ Accueil » dans le jeu (appli web) pour revenir à l&#x27;accueil, aller dans Forge ou changer d&#x27;édition.
+- forge/Forge_v3 : Forge Libre 3
+  · marche aussi sans puce graphique (moteur Processeur) ;
+  · 6 jeux prêts en 1 seconde (TGV Express, Snake, Pong, Casse-briques, Plateforme, Tir spatial) ;
+  · plusieurs projets en même temps (file d&#x27;attente automatique), le travail continue quand tu changes de projet ;
+  · sauvegarde automatique de tous les projets et du message en cours, bouton « Continuer » si Forge a été fermé ;
+  · conversation qui défile correctement, bouton « ← Accueil ».
+  Forge_Libre et Forge_v2 restent pour mémoire.
+- documents/DOSSIER-RESTE-A-FAIRE-3.2.pdf : tout ce qu&#x27;il reste à faire.
+- Les applis Linux (.deb, TGVM Studio et TGV M Le Monde) sont livrées à part (trop lourdes pour ce zip).
+</pre></section></main></body></html>

@@ -20,6 +20,7 @@ h2{margin:0 0 12px;font-size:18px;color:var(--muted);font-weight:600}
 .ed:hover,.ed:focus-visible{border-color:var(--rose)}.ed span{color:var(--muted);font-size:14px;line-height:1.4}
 #inst{display:none;background:var(--rose);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer;align-self:flex-start;min-height:44px}
 footer{color:var(--muted);font-size:13px}
+.trois{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.mini .i{grid-row:span 2;font-size:30px}.mini span:last-child{color:var(--muted);font-size:14px}.mini:hover,.mini:focus-visible{border-color:var(--cyan)}
 </style></head><body><main>
 <header><h1>TGVM <span>Studio</span></h1><p class="sub">Toutes les éditions de TGV M — Le Monde et Forge, dans une seule application.</p></header>
 <button id="inst">Installer l’application</button>
@@ -27,11 +28,20 @@ footer{color:var(--muted);font-size:13px}
  <a class="card" href="chromebook/"><div class="i">🚄</div><b>TGV M — Le Monde</b><span>Ton monde 3D : villes, trains, pays, entreprises, jeu en ligne.</span><div class="go">Jouer</div></a>
  <a class="card forge" href="forge/forge.html"><div class="i">⚒️</div><b>Forge Libre 3</b><span>L’IA qui code tes jeux sur ton ordinateur, sans abonnement.</span><div class="go">Ouvrir Forge</div></a>
 </section>
+<section class="trois">
+ <a class="mini" href="galerie/"><span class="i">🎬</span><b>Galerie et vidéos</b><span>Tutoriels et captures du jeu</span></a>
+ <a class="mini" href="infos/"><span class="i">📘</span><b>Infos et documents</b><span>Dossiers, répliques, lisez-moi</span></a>
+ <a class="mini" href="fichiers/"><span class="i">🗂</span><b>Mes fichiers</b><span>Tes fichiers et sauvegardes, sur cet appareil</span></a>
+</section>
+<p id="save" class="sub"></p>
 <section><h2>Toutes les éditions du jeu</h2><div class="eds"><a class="ed" href="chromebook/"><b>Chromebook</b><span>L’édition normale, réglée pour les Chromebook.</span></a><a class="ed" href="ultime/"><b>ULTIME</b><span>Le plus de détails et d’effets. Pour un ordinateur puissant.</span></a><a class="ed" href="ultra/"><b>ULTRA-Chrome</b><span>Graphismes poussés dans Chrome.</span></a><a class="ed" href="mac/"><b>Mac</b><span>Réglée pour les Mac.</span></a><a class="ed" href="gamer-pro/"><b>Gamer-Pro</b><span>Pour les PC de jeu, images par seconde au maximum.</span></a><a class="ed" href="mobile/"><b>Mobile</b><span>Pour téléphone et tablette, commandes tactiles.</span></a><a class="ed" href="gratuite/"><b>Gratuite</b><span>La version gratuite, à partager.</span></a><a class="ed" href="v15/"><b>v15</b><span>L’ancienne version 15, plus légère.</span></a></div></section>
-<footer>Chaque édition marche hors ligne après la première ouverture. Forge télécharge son modèle la première fois. Pour revenir ici depuis un jeu : flèche ← en haut de la fenêtre.</footer>
+<footer>Chaque édition marche hors ligne après la première ouverture. Forge télécharge son modèle la première fois. Pour revenir ici depuis un jeu ou Forge : bouton ⌂ Accueil.</footer>
 </main>
+<script src="coffre.js"></script>
 <script>
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+(async function(){try{var C=TGVMCoffre;var p=await C.protect();await C.autoSnap();var t=C.saveInfo();var m=Math.round((Date.now()-t)/60000);
+document.getElementById("save").textContent=(t?"💾 Ta partie est enregistrée toute seule (dernière fois "+(m<1?"à l’instant":m<60?"il y a "+m+" min":m<1440?"il y a "+Math.round(m/60)+" h":"le "+new Date(t).toLocaleDateString("fr-FR"))+"). Copie de secours du jour faite.":"💾 Ta partie s’enregistrera toute seule dès que tu joues.")+(p?" Stockage protégé ✓":"")}catch(e){}})();
 var ev=null,b=document.getElementById("inst");
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;b.style.display="block"});
 b.onclick=function(){if(ev){ev.prompt();ev=null;b.style.display="none"}};

@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mes fichiers</title><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#2a2622"><link rel="icon" type="image/png" href="../icon-192.png">
+<style>:root{--bg:#0b1220;--card:#131d30;--line:#26344d;--txt:#eef3fb;--muted:#9fb0c8;--rose:#e0307f;--cyan:#33d6ff}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+body{padding:18px 16px 40px}main{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+a{color:var(--cyan)}h1{margin:0;font-size:clamp(24px,4vw,34px)}h2{margin:10px 0 0;font-size:19px}.muted{color:var(--muted)}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.back{background:var(--card);border:1px solid var(--line);color:var(--txt);text-decoration:none;border-radius:999px;padding:8px 14px;font-weight:700}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;color:#fff;background:var(--rose)}.btn.alt{background:transparent;border:1px solid var(--line);color:var(--txt)}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+</style>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){})</script><style>
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.small{font-size:14px}.err{color:#ff7a9a}
+input:not([type=file]),textarea{width:100%;font:inherit;color:var(--txt);background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.it{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;flex-wrap:wrap}
+.ic{font-size:24px}.nm{flex:1;min-width:160px;display:flex;flex-direction:column}.nm b{word-break:break-word}.nm small{color:var(--muted)}.acts{display:flex;gap:6px;flex-wrap:wrap}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--muted);margin-top:8px}.drop.on{border-color:var(--rose);color:var(--txt)}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#e0307f;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;max-width:92vw;z-index:9}
+#unlockF{display:flex;gap:8px}#unlockF input{margin:0}
+</style></head><body><main><div class="top"><a class="back" href="../">← Accueil</a><h1>Mes fichiers</h1></div><section class="card" id="lockScr" hidden><h2>🔒 Coffre verrouillé</h2><p class="muted">Tape ton mot de passe pour ouvrir tes fichiers.</p>
+<form id="unlockF" class="row"><input id="pw1" type="password" autocomplete="current-password" placeholder="Mot de passe"><button class="btn">Ouvrir</button></form><p id="unlockErr" class="err"></p></section>
+<div id="vault" hidden>
+<section class="card"><p id="stat" class="muted"></p>
+<p class="muted small">Tes fichiers restent seulement sur cet appareil, dans l’appli. Ils ne sont jamais mis en ligne, même si le site est public.</p>
+<div class="row">
+<label class="btn">+ Ajouter des fichiers<input id="pick" type="file" multiple hidden></label>
+<button class="btn alt" id="noteB">+ Note</button>
+<button class="btn alt" id="snapB">💾 Sauvegarder ma partie</button>
+<button class="btn alt" id="expB">⬇ Tout exporter</button>
+<label class="btn alt">⬆ Importer<input id="imp" type="file" accept=".json,.tgvm" hidden></label>
+<button class="btn alt" id="lockB">🔒 Mot de passe</button></div></section>
+<section class="card" id="noteBox" hidden><h2>Nouvelle note</h2><input id="noteT" placeholder="Titre (ex. : Mon code créateur)"><textarea id="noteC" rows="5" placeholder="Écris ici…"></textarea><div class="row"><button class="btn" id="noteOk">Enregistrer</button><button class="btn alt" id="noteX">Annuler</button></div></section>
+<section class="card" id="pwBox" hidden><h2>Mot de passe du coffre</h2><p class="muted small">Avec un mot de passe, tes fichiers sont chiffrés : personne ne peut les lire sans lui, même sur ton Chromebook. <b>Si tu l’oublies, ils sont perdus.</b></p>
+<input id="pwA" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe (laisser vide pour l’enlever)"><input id="pwB" type="password" autocomplete="new-password" placeholder="Répète le mot de passe"><div class="row"><button class="btn" id="pwOk">Valider</button><button class="btn alt" id="pwX">Annuler</button></div><p id="pwErr" class="err"></p></section>
+<section><h2>Mes fichiers</h2><div id="drop" class="drop">Glisse tes fichiers ici</div><div id="list"></div></section>
+<section><h2>Copies automatiques de ta partie</h2><p class="muted small">Une copie par jour de ta partie et de tes projets Forge, les 7 derniers jours.</p><div id="autoL"></div></section>
+</div>
+<div id="msg" hidden></div>
+<script src="../coffre.js"></script>
+<script>
+const C = TGVMCoffre, $ = id => document.getElementById(id); let key = null, salt = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.round(m / 60) + ' h' : 'le ' + new Date(t).toLocaleDateString('fr-FR'); };
+const size = n => n < 1024 ? n + ' o' : n < 1048576 ? Math.round(n / 1024) + ' Ko' : (n / 1048576).toFixed(1) + ' Mo';
+function say(t) { const m = $('msg'); m.textContent = t; m.hidden = false; clearTimeout(say.h); say.h = setTimeout(() => m.hidden = true, 6000); }
+const ICON = { partie: '💾', note: '📝', file: '📄' };
+async function bytesOf(r) { if (!r.enc) return new Uint8Array(await r.data.arrayBuffer()); return C.open_(key, r.d); }
+async function headOf(r) { if (!r.enc) return { name: r.name, type: r.type }; return JSON.parse(C.dec.decode(await C.open_(key, r.h))); }
+async function store(name, type, kind, bytes) {
+  const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), kind, size: bytes.length };
+  if (key) { rec.enc = true; rec.h = await C.seal(key, C.enc.encode(JSON.stringify({ name, type }))); rec.d = await C.seal(key, bytes); }
+  else { rec.name = name; rec.type = type; rec.data = new Blob([bytes], { type }); }
+  await C.put('files', rec);
+}
+async function draw() {
+  const sv = C.saveInfo(), prot = await C.protect(); let use = '';
+  try { const e = await navigator.storage.estimate(); use = ' · ' + size(e.usage || 0) + ' utilisés'; } catch (e) { }
+  $('stat').innerHTML = (sv ? '💾 Ta partie est enregistrée toute seule, dernière fois ' + ago(sv) + '.' : '💾 Pas encore de partie : ouvre le jeu, elle s’enregistre toute seule.') + '<br>' + (prot ? '✅ Stockage protégé : le Chromebook ne l’effacera pas tout seul' : '⚠️ Stockage non protégé : installe l’appli pour le protéger') + use + (key ? ' · 🔒 coffre chiffré' : '');
+  const fs = (await C.all('files')).sort((a, b) => b.t - a.t); let h = '';
+  for (const r of fs) { const hd = await headOf(r); r._h = hd;
+    h += `<div class="it" data-id="${r.id}"><span class="ic">${ICON[r.kind] || '📄'}</span><div class="nm"><b>${esc(hd.name)}</b><small>${size(r.size)} · ${ago(r.t)}${r.enc ? ' · 🔒' : ''}</small></div><div class="acts">
+      <button class="btn sm alt" data-a="open">Ouvrir</button><button class="btn sm alt" data-a="dl">Télécharger</button>${r.kind === 'partie' ? '<button class="btn sm" data-a="rest">Restaurer</button>' : ''}<button class="btn sm alt" data-a="del">Supprimer</button></div></div>`; }
+  $('list').innerHTML = h || '<p class="muted">Aucun fichier pour l’instant. Ajoute ton code créateur dans une note, ton générateur de codes, tes sauvegardes…</p>';
+  $('list').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; const id = b.closest('.it').dataset.id; const r = fs.find(x => x.id === id); act(b.dataset.a, r, b); };
+  const au = (await C.all('auto')).sort((a, b) => b.t - a.t);
+  $('autoL').innerHTML = au.map(a => `<div class="it" data-id="${a.id}"><span class="ic">🕘</span><div class="nm"><b>Copie du ${new Date(a.t).toLocaleDateString('fr-FR')}</b><small>${size(a.data.length)} · ${ago(a.t)}</small></div><div class="acts"><button class="btn sm" data-a="rest">Restaurer</button></div></div>`).join('') || '<p class="muted">La première copie se fera à ta prochaine visite de l’accueil.</p>';
+  $('autoL').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = au.find(x => x.id === b.closest('.it').dataset.id); restore(JSON.parse(a.data)); };
+}
+function restore(o) { if (!confirm('Remettre cette sauvegarde ? Ferme d’abord le jeu et Forge s’ils sont ouverts, sinon ils écraseront la sauvegarde.')) return; C.restoreSnap(o); say('✅ Sauvegarde remise. Ouvre le jeu : ta partie est revenue.'); draw(); }
+async function act(a, r, b) {
+  const bytes = await bytesOf(r), hd = r._h;
+  if (a === 'del') { if (b.dataset.ok) { await C.del('files', r.id); draw(); } else { b.dataset.ok = 1; b.textContent = 'Sûr ?'; } return; }
+  if (a === 'rest') { try { restore(JSON.parse(C.dec.decode(bytes))); } catch (e) { say('Ce fichier n’est pas une sauvegarde valide.'); } return; }
+  const url = URL.createObjectURL(new Blob([bytes], { type: hd.type || 'application/octet-stream' }));
+  if (a === 'dl') { const l = document.createElement('a'); l.href = url; l.download = hd.name; l.click(); }
+  else window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function addFiles(list) { for (const f of list) await store(f.name, f.type || 'application/octet-stream', 'file', new Uint8Array(await f.arrayBuffer())); say('✅ ' + list.length + ' fichier(s) ajouté(s).'); draw(); }
+$('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('on'); }; $('drop').ondragleave = () => $('drop').classList.remove('on');
+$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('on'); addFiles([...e.dataTransfer.files]); };
+$('noteB').onclick = () => { $('noteBox').hidden = false; $('noteT').focus(); }; $('noteX').onclick = () => $('noteBox').hidden = true;
+$('noteOk').onclick = async () => { const t = $('noteT').value.trim() || 'Note'; await store(t.replace(/[\\/:*?"<>|]/g, '-') + '.txt', 'text/plain;charset=utf-8', 'note', C.enc.encode($('noteC').value)); $('noteT').value = $('noteC').value = ''; $('noteBox').hidden = true; say('✅ Note enregistrée.'); draw(); };
+$('snapB').onclick = async () => { const d = new Date(); await store('Partie TGVM du ' + d.toLocaleDateString('fr-FR').replace(/\//g, '-') + ' ' + d.toTimeString().slice(0, 5).replace(':', 'h') + '.json', 'application/json', 'partie', C.enc.encode(JSON.stringify(C.snapshot()))); say('✅ Partie et projets Forge sauvegardés dans tes fichiers.'); draw(); };
+// export / import (un seul fichier .tgvm, chiffré si le coffre a un mot de passe)
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+$('expB').onclick = async () => {
+  const items = []; for (const r of await C.all('files')) { const hd = await headOf(r); items.push({ name: hd.name, type: hd.type, kind: r.kind, t: r.t, b: b64(await bytesOf(r)) }); }
+  let out = { v: 1, app: 'TGVM Studio', t: Date.now(), items, storage: C.snapshot() };
+  if (key) { const s = await C.seal(key, C.enc.encode(JSON.stringify(out))); out = { v: 1, app: 'TGVM Studio', lock: { salt: b64(salt), iv: b64(s.iv), ct: b64(s.ct) } }; }
+  const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' })); l.download = 'TGVM-mes-fichiers-' + new Date().toISOString().slice(0, 10) + '.tgvm'; l.click();
+  say(key ? '✅ Exporté (chiffré avec ton mot de passe).' : '✅ Exporté. Garde ce fichier en lieu sûr : il contient tout, sans mot de passe.');
+};
+$('imp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { let o = JSON.parse(await f.text());
+    if (o.lock) { const pw = prompt('Mot de passe de ce fichier :'); if (pw == null) return; const k = await C.deriveKey(pw, unb64(o.lock.salt)); o = JSON.parse(C.dec.decode(await C.open_(k, { iv: unb64(o.lock.iv), ct: unb64(o.lock.ct) }))); }
+    for (const it of o.items || []) await store(it.name, it.type, it.kind || 'file', unb64(it.b));
+    if (o.storage && confirm('Ce fichier contient aussi une sauvegarde de partie. La remettre maintenant ?')) C.restoreSnap(o.storage);
+    say('✅ Importé : ' + (o.items || []).length + ' fichier(s).'); draw(); } catch (err) { say('Impossible de lire ce fichier (mauvais mot de passe ?).'); } };
+// mot de passe
+$('lockB').onclick = () => { $('pwBox').hidden = false; $('pwA').focus(); }; $('pwX').onclick = () => $('pwBox').hidden = true;
+$('pwOk').onclick = async () => { const a = $('pwA').value, b = $('pwB').value; if (a !== b) { $('pwErr').textContent = 'Les deux mots de passe sont différents.'; return; }
+  const recs = []; for (const r of await C.all('files')) recs.push({ r, hd: await headOf(r), bytes: await bytesOf(r) });
+  if (a) { salt = crypto.getRandomValues(new Uint8Array(16)); key = await C.deriveKey(a, salt); await C.put('meta', { salt, check: await C.seal(key, C.enc.encode('ok')) }, 'lock'); }
+  else { key = null; salt = null; await C.del('meta', 'lock'); }
+  for (const x of recs) { await C.del('files', x.r.id); const rec = { id: x.r.id, t: x.r.t, kind: x.r.kind, size: x.bytes.length };
+    if (key) { rec.enc = true; rec.h = await C.seal(key, C.enc.encode(JSON.stringify(x.hd))); rec.d = await C.seal(key, x.bytes); } else { rec.name = x.hd.name; rec.type = x.hd.type; rec.data = new Blob([x.bytes], { type: x.hd.type }); }
+    await C.put('files', rec); }
+  $('pwA').value = $('pwB').value = ''; $('pwErr').textContent = ''; $('pwBox').hidden = true; say(a ? '🔒 Coffre protégé par mot de passe.' : 'Mot de passe enlevé.'); draw(); };
+$('unlockF').onsubmit = async e => { e.preventDefault(); const m = await C.getm('lock'); try { const k = await C.deriveKey($('pw1').value, m.salt); await C.open_(k, m.check); key = k; salt = m.salt; $('pw1').value = ''; $('lockScr').hidden = true; $('vault').hidden = false; draw(); } catch (err) { $('unlockErr').textContent = 'Mot de passe incorrect.'; } };
+(async () => { const m = await C.getm('lock'); if (m) { $('lockScr').hidden = false; $('pw1').focus(); } else { $('vault').hidden = false; draw(); } })();
+</script>
+</main></body></html>
