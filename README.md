@@ -1,5 +1,5 @@
-# TGV M — Le Monde
+# TGVM Studio
 
-Jeu 3D de trains et de villes, en appli web.
+Toutes les éditions de **TGV M — Le Monde** et **Forge Libre 3**, en une application web.
 
-Ouvre le site dans Chrome, puis menu ⋮ → **Installer TGV M** : le jeu s'ouvre ensuite comme une application, avec son icône, et marche hors ligne.
+Ouvre le site dans Chrome, puis ⋮ → **Installer** : l’application s’ouvre dans sa propre fenêtre et marche hors ligne.

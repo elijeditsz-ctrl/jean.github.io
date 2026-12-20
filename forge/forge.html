@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#2a2622">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(){return navigator.serviceWorker.ready}).then(function(){if(!self.crossOriginIsolated&&!sessionStorage.getItem("coi")){sessionStorage.setItem("coi","1");location.reload()}}).catch(function(){})}</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Libre 3 — IA qui code</title>
+<meta name="claude:search" content="Forge est un assistant de code en conversation : on lui raconte un jeu ou un programme, à l'écrit ou à la voix, on peut lui joindre des fichiers, il répond et écrit le code avec sa progression visible. Les jeux HTML qu'il écrit se lancent tout de suite dans un aperçu à côté du chat. Interface sobre en noir, blanc et rouge, comme un établi de programmeur.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE : un outil de travail net, sans décor. IDEA : un établi — la conversation à gauche, l'ouvrage (le jeu) à droite.
+   PICTURE : l'aperçu vivant du jeu. COLOUR and TYPE : blanc, noir, rouge signal ; Archivo large + JetBrains Mono.
+   LAYOUT : deux colonnes plein écran, empilées sur téléphone (chat puis aperçu en onglet). */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#e3e3e3,#262626);--soft:light-dark(#f5f5f5,#171717);--red:#e4002b;--code:light-dark(#f7f7f7,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow:hidden}
+button,textarea,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);height:100%}
+.chat{display:flex;flex-direction:column;border-right:3px solid var(--ink);height:100%}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.brand{white-space:nowrap;font-weight:800;font-stretch:112%;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+.brand i{width:14px;height:14px;background:var(--red);display:inline-block}
+.brand .v2{font-size:12px;background:var(--red);color:#fff;padding:1px 6px;letter-spacing:0}
+.fixbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:var(--red);color:#fff;font-weight:600;font-size:14px}
+.fixbar code{font:13px/1.3 'JetBrains Mono',monospace;background:rgba(0,0,0,.25);padding:2px 6px;word-break:break-word;max-width:100%}
+.fixbar .sp{flex:1}
+.fixbar .btn{border-color:#fff;color:#fff;min-height:36px}.fixbar .btn:hover{background:#fff;color:var(--red)}
+.top .sp{flex:1}
+.btn{border:1.5px solid var(--ink);background:transparent;padding:8px 13px;min-height:40px;border-radius:0;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{filter:brightness(1.1)}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mode{font-size:13px;color:var(--mut)}
+</style>
+<div class="app" id="app">
+<section class="chat">
+  <div class="top">
+    <div class="brand"><i></i>Forge Libre <span class="v2">3</span></div>
+    <span class="mode" id="mode">connexion…</span>
+    <span class="sp"></span>
+    <button class="btn" id="instBtn" hidden title="Installer Forge comme application sur l'ordinateur">Installer</button>
+    <button class="btn" id="projBtn" title="Tes projets sauvegardés">Projets</button>
+    <button class="btn" id="newBtn" title="Nouveau projet">Nouveau</button>
+    <button class="btn tabBtn" id="toPrev">Aperçu</button>
+  </div>
+<style>
+.msgs{flex:1;overflow-y:auto;padding:18px 18px 8px}
+.empty{max-width:560px;margin:6vh auto 0}
+.empty h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 14px;text-wrap:balance}
+.empty p{color:var(--mut);margin:0 0 18px}
+.ideas{display:grid;gap:8px}
+.idea{text-align:left;border:1px solid var(--line);background:var(--soft);padding:12px 14px;cursor:pointer;min-height:44px}
+.idea:hover{border-color:var(--ink)}
+.m{max-width:760px;margin:0 auto 18px}
+.m .who{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:3px}
+.m.u .body{background:var(--soft);border-left:3px solid var(--ink);padding:10px 14px;white-space:pre-wrap}
+.m.a .who{color:var(--red)}
+.body p{margin:.45em 0}.body h3{font-size:18px;margin:.8em 0 .3em}.body ul,.body ol{margin:.4em 0;padding-left:1.3em}
+.body code{font:14px/1.4 'JetBrains Mono',monospace;background:var(--code);padding:1px 5px}
+.blk{border:1.5px solid var(--ink);margin:10px 0;background:var(--code)}
+.blk .bar{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.blk .bar b{flex:1;font-weight:700}
+.blk .bar button{border:1px solid var(--line);background:var(--bg);padding:4px 10px;min-height:32px;cursor:pointer;font-weight:600;font-size:13px}
+.blk .bar button.run{background:var(--red);color:#fff;border-color:var(--red)}
+.blk pre{margin:0;padding:10px 12px;max-height:340px;overflow:auto;font:13px/1.45 'JetBrains Mono',monospace;white-space:pre}
+.blk.fold pre{max-height:0;padding:0 12px}
+.think{color:var(--mut);font-style:italic}
+.think::after{content:'';display:inline-block;width:8px;height:8px;background:var(--red);margin-left:8px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.err{color:var(--red);font-weight:600}
+</style>
+  <div class="projs" id="projs" hidden>
+    <div class="pj-head"><b>Tes projets</b><span>sauvegardés automatiquement dans ce navigateur</span></div>
+    <div id="pjList"></div>
+    <div class="pj-act"><button class="btn" id="expBtn">Exporter une sauvegarde</button><label class="btn">Importer<input type="file" id="impIn" accept=".json,application/json" hidden></label><button class="btn" id="pjClose">Fermer</button></div>
+    <div class="pj-note" id="pjNote"></div>
+  </div>
+  <div class="msgs" id="msgs">
+    <div class="empty" id="empty">
+      <h1>Dis-moi quoi coder. Forge écrit le jeu et le lance.</h1>
+      <p>Ton IA à toi : un modèle libre (Qwen2.5-Coder) qui tourne directement sur ton ordinateur. Pas de Claude, pas d'abonnement, rien à payer, et elle marche hors ligne une fois le modèle téléchargé. Elle est plus petite que Claude : demande des jeux simples et précis, puis améliore-les étape par étape.</p>
+      <div class="ideas" id="ideas"></div>
+      <p style="margin-top:14px;font-size:14px">Tu peux aussi joindre des fichiers (bouton « + Fichier », glisser-déposer ou coller) : code, texte, PDF, Word, tableaux CSV, images. Forge les lit et s'en sert.</p>
+    </div>
+  </div>
+<style>
+.comp{border-top:1px solid var(--line);padding:12px 18px 16px}
+.box{display:flex;gap:8px;align-items:flex-end;border:1.5px solid var(--ink);padding:8px}
+.box textarea{flex:1;border:0;background:transparent;resize:none;font-size:16px;line-height:1.45;max-height:200px;min-height:44px;outline:none;padding:4px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff;animation:pu 1.2s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:0 0 0 6px rgba(228,0,43,.25)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.chip{border:1px solid var(--ink);background:var(--bg);padding:6px 12px;min-height:38px;cursor:pointer;font-weight:600;font-size:14px}
+.chip:hover{background:var(--ink);color:var(--bg)}
+.chat{position:relative}
+.projs{position:absolute;left:0;right:0;top:69px;bottom:0;z-index:5;background:var(--bg);overflow-y:auto;padding:16px 18px}
+.pj-head{display:flex;flex-direction:column;margin-bottom:10px}.pj-head b{font-size:22px;font-stretch:112%}.pj-head span{color:var(--mut);font-size:14px}
+.pj{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:8px 8px 8px 12px;margin-bottom:6px;cursor:pointer;min-height:48px}
+.pj:hover{border-color:var(--ink)}.pj.cur{border:2px solid var(--red)}
+.pj div{flex:1}.pj small{display:block;color:var(--mut);font-size:13px}
+.pj button{border:1px solid var(--line);background:var(--bg);min-height:36px;padding:4px 10px;cursor:pointer}
+.pj-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pj-note{font-size:13px;color:var(--mut);margin-top:8px}
+.atts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.atts:empty{display:none}
+.att-c{display:flex;align-items:center;gap:6px;border:1px solid var(--ink);padding:3px 4px 3px 9px;font-size:13px;background:var(--soft);max-width:100%}
+.att-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}.att-c i{font-style:normal;color:var(--mut)}
+.att-c button{border:0;background:transparent;cursor:pointer;min-width:28px;min-height:28px;font-weight:800}
+.att{display:inline-flex;align-items:center;white-space:nowrap}
+.box.drop{outline:3px dashed var(--red);outline-offset:3px}
+.speed{display:inline-flex;border:1px solid var(--ink)}.speed button{border:0;background:transparent;padding:3px 10px;min-height:30px;cursor:pointer;font-size:13px;font-weight:700}
+.speed button.on{background:var(--ink);color:var(--bg)}
+.prog{border:1.5px solid var(--ink);padding:10px 12px;margin:6px 0 10px;background:var(--soft)}
+.prog ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.prog li{display:flex;gap:8px;align-items:center;color:var(--mut)}
+.prog li::before{content:'';width:12px;height:12px;border:2px solid currentColor;flex:none}
+.prog li.done{color:var(--ink)}.prog li.done::before{background:var(--ink);border-color:var(--ink)}
+.prog li.cur{color:var(--red);font-weight:700}.prog li.cur::before{border-color:var(--red);animation:bl 1s steps(2) infinite}
+.prog .bar2{height:6px;background:var(--line);margin-top:8px;overflow:hidden}.prog .bar2 i{display:block;height:100%;background:var(--red);transition:width .3s}
+.prog .st{font:13px/1.4 'JetBrains Mono',monospace;color:var(--mut);margin-top:6px}
+.tail{font:12px/1.4 'JetBrains Mono',monospace;color:var(--mut);white-space:pre;overflow:hidden;max-height:120px;border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
+.m.u .files{font-size:13px;color:var(--mut);margin-top:4px}
+.eng{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap}.eng select{background:var(--bg);color:inherit;border:1px solid var(--line);padding:2px 4px}
+.key{display:none;margin-top:10px;border:1.5px solid var(--red);padding:12px}
+.key.on{display:block}
+.key p{margin:0 0 8px;font-size:14px}
+.key .row{display:flex;gap:8px;flex-wrap:wrap}
+.key input,.key select{border:1px solid var(--line);background:var(--bg);padding:9px;min-height:44px;font-size:16px}
+.key input{flex:1;min-width:200px}
+</style>
+  <div class="comp">
+    <div class="key" id="keyBox">
+      <p><b>Mode fichier.</b> Ouverte seule sur ton ordinateur, Forge utilise l'API de Claude. Colle ta clé API Anthropic (elle reste dans ce navigateur) et choisis le modèle.</p>
+      <div class="row">
+        <input id="keyIn" type="password" placeholder="sk-ant-…" autocomplete="off">
+        <select id="modelIn"><option value="claude-opus-5-5">Claude Opus 5.5 (le plus fort)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (plus rapide)</option></select>
+        <button class="btn red" id="keySave">Enregistrer</button>
+      </div>
+    </div>
+    <div class="atts" id="atts"></div>
+    <div class="box" id="box">
+      <label class="btn att" title="Joindre des fichiers : code, texte, PDF, Word, images…">+ Fichier<input type="file" id="fileIn" multiple hidden></label>
+      <textarea id="inp" rows="1" placeholder="Raconte ton idée : « un jeu où je pilote un TGV qui doit éviter des obstacles… »"></textarea>
+      <button class="btn mic" id="mic" hidden title="Dicter à la voix">Parler</button>
+      <button class="btn red" id="send">Envoyer</button>
+      <button class="btn" id="stop" hidden>Stop</button>
+    </div>
+    <div class="hint"><span class="speed" id="speed" title="Choisis le modèle"><button data-s="quick">Haiku</button><button data-s="default">Sonnet</button><button data-s="complex">Opus</button><button data-s="fable">Fable</button></span><span id="speedTxt"></span><span class="eng"><label title="Où tourne l’IA">Moteur <select id="engSel"><option value="auto">Auto</option><option value="gpu">Puce graphique (rapide)</option><option value="cpu">Processeur (marche partout)</option></select></label> <label title="Forge corrige seule les erreurs du jeu (2 essais)"><input type="checkbox" id="autoFix"> Correction auto</label></span><span>Entrée : envoyer · glisse un fichier ici</span><span id="hintMode"></span></div>
+  </div>
+</section>
+<style>
+.prev{display:flex;flex-direction:column;height:100%;background:var(--soft)}
+.ptop{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.ptop h2{margin:0;font-size:18px;font-weight:800;font-stretch:112%;flex:1}
+.ptop .btn{min-height:36px;padding:6px 11px;font-size:14px}
+.stage{flex:1;position:relative;margin:16px;border:3px solid var(--ink);background:#000}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.ph{position:absolute;inset:0;display:grid;place-items:center;color:#bbb;text-align:center;padding:24px;background:repeating-linear-gradient(45deg,#111 0 14px,#161616 14px 28px)}
+.ph b{display:block;color:#fff;font-size:22px;font-stretch:112%;margin-bottom:6px}
+.tabBtn{display:none}
+@media(max-width:820px){
+  .ptop{flex-wrap:wrap;padding:10px 12px}.ptop h2{flex-basis:100%;font-size:16px}.ptop .btn{flex:1;font-size:13px;padding:6px 8px}.stage{margin:10px}
+  .app{grid-template-columns:1fr}.chat{border-right:0}
+  .prev{display:none}.app.showPrev .chat{display:none}.app.showPrev .prev{display:flex}
+  .tabBtn{display:inline-block}
+}
+</style>
+<section class="prev" id="prev">
+  <div class="ptop">
+    <h2 id="ptitle">Aperçu</h2>
+    <button class="btn" id="reload" title="Relancer le jeu">Relancer</button>
+    <button class="btn" id="copyCode">Copier le code</button>
+    <button class="btn" id="dl" hidden>Télécharger</button>
+    <button class="btn" id="full">Plein écran</button>
+    <button class="btn tabBtn" id="toChat">Chat</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="ph" id="ph"><div><b>Rien à lancer pour l'instant</b>Quand Forge écrit un jeu en HTML, il s'ouvre ici automatiquement.</div></div>
+  </div>
+</section>
+</div>
+
+<script src="config.js"></script><script src="forge.js"></script>
+
+</body>
+</html>

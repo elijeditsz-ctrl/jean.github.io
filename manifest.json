@@ -1,12 +1,12 @@
 {
-  "name": "TGV M — Le Monde",
-  "short_name": "TGV M",
-  "description": "Jeu 3D de trains et de villes. Fonctionne hors ligne.",
-  "start_url": "./index.html",
+  "name": "TGVM Studio",
+  "short_name": "TGVM",
+  "description": "TGV M — Le Monde (toutes les éditions) et Forge. Marche hors ligne.",
+  "id": "./",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#2a2622",
+  "background_color": "#0b1220",
   "theme_color": "#2a2622",
   "lang": "fr",
   "icons": [

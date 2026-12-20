@@ -1,12 +1,22 @@
-// Service worker : garde le jeu en cache pour qu'il marche hors ligne.
-const CACHE="tgvm-web-3.2";
-const CORE=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener("fetch",e=>{
-  if(e.request.method!=="GET")return;
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
-    const net=fetch(e.request).then(r=>{if(r&&r.status===200&&(r.type==="basic"||r.type==="cors")){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>hit);
-    return hit||net;
-  }));
+// TGVM : garde l'application en cache (hors ligne) et isole Forge pour qu'elle utilise tous les cœurs.
+const CACHE = "tgvm-site-3.2b";
+const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+function coi(r) {
+  if (!r || r.status === 0) return r;
+  const h = new Headers(r.headers); h.set("Cross-Origin-Opener-Policy", "same-origin"); h.set("Cross-Origin-Embedder-Policy", "credentialless");
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
+self.addEventListener("fetch", e => {
+  const q = e.request; if (q.method !== "GET") return;
+  const u = new URL(q.url); if (u.origin !== location.origin) return;
+  const forgeDoc = u.pathname.includes("/forge/") && (q.mode === "navigate" || q.destination === "document");
+  e.respondWith((async () => {
+    const hit = await caches.match(q, { ignoreSearch: true });
+    const net = fetch(q).then(r => { if (r && r.status === 200 && r.type === "basic") { const c = r.clone(); caches.open(CACHE).then(k => k.put(q, c)); } return r; }).catch(() => hit);
+    const r = hit || await net;
+    if (!r) return Response.error();
+    return forgeDoc ? coi(r) : r;
+  })());
 });
