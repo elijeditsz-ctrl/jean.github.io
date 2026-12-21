@@ -1,0 +1,8 @@
+# copie les sources de l'atelier dans le dépôt (sans secret ni captures) et publie
+set -e
+D=/home/claude/jean.github.io/atelier-src
+mkdir -p $D/new $D/tests
+cp build.py patches.py harness.py mont.py sync.sh $D/ ; cp new/*.js $D/new/ ; cp tests/*.py $D/tests/ 2>/dev/null || true
+cp *.py $D/ 2>/dev/null || true
+P="CREA-";P="${P}BYUK";if grep -rl "$P" $D /home/claude/jean.github.io --include=* -s | grep -v "/.git/"; then echo "SECRET TROUVÉ : arrêt"; exit 1; fi
+cd /home/claude/jean.github.io && git add -A && git commit -qm "${1:-atelier 3.3}" && git push -q origin HEAD 2>&1 | tail -2; git log --oneline | head -1
