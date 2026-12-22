@@ -12,4 +12,22 @@ PATCHES=[
  "G.add(new THREE.Mesh(mergeGeos(P[k]),m))}\n    if(SEATS.length)XSEAT.build(G,SEATS,c,kind);if(typeof XSEAT!=='undefined')XSEAT.extra(G,c,kind);\n    // écran d'information"),
 # métro : le nom de la station sur le quai se lisait à l'envers
 ("qt.wrapS=THREE.RepeatWrapping;qt.repeat.set(3,1);","qt.wrapS=THREE.RepeatWrapping;qt.repeat.set(-3,1);"),
+# T. troncs détaillés : écorce dessinée, pied évasé avec contreforts, section irrégulière (éditions fortes)
+("const TRK=inst(new THREE.CylinderGeometry(.55,1.05,1,7).translate(0,.5,0),std('#4e3b2b',{roughness:.95}),TMAX.trunk,true);",
+ "const TRK=inst(XED.detail?(()=>{const g=new THREE.CylinderGeometry(.55,1.05,1,14,8);g.translate(0,.5,0);const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),a=Math.atan2(z,x),k=(1+.55*Math.exp(-y*12)*(1+.35*Math.max(0,Math.sin(a*5))))*(1+.05*Math.sin(a*3+y*9));P.setX(i,x*k);P.setZ(i,z*k)}g.computeVertexNormals();return g})():new THREE.CylinderGeometry(.55,1.05,1,7).translate(0,.5,0),XED.detail?std('#6b5440',{roughness:.95,map:(()=>{const t=ctex(256,512,(g,w,h)=>{g.fillStyle='#8a7560';g.fillRect(0,0,w,h);for(let i=0;i<140;i++){const x=Math.random()*w,ww=2+Math.random()*7;g.fillStyle=`rgba(${30+Math.random()*30|0},${22+Math.random()*20|0},${14+Math.random()*14|0},${.35+Math.random()*.4})`;g.beginPath();g.moveTo(x,0);for(let y=0;y<=h;y+=16)g.lineTo(x+Math.sin(y*.05+i)*3,y);g.lineTo(x+ww,h);for(let y=h;y>=0;y-=16)g.lineTo(x+ww+Math.sin(y*.05+i)*3,y);g.fill()}speck(g,w,h,5000,.18,2,.6);for(let i=0;i<25;i++){g.fillStyle='rgba(90,120,60,.25)';g.beginPath();g.ellipse(Math.random()*w,h*(.75+Math.random()*.25),10+Math.random()*20,6+Math.random()*12,0,0,7);g.fill()}},{rep:true});t.repeat.set(2,2.5);return t})(),bumpScale:.04}):std('#4e3b2b',{roughness:.95}),TMAX.trunk,true);"),
+# T. articulations invisibles (corps classique) : membres en capsules arrondies qui se recouvrent aux épaules, coudes, genoux et au cou
+("function buildHuman(o){const G=new THREE.Group(),","function buildHuman(o){const CAPS=(a,b,h,n)=>{const P=[],K=5;for(let i=0;i<=K;i++){const t=-Math.PI/2+i/K*Math.PI/2;P.push(new THREE.Vector2(Math.max(.001,Math.cos(t)*b),-h/2+Math.sin(t)*b*.9))}for(let i=0;i<=K;i++){const t=i/K*Math.PI/2;P.push(new THREE.Vector2(Math.max(.001,Math.cos(t)*a),h/2+Math.sin(t)*a*.9))}return new THREE.LatheGeometry(P,n)};const G=new THREE.Group(),"),
+("new THREE.CylinderGeometry(.25,.2,1.0,18)","CAPS(.25,.2,1.0,18)"),
+("new THREE.CylinderGeometry(.19,.15,.92,18)","CAPS(.19,.15,.92,18)"),
+("new THREE.CylinderGeometry(.21,.19,.55,18)","CAPS(.21,.19,.55,18)"),
+("new THREE.CylinderGeometry(.15,.13,.5,16)","CAPS(.15,.13,.5,16)"),
+("new THREE.CylinderGeometry(.13,.11,.62,16)","CAPS(.13,.11,.62,16)"),
+("new THREE.CylinderGeometry(.17,.19,.34,18)","CAPS(.17,.19,.34,18)"),
+# K. corps féminin (corps classique) : taille fine, poitrine galbée fondue dans le buste, hanches plus larges, épaules plus étroites
+("if(o.female)for(const s of [-1,1])add(new THREE.SphereGeometry(.19,16,12),tm,.2,3.08,s*.19);","if(o.female)for(const s of [-1,1]){const b=add(new THREE.SphereGeometry(.2,22,16),tm,.13,3.07,s*.165);b.scale.set(.95,.82,.95)}"),
+("add(HUMB.hips(),o.skirt?tm:bm,0,2.0,0);","{const hp=add(HUMB.hips(),o.skirt?tm:bm,0,2.0,0);if(o.female)hp.scale.set(1.06,1.04,1.16)}"),
+("P.position.set(0,1.95,s*.23)","P.position.set(0,1.95,s*(o.female?.255:.23))"),
+("const tor=add(HUMB.torso(),tm,0,2.86,0);","const tor=add(o.female?new THREE.LatheGeometry([[.45,-.71],[.44,-.6],[.38,-.42],[.33,-.24],[.35,-.04],[.43,.2],[.47,.42],[.47,.55],[.44,.65],[.36,.705],[.22,.73],[.12,.735]].map(([r,y])=>new THREE.Vector2(r,y)),30):HUMB.torso(),tm,0,2.86,0);"),
+("add(new THREE.SphereGeometry(.22,18,14),tm2,0,3.42,s*.5)","add(new THREE.SphereGeometry(o.female?.2:.22,18,14),tm2,0,3.42,s*(o.female?.46:.5))"),
+("P.position.set(0,3.42,s*.57)","P.position.set(0,3.42,s*(o.female?.52:.57))"),
 ]
