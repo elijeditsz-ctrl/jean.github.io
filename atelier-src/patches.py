@@ -36,4 +36,8 @@ PATCHES=[
 # T. passants : bras et jambes en capsules (coudes, genoux et épaules arrondis, plus de trou aux articulations)
 ("const L1=(r0,r1,l,s)=>new THREE.CylinderGeometry(r0,r1,l,s||7,1,true).translate(0,-l/2,0);",
  "const L1=(r0,r1,l,s)=>{const P=[],K=XED.detail?4:2,N=XED.detail?12:7;for(let i=0;i<=K;i++){const t=-Math.PI/2+i/K*Math.PI/2;P.push(new THREE.Vector2(Math.max(.001,Math.cos(t)*r1),-l+Math.sin(t)*r1))}for(let i=0;i<=K;i++){const t=i/K*Math.PI/2;P.push(new THREE.Vector2(Math.max(.001,Math.cos(t)*r0),Math.sin(t)*r0))}return new THREE.LatheGeometry(P,s||N)};"),
+# T. trains de surface : soufflet pleine section entre toutes les voitures (la jonction ne se voit plus)
+("else P.push(...gangParts(false))}if(o.ac)","else P.push(bellowsGeo({w:TW,h:TH,y0:TY0,box:0},o.rg||40))}if(o.ac)"),
+# L. en ligne : l'édition gratuite peut jouer en ligne (créer à 2, rejoindre) — elle était bloquée par erreur
+("enligne:XED.k==='gratuite'?1:0};","enligne:0};"),
 ]

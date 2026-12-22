@@ -3,6 +3,13 @@
 import re,glob,subprocess,sys,os
 SITE='/home/claude/jean.github.io';TS='/home/claude/atelier/tsite';EDS=['chromebook','ultime','ultra','mac','gamer-pro','mobile','gratuite','v15']
 s=open('jeu0.js',encoding='utf-8').read()
+# modules remplacés en entier : override/NOM.js
+idx=[];seen=set()
+for m in re.finditer(r'/\* ==== ([\w.\-]+\.js) ==== \*/',s):
+    if m.group(1) not in seen: seen.add(m.group(1));idx.append((m.start(),m.group(1)))
+for f in sorted(glob.glob('override/*.js'),reverse=True):
+    nm=os.path.basename(f);i=[k for k,(p,n) in enumerate(idx) if n==nm][0];a=idx[i][0];b=idx[i+1][0]
+    src='/* ==== %s ==== */\n'%nm+open(f,encoding='utf-8').read()+'\n';d=len(src)-(b-a);s=s[:a]+src+s[b:];idx=[(p+(d if p>a else 0),n) for p,n in idx]
 P={};exec(open('patches.py',encoding='utf-8').read(),P)
 n=0;bad=0
 for p in P['PATCHES']:

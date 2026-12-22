@@ -1,0 +1,2 @@
+/* caméra le long d'un train de surface, au joint entre deux voitures */
+window.trCam=(i,k,dist,h,off)=>{const T=FOLLOW[i],P=T.path,L=(typeof CAR!=='undefined'?CAR:52),G=(typeof GAP!=='undefined'?GAP:1),s=T.s-(k)*(L+G)+(off||0),p=pointAt(P,((s%P.len)+P.len)%P.len);const nx=-Math.sin(p.a),ny=Math.cos(p.a);const y=(p.h!=null?p.h:gH(p.x,p.y));window.__camOv=[p.x+nx*dist+Math.cos(p.a)*dist*.55,y+h,p.y+ny*dist+Math.sin(p.a)*dist*.55,p.x,y+5,p.y];return [T.name,CAR,GAP,T.n||T.cars||0,Object.keys(p)]};1

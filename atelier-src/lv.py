@@ -5,6 +5,7 @@ def call(**q):
 if __name__=='__main__':
     a=sys.argv[1:];c=a[0]
     if c=='load': o=call(c='load',ed=a[1],w=int(a[2]) if len(a)>2 else 1280,h=int(a[3]) if len(a)>3 else 720,mobile='mobile' in a[4:])
+    elif c=='xload': o=call(c='load',ed=a[1],extra=open(a[2]).read())
     elif c=='js': o=call(c='js',code=a[1])
     elif c=='ev': o=call(c='ev',code=a[1] if a[1]!='-' else sys.stdin.read())
     elif c=='file': o=call(c='ev',code=open(a[1],encoding='utf-8').read())
