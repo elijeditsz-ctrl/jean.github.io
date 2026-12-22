@@ -1,0 +1,1 @@
+for(const m of METRO_TRAINS){if(!m.cd0){m.cd0=m.camDirect;m.camDirect=(dt,yo,po,zm)=>{const o=window.__camOv;if(!o)return m.cd0(dt,yo,po,zm);return{x:o[0],y:o[1],z:o[2],lx:o[3],ly:o[4],lz:o[5],tx:o[3],ty:o[5],th:o[4],dist:Math.hypot(o[0]-o[3],o[2]-o[5]),yaw:0}}}};1

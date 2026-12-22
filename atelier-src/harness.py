@@ -42,4 +42,4 @@ async def run(url, steps, shots, w=1280, h=720, mobile=False, timeout=600):
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('ed');ap.add_argument('steps');ap.add_argument('--shots',default='shots/x');ap.add_argument('--mobile',action='store_true')
     a=ap.parse_args();g={};exec(open(a.steps).read(),g)
-    asyncio.run(run(f'http://localhost:8771/{a.ed}/index.html',g['STEPS'],a.shots,mobile=a.mobile))
+    asyncio.run(run(f'http://localhost:8772/{a.ed}/index.html',g['STEPS'],a.shots,mobile=a.mobile))

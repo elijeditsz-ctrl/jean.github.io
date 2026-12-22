@@ -30,4 +30,10 @@ PATCHES=[
 ("const tor=add(HUMB.torso(),tm,0,2.86,0);","const tor=add(o.female?new THREE.LatheGeometry([[.45,-.71],[.44,-.6],[.38,-.42],[.33,-.24],[.35,-.04],[.43,.2],[.47,.42],[.47,.55],[.44,.65],[.36,.705],[.22,.73],[.12,.735]].map(([r,y])=>new THREE.Vector2(r,y)),30):HUMB.torso(),tm,0,2.86,0);"),
 ("add(new THREE.SphereGeometry(.22,18,14),tm2,0,3.42,s*.5)","add(new THREE.SphereGeometry(o.female?.2:.22,18,14),tm2,0,3.42,s*(o.female?.46:.5))"),
 ("P.position.set(0,3.42,s*.57)","P.position.set(0,3.42,s*(o.female?.52:.57))"),
+# X. stabilité : une erreur isolée ne fige plus jamais le jeu, la boucle d'images repart à l'image suivante
+("\n  requestAnimationFrame(frame)}","\n  requestAnimationFrame(XFRAME)}\nlet xfErr=0;function XFRAME(now){try{frame(now)}catch(e){xfErr++;if(xfErr<6||xfErr%600===0){try{XERR('boucle',e)}catch(_){}}requestAnimationFrame(XFRAME)}}"),
+("\nrequestAnimationFrame(frame);","\nrequestAnimationFrame(XFRAME);"),
+# T. passants : bras et jambes en capsules (coudes, genoux et épaules arrondis, plus de trou aux articulations)
+("const L1=(r0,r1,l,s)=>new THREE.CylinderGeometry(r0,r1,l,s||7,1,true).translate(0,-l/2,0);",
+ "const L1=(r0,r1,l,s)=>{const P=[],K=XED.detail?4:2,N=XED.detail?12:7;for(let i=0;i<=K;i++){const t=-Math.PI/2+i/K*Math.PI/2;P.push(new THREE.Vector2(Math.max(.001,Math.cos(t)*r1),-l+Math.sin(t)*r1))}for(let i=0;i<=K;i++){const t=i/K*Math.PI/2;P.push(new THREE.Vector2(Math.max(.001,Math.cos(t)*r0),Math.sin(t)*r0))}return new THREE.LatheGeometry(P,s||N)};"),
 ]
