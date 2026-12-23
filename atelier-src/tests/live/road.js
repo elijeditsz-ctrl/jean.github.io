@@ -1,0 +1,1 @@
+window.ROUTE=(ci,n,s)=>{const L=TE.filter(e=>e.a.city===ci&&e.b.city===ci&&e.len>90&&!e.virt).sort((a,b)=>b.len-a.len);const e=L[n%L.length];if(!e)return null;const p=edgePt(e,s==null?e.len*.5:s,null,[0,0,0,0,0]);return{x:p[0],y:p[1],hd:p[3],n:L.length}};1

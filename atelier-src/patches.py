@@ -274,4 +274,21 @@ PATCHES=[
 ("c.occ.d.position.set(-.3+(K.dx||0),-.44+(K.dy||0),-1.0*(K.kz||1))}c.occ.d.visible=true;","c.occ.d.position.set(-.3+(K.dx||0),-.44+(K.dy||0),-1.0*(K.kz||1));c.occ.d.userData.bas=c.g.userData.cel?1:0}c.occ.d.visible=true;"),
 ("c.occ.p.position.set(-.3+(K.dx||0),-.44+(K.dy||0),1.0*(K.kz||1))}if(c.occ.p)","c.occ.p.position.set(-.3+(K.dx||0),-.44+(K.dy||0),1.0*(K.kz||1));c.occ.p.userData.bas=c.g.userData.cel?1:0}if(c.occ.p)"),
 ("if(Math.abs(c.v)>.01||c._st)XAUTO.spin(c.g,c.v/1.3,-c._st,dt)}});","if(Math.abs(c.v)>.01||c._st)XAUTO.spin(c.g,c.v/1.3,-c._st,dt);else if(c.g.userData.cel)CELESTE.tick(c.g,0,dt)}});"),
+# avions 3.4 (21b_avions) : nouvelle fabrique, livrées, dérives nettes
+("function buildPlane(T,alk){const G=new THREE.Group(),M=LIV[alk]","function buildPlane(T,alk){try{return AVIG.avion(T,alk)}catch(e){console.error('avion',e);return buildPlane0(T,alk)}}\nfunction buildPlane0(T,alk){const G=new THREE.Group(),M=LIV[alk]"),
+("function livTex(AL){return ctex(512,1024,","function livTex(AL){if(typeof AVIG!=='undefined')return AVIG.livree(AL);return ctex(512,1024,"),
+("function finTex(AL,k){return ctex(256,256,(g,w,h)=>{const gr=","function finTex(AL,k){const FZ=XED.detail?1024:512;return ctex(FZ,FZ,(g,w,h)=>{g.scale(w/256,h/256);w=h=256;const gr="),
+("  function buildJet(){const G=new THREE.Group(),L=62,R=2.9,hc=4.8,","  function buildJet(){try{return AVIG.jet(PO)}catch(e){console.error('jet',e)}const G=new THREE.Group(),L=62,R=2.9,hc=4.8,"),
+("JET.g.position.set(JET.x,JET.h,JET.y);","if(JET.g.userData.props&&JET.st==='fly')for(const q of JET.g.userData.props)q.rotation.x+=dt*38;if(JET.g.userData.beacon){const bt=performance.now()/1000,b1=(bt%1)<.12,b2=JET.st==='fly'&&(bt%1.3)<.07;for(const q of JET.g.userData.beacon)q.visible=b1;for(const q of JET.g.userData.strobe)q.visible=b2}JET.g.position.set(JET.x,JET.h,JET.y);"),
+# boissons 3.4 (93j_boissons) : un vrai verre en main partout où l'on boit
+("toast(ic+' '+n+' bien frais, servi au comptoir')","toast(ic+' '+n+' bien frais, servi au comptoir');setTimeout(()=>XBOI.boire(n,{ic}),900)"),
+("DD.vitEat(it[3],it[4]||0);try{DLG.event('mange')}catch(e){}if(DD.TS)DD.TS.ate=1}","DD.vitEat(it[3],it[4]||0);XBOI.boire(it[1],{ic:it[0]});try{DLG.event('mange')}catch(e){}if(DD.TS)DD.TS.ate=1}"),
+("D.vitEat(it[3],it[4]);try{DLG.event('mange')}catch(e){}D.toast(it[0]+' '+it[1]+' : régale-toi","D.vitEat(it[3],it[4]);XBOI.boire(it[1],{ic:it[0]});try{DLG.event('mange')}catch(e){}D.toast(it[0]+' '+it[1]+' : régale-toi"),
+("else if(useInv(v)){toast(U.m||'✔');","else if(useInv(v)){toast(U.m||'✔');if(v==='jus')XBOI.boire('goyave');"),
+("DD.toast('🍸 Un cocktail planteur'+(fo?","XBOI.boire('mocktail');DD.toast('🍸 Un cocktail planteur'+(fo?"),
+("{try{DD.vitEat(4,6)}catch(e){}DD.toast('🍹 Un ti-punch face à la mer… parfait')}","{try{DD.vitEat(4,6)}catch(e){}XBOI.boire('planteur');DD.toast('🍹 Un planteur sans alcool face à la mer… parfait')}"),
+("{prop('verre',hx,fy+2.3,hz+.4);D.toast('🥂 « Votre champagne, Monsieur. »');release(q)}","{XBOI.boire('champagne');D.toast('🥂 « Votre coupe bien pétillante, Monsieur. »');release(q)}"),
+("function prop(kind,x,y,z){const g=new THREE.Group();if(kind==='verre'){","function prop(kind,x,y,z){const g=new THREE.Group();if(kind==='verre'&&typeof XBOI!=='undefined'){const v=XBOI.faire('mocktail',{sc:.86});v.position.y=-.34;g.add(v)}else if(kind==='verre'){"),
+("const g=human(B,h.look,h.x,h.z,h.hd,h.y!=null?h.y:(B.R?B.R.y:0),h.o);","const g=human(B,h.look,h.x,h.z,h.hd,h.y!=null?h.y:(B.R?B.R.y:0),h.o);if(h.o.seat&&typeof XBOI!=='undefined'&&/^(cafe|restaurant|hotel|gare|tour)$/.test(B.p.kind||'')&&h.o.i%3!==2)XBOI.prendre(g,B.p.kind==='cafe'?['cafelait','goyave','maracuja','choco'][h.o.i%4]:['petillante','planteur','ananas','eau','limonade'][h.o.i%5],{npc:1,n:4,rep:3,sc:.92});"),
+("I.g.position.set(0,-.43*I.sitK,0);fitLook(I)}","I.g.position.set(0,-.43*I.sitK,0);if(u.bras&&typeof XBOI!=='undefined'){if(u.bras.he)rot(I,'mixamorig_Head',AX,u.bras.he*u.bras.w);XBOI.avatar(I,G,u.bras)}fitLook(I)}"),
 ]

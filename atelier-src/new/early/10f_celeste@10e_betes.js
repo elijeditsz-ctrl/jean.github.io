@@ -72,7 +72,13 @@ const CELESTE=(()=>{const T=THREE,PI=Math.PI,HI=!!XED.detail,LO=typeof MOBILE!==
     for(const f of F){if(f[4]>=8||(V[f[0]][2]+V[f[1]][2]+V[f[2]][2]+V[f[3]][2])<1e-6)continue;for(const k of[0,1,2,0,2,3]){const i=f[k],q=V[i];S.push(q[0],q[1],q[2],N[i*3],N[i*3+1],N[i*3+2],q[3],q[4],f[4])}}
     return S}
   /* découpe : garde d'un côté f > 0, de l'autre le reste ; renvoie aussi les segments de la coupe */
-  function cut(S,f){const A=[],B=[],C=[],v=[0,0,0],I=(i,j,t)=>{const o=[];for(let k=0;k<W;k++)o.push(S[i+k]+(S[j+k]-S[i+k])*t);const l=Math.hypot(o[3],o[4],o[5])||1;o[3]/=l;o[4]/=l;o[5]/=l;o[8]=S[i+8];return o},P=i=>S.slice(i,i+W);
+  const FIN=HI?.055:LO?.24:.12;/* le long d'une coupe, les triangles plus grands que ça sont divisés : contours lisses */
+  function affine(S,f){let O=null,file=null;const L2=FIN*FIN,mi=(a,b)=>{const o=[];for(let k=0;k<W;k++)o.push((a[k]+b[k])*.5);const l=Math.hypot(o[3],o[4],o[5])||1;o[3]/=l;o[4]/=l;o[5]/=l;o[8]=a[8];return o},d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2,F=q=>f(q[0],q[1],q[2],q[6],q[7],q[8],q[3],q[4],q[5])>0;
+    for(let t=0;t<S.length;t+=W*3){const at=(i)=>f(S[i],S[i+1],S[i+2],S[i+6],S[i+7],S[i+8],S[i+3],S[i+4],S[i+5])>0,a=at(t),b=at(t+W),c=at(t+2*W);if(a===b&&b===c){if(O)for(let k=0;k<W*3;k++)O.push(S[t+k]);continue}
+      if(!O)O=S.slice(0,t);file=[[S.slice(t,t+W),S.slice(t+W,t+2*W),S.slice(t+2*W,t+3*W),a,b,c]];
+      while(file.length){const[p,q,u,e,g,h]=file.pop();if((e===g&&g===h)||Math.max(d2(p,q),d2(q,u),d2(u,p))<L2){O.push(...p,...q,...u);continue}const x=mi(p,q),y=mi(q,u),z=mi(u,p),X=F(x),Y=F(y),Z=F(z);file.push([p,x,z,e,X,Z],[x,q,y,X,g,Y],[z,y,u,Z,Y,h],[x,y,z,X,Y,Z])}}
+    return O||S}
+  function cut(S,f){S=affine(S,f);const A=[],B=[],C=[],v=[0,0,0],I=(i,j,t)=>{const o=[];for(let k=0;k<W;k++)o.push(S[i+k]+(S[j+k]-S[i+k])*t);const l=Math.hypot(o[3],o[4],o[5])||1;o[3]/=l;o[4]/=l;o[5]/=l;o[8]=S[i+8];return o},P=i=>S.slice(i,i+W);
     for(let t=0;t<S.length;t+=W*3){let n=0;for(let k=0;k<3;k++){const i=t+k*W;v[k]=f(S[i],S[i+1],S[i+2],S[i+6],S[i+7],S[i+8],S[i+3],S[i+4],S[i+5]);if(v[k]>0)n++}
       if(n===3){for(let k=0;k<W*3;k++)A.push(S[t+k]);continue}if(n===0){for(let k=0;k<W*3;k++)B.push(S[t+k]);continue}
       let s=0;if(n===1)while(!(v[s]>0))s++;else while(v[s]>0)s++;const a=t+s*W,b=t+((s+1)%3)*W,c=t+((s+2)%3)*W,va=v[s],vb=v[(s+1)%3],vc=v[(s+2)%3],p=I(a,b,va/(va-vb)),q=I(a,c,va/(va-vc)),one=n===1?A:B,two=n===1?B:A;
@@ -106,7 +112,8 @@ const CELESTE=(()=>{const T=THREE,PI=Math.PI,HI=!!XED.detail,LO=typeof MOBILE!==
   /* lignes de dessin, en fonction de la tranche X et de la ligne j */
   const jp=curve([[3.55,5.35],[4.2,5.02],[4.8,4.72],[5.3,4.35],[5.75,3.85]]),wp=curve([[3.5,-.02],[3.9,.035],[4.6,.075],[5.2,.115],[5.55,.125],[5.78,.0]]),uj=curve([[-6,.27],[-3.7,.33],[-1,.32],[1,.31],[2.5,.25],[3.5,.21],[4.7,.24],[5.6,.27]]);
   const DES={
-    arche:(x,y,z,X,j,t)=>t===0&&j>6.05?RA*RA-Math.min((x-AX[0])**2+(y-RT)**2,(x-AX[1])**2+(y-RT)**2):-1,
+    /* l'arche avant se resserre un peu là où l'aile plonge vers le nez : un seul arc, sans cran */
+    arche:(x,y,z,X,j,t)=>{if(t!==0||j<=6.05)return -1;const u=x-AX[0],h=y-RT,q=(Math.atan2(h,u)-.42)/.36,r=RA-(u>0&&h>-.5?.108*Math.exp(-q*q):0);return Math.max(r*r-u*u-h*h,RA*RA-(x-AX[1])**2-h*h)},
     phare:(x,y,z,X,j,t)=>t===0&&X>3.4?wp(X)-Math.abs(j-jp(X))*uj(X):-1,
     ouie:(x,y,z,X,j,t)=>t!==0||x>-.9||x<-2.75?-1:smin(smin((j-7.72)*.24,(10.35-j)*.22,.12),smin(x+2.62-(y-1)*.12,-.98-x-Math.abs(y-1.02)*.95,.12),.10),
     vitre:(x,y,z,X,j,t)=>t===0?smin(smin((1.74-Math.abs(j))*.46,2.92-.26*z*z-x,.22),x+2.18-.30*z*z,.30):-1,
@@ -163,8 +170,10 @@ const CELESTE=(()=>{const T=THREE,PI=Math.PI,HI=!!XED.detail,LO=typeof MOBILE!==
     for(let i=0;i<n-1;i++)for(let k=0;k<6;k++){const a=i*6+k,b=i*6+(k+1)%6;I.push(a,b,b+6,a,b+6,a+6)}for(const[i,f]of[[0,1],[n-1,0]])for(let k=1;k<5;k++)f?I.push(i*6,i*6+k+1,i*6+k):I.push(i*6,i*6+k,i*6+k+1);
     let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g=g.toNonIndexed();g.computeVertexNormals();const q=g.attributes.position,U=new Float32Array(q.count*2);for(let i=0;i<q.count;i++){U[i*2]=q.getX(i);U[i*2+1]=q.getZ(i)+q.getY(i)}g.setAttribute('uv',new T.BufferAttribute(U,2));return g}
   const plaque=(P,e,ax)=>{const s=new T.Shape();P.forEach((q,i)=>i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));s.closePath();const g=new T.ExtrudeGeometry(s,{depth:e,bevelEnabled:false});g.translate(0,0,-e/2);if(ax==='y')g.rotateX(PI/2);return g};
+  /* normales adoucies, sauf aux arêtes vives (cosinus de l'angle limite) */
+  function lisse(g,c){g.computeVertexNormals();const P=g.attributes.position.array,N=g.attributes.normal.array,M=new Map(),n=P.length/3,K=i=>Math.round(P[i*3]*2e3)+','+Math.round(P[i*3+1]*2e3)+','+Math.round(P[i*3+2]*2e3);for(let i=0;i<n;i++){const k=K(i),L=M.get(k);if(L)L.push(i);else M.set(k,[i])}const O=N.slice();for(const L of M.values())for(const i of L){let x=0,y=0,z=0;for(const j of L)if(N[i*3]*N[j*3]+N[i*3+1]*N[j*3+1]+N[i*3+2]*N[j*3+2]>c){x+=N[j*3];y+=N[j*3+1];z+=N[j*3+2]}const l=Math.hypot(x,y,z)||1;O[i*3]=x/l;O[i*3+1]=y/l;O[i*3+2]=z/l}N.set(O);return g}
   /* ================= roue « comète » : neuf lames, un filet or, un anneau turquoise ================= */
-  function roue(s,w,st,base){const R=RT,rr=.735,L=[],n=HI?72:LO?22:40,o=w*.40,F=(g,m)=>L.push([s>0?g:mir(g.index?g.toNonIndexed():g),m]);
+  function roue(s,w,st,base){const R=RT,rr=.735,L=[],n=HI?84:LO?26:64,o=w*.40,F=(g,m)=>L.push([s>0?g:mir(g.index?g.toNonIndexed():g),m]);
     const g1=.024,pf=[[rr*.97,-w*.41],[rr*1.02,-w*.485],[rr*1.05,-w*.505],[R*.905,-w*.528],[R*.965,-w*.49],[R*.992,-w*.42],[R,-w*.34]];const pr=pf.slice();if(!LO)for(const c of[-.24,-.08,.08,.24])pr.push([R,w*c-.018],[R-g1,w*c-.012],[R-g1,w*c+.012],[R,w*c+.018]);for(const q of pf.slice().reverse())pr.push([q[0],-q[1]]);
     F(new T.LatheGeometry(pr.map(q=>new T.Vector2(q[0],q[1])),n).rotateX(PI/2),'tyre');
     if(st&&st!=='comete'){for(const[g,m]of XAUTO.wheel(Object.assign({},base,{tyre:RT,tyreW:w,rimK:rr/RT}),HI?XAUTO.QH:XAUTO.QM,s,st))if(m!=='tyre')L.push([g,m]);return L}
@@ -172,10 +181,10 @@ const CELESTE=(()=>{const T=THREE,PI=Math.PI,HI=!!XED.detail,LO=typeof MOBILE!==
     F(cy(rr*.80,rr*.80,.07,48).rotateX(PI/2).translate(0,0,w*.02),'disc');if(HI)for(let i=0;i<36;i++)F(cy(.013,.013,.076,6).rotateX(PI/2).translate(Math.cos(i*PI/18)*rr*(i%2?.70:.58),Math.sin(i*PI/18)*rr*(i%2?.70:.58),w*.02),'dark');
     F(at(rb(rr*.52,rr*.30,.23,.05),0,rr*.64,w*.08).rotateZ(-.75),'cal');F(new T.CylinderGeometry(rr*.34,rr*.42,.12,HI?28:14).rotateX(PI/2).translate(0,0,w*.05),'noir');
     // une lame : large au moyeu, vrillée, bord d'attaque net
-    const nr=HI?9:5,na=3;for(let i=0;i<9;i++){const P=[],I=[],a0=i/9*PI*2,th=u=>a0+.62*Math.pow(u,1.35),hw=u=>(.074+.052*Math.sin(PI*Math.pow(u,.8))+.030*u)/lp(.17,rr*.955,u);
+    const nr=HI?12:LO?5:9,na=LO?3:4;for(let i=0;i<9;i++){const P=[],I=[],a0=i/9*PI*2,th=u=>a0+.62*Math.pow(u,1.35),hw=u=>(.074+.052*Math.sin(PI*Math.pow(u,.8))+.030*u)/lp(.17,rr*.955,u);
       for(let k=0;k<=nr;k++){const u=k/nr,q=lp(.145,rr*.955,u),z=o-.045+.055*Math.sin(PI*.5*u)+(u<.12?-.02:0);for(let c=0;c<=na;c++){const v=c/na*2-1,f=th(u)+hw(u)*v;P.push(Math.cos(f)*q,Math.sin(f)*q,z+.020*(1-v*v)-.035*Math.max(0,v))}for(const v of[-1,1]){const f=th(u)+hw(u)*v;P.push(Math.cos(f)*q,Math.sin(f)*q,z-.13)}}
       const m=na+3;for(let k=0;k<nr;k++){for(let c=0;c<na;c++){const a=k*m+c;I.push(a,a+m,a+m+1,a,a+m+1,a+1)}const a=k*m,b=k*m+na+1;I.push(a,b,b+m,a,b+m,a+m);const c1=k*m+na,d=k*m+na+2;I.push(c1,c1+m,d+m,c1,d+m,d)}
-      let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g=g.toNonIndexed();g.computeVertexNormals();F(g,'rim');
+      let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g=lisse(g.toNonIndexed(),.80);F(g,'rim');
       if(!LO){const L2=[];for(let k=0;k<=nr;k++){const u=lp(.10,.99,k/nr),q=lp(.145,rr*.955,u),f=th(u)-hw(u)*.93;L2.push([Math.cos(f)*q,Math.sin(f)*q,o-.041+.055*Math.sin(PI*.5*u)])}F(tube(L2,.0085,nr*2,HI?5:3),'or')}}
     F(cy(.15,.17,.13,32).rotateX(PI/2).translate(0,0,o-.03),'rim');F(cy(.118,.118,.02,32).rotateX(PI/2).translate(0,0,o+.042),'noir');F(new T.TorusGeometry(.119,.009,6,HI?30:14).translate(0,0,o+.05),'or');
     {const g=embleme(.075,.012);g.translate(0,0,o+.052);F(g,'or')}return L}

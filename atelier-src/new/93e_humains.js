@@ -131,7 +131,7 @@ vec3 hpose(vec3 p,float b,float s){vec3 sg=vec3(1.,1.,s);bool R=s>0.;
   if(b>8.5)return p;
   if(b>5.5){float th=R?iA.y:iA.x,kn=R?iA.w:iA.z;if(b>7.5)p=hrz(p,uPv[4]*sg,clamp(-(th+kn)*.72,-.9,.5));if(b>6.5)p=hrz(p,uPv[3]*sg,kn);return hrz(p,uPv[2]*sg,th);}
   if(b>4.5)return hrz(p,vec3(0.,uPv[2].y,p.z),mix(iA.x,iA.y,smoothstep(-.15,.15,p.z))*.92);
-  if(b>2.5){float az=R?iB.y:iB.x,el=R?iB.w:iB.z,ax=R?iC.y:iC.x;if(b>3.5)p=hrz(p,uPv[1]*sg,el);p=hrz(p,uPv[0]*sg,az);p=hrx(p,uPv[0]*sg,ax);}
+  if(b>2.5){float az=R?iB.y:iB.x,el=R?iB.w:iB.z,ax=R?iC.y:iC.x,tw=floor((ax+4.)/8.);ax-=8.*tw;if(b>3.5){p=hrz(p,uPv[1]*sg,el);if(tw>.5)p=hry(p,uPv[1]*sg,s*tw*.02);}p=hrz(p,uPv[0]*sg,az);p=hrx(p,uPv[0]*sg,ax);}
   else if(b>1.5){p=uPv[5]+(p-uPv[5])*iM.z;p=hrz(p,uPv[5],iD.x);p=hry(p,uPv[5],iC.w);}
   if(b>.5)p=hrz(p,vec3(-.02,2.5,0.),-iC.z);return p;}
 float hpar(float b){return b>7.5?7.:b>6.5?6.:b>4.5?0.:b>3.5?3.:b>2.5?1.:b>1.5?1.:0.;}
@@ -307,14 +307,15 @@ const XHUM=(()=>{const T=THREE,D=ME._d,HI=!!XED.detail,LOW=(MOBILE||XED.k==='mob
       if(u.oN!==u.o){u.oN=u.o;u.p=HUMR.look(deO(u.o,G));u.p.seed=((hs(G.uuid)%9973)/9973)}
       const p=u.p,sd=p.seed,o=u.o,seat=!!o.seat;let lod=d2<NR*NR?0:d2<MR*MR?1:2;
       const lg=u.legs,ar=u.arms,kn=u.knees,el=u.elbows,a=A[0],b=A[1];for(let k=0;k<2;k++){a[k]=lg[k]?lg[k].rotation.z:0;a[k+2]=kn&&kn[k]?kn[k].rotation.z:0;const r=ar[k]?ar[k].rotation.z:0;if(seat){a[k]+=1.6+(u.bas?.10:0);a[k+2]-=1.6-(u.bas?.86:0);if(!el){b[k]=r*.62;b[k+2]=.35+r*.55}else{b[k]=r;b[k+2]=el[k].rotation.z}}else{b[k]=r;b[k+2]=el&&el[k]?el[k].rotation.z:.16+Math.abs(r)*.25}A[2][k]=ar[k]?ar[k].rotation.x+(k?-.07:.07)+(k?.05:-.05):0}
+      const BR=u.bras;if(BR){const k=BR.k,w=BR.w;b[k]+=(BR.az-b[k])*w;b[k+2]+=(BR.el-b[k+2])*w;A[2][k]+=(BR.ax-A[2][k])*w;if(BR.tw)A[2][k]+=8*Math.round(Math.max(0,BR.tw*w)/.02)}
       const banc=!seat&&!kn&&a[0]>1.1&&a[1]>1.1;if(banc){a[0]=1.22;a[1]=1.27;a[2]=-1.16;a[3]=-1.24;b[2]=b[3]=.75}
       const br=Math.sin(tt*1.6+sd*20)*.012;A[2][2]=(u.lean||0)+br;
       // regard : on se tourne vers le joueur quand il est tout près
       let want=0,wp=0;const near=d2<900,lie=Math.abs(e[5])<.5*Math.hypot(e[4],e[5],e[6]);if(near&&!lie){const wx=hx-e[12],wz=hz-e[14],wy=hy-e[13]-4*Math.hypot(e[4],e[5],e[6]),l=Math.hypot(wx,wz);if(l<(seat?9:13)&&l>.6){let r=Math.atan2(wz,wx)-Math.atan2(e[2],e[0]);while(r>Math.PI)r-=6.2832;while(r<-Math.PI)r+=6.2832;if(Math.abs(r)<1.35&&(sd<.55||l<7||u.o.face)){want=-r*.85;wp=cl(Math.atan2(wy,l),-.45,.5)}}if(!want){const q=Math.sin(tt*.21+sd*60);want=q*q*q*.55}}
-      const k=Math.min(1,dt*5);u.hy=(u.hy||0)+(want-(u.hy||0))*k;u.hp=(u.hp||0)+(wp-(u.hp||0))*k;A[2][3]=u.hy;const mo=u.mouth,op=mo&&mo.visible?cl((mo.scale.y-.06)/.8,0,1):0;A[3][0]=u.hp+(u.nod||0)+(op>.02?Math.sin(tt*5.1+sd*9)*.03*op:0);A[3][1]=lie||u.dort?1:blink(sd);A[3][2]=op;A[3][3]=(u.sourire!=null?u.sourire:.35+sd*.25)*(1-.4*op);
+      const k=Math.min(1,dt*5);u.hy=(u.hy||0)+(want-(u.hy||0))*k;u.hp=(u.hp||0)+(wp-(u.hp||0))*k;A[2][3]=u.hy;const mo=u.mouth,op=mo&&mo.visible?cl((mo.scale.y-.06)/.8,0,1):0;A[3][0]=u.hp+(u.nod||0)+(op>.02?Math.sin(tt*5.1+sd*9)*.03*op:0);A[3][1]=lie||u.dort?1:blink(sd);A[3][2]=op;A[3][3]=(u.sourire!=null?u.sourire:.35+sd*.25)*(1-.4*op);if(BR){A[3][0]+=BR.he*BR.w;if(BR.he<-.03)A[2][3]*=.2}
       const g=u.glasses&&u.glasses.visible;if(!!g!==!!p.lun){p.lun=!!g;p.x=(p.x||[]).filter(q=>q[0]!=='lunettes');if(g)p.x.push(['lunettes',null]);p.C=null}
       M.copy(G.matrixWorld);let oy=seat?-.21:0;if(banc)oy=-.46;else if(!seat&&!lie&&!kn){setHip();oy=hip}if(!seat&&kn){setHip();oy=Math.max(-.6,hip)}if(oy){const m=M.elements;m[12]+=m[4]*oy;m[13]+=m[5]*oy;m[14]+=m[6]*oy}
-      let ok=false;for(;lod<3;lod++)if(R.add(p,M.elements,A,lod)){ok=true;C.n[lod]++;break}if(ok){C.g++;hide(G)}else show(G)}}
+      if(BR&&BR.o&&typeof XBOI!=='undefined')XBOI.main(M,A,BR.k,p.sx,BR);let ok=false;for(;lod<3;lod++)if(R.add(p,M.elements,A,lod)){ok=true;C.n[lod]++;break}if(ok){C.g++;hide(G)}else show(G)}}
   /* ---------- branchement sur la boucle du jeu ---------- */
   let last=performance.now(),open=false;
   const api={plus:[],C,R,draw,rnd,deO,NR,MR,FR,A,HALL,begin(){if(!C.on)return;const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;api.dt=dt;tt+=dt;BUD=tt<20?16:7;R.begin(BUD);C.n[0]=C.n[1]=C.n[2]=0;open=true},

@@ -47,7 +47,7 @@ const XVILLA=(()=>{const T=THREE,E=ESTATE,VG=ESTATE3D.VG,PL=ME.PL,V=ME.villa,HI=
       if(X<-52&&Z<-44)A.push({t:'🎬 Regarder un film',fn:()=>{const s=V.seats&&V.seats[1];if(s)V.sitAt('sofa',s[0],s[1],27.4+1.9,-1,0,s[0]+3,s[1]);if(PL.vit)PL.vit.e=Math.min(100,PL.vit.e+8);D.toast('🎬 « Le Grand Voyage du TGV M » — bon film ! ⚡ +8')}});
       if(Math.hypot(X+43,Z+43)<9)A.push({t:'🎱 Jouer au billard',fn:()=>{const w=Math.random()<.55;D.toast(w?'🎱 Bille noire dans le trou : tu gagnes la partie !':'🎱 Presque ! La noire frôle le trou…')}});
       if(X>-40&&Z>-18)A.push({t:'🔭 Regarder dans le télescope',fn:()=>{const n=DAY.t<5.8||DAY.t>19.5;D.openDlg('🔭 Télescope',n?'Le ciel de la Caraïbe':'La baie',n?'<p>Tu vois les cratères de la Lune, les anneaux de Saturne et une étoile filante ✨</p>':'<p>Un voilier rentre au port, et au loin un TGV M traverse le viaduc 🚄</p>',[])}});
-      if(X<-56&&Z>-26)A.push({t:'🍹 Se servir un jus de goyave',fn:()=>{if(PL.vit){PL.vit.v=Math.min(100,PL.vit.v+4);PL.vit.f=Math.min(100,(PL.vit.f||0)+4)}D.toast('🍹 Jus de goyave bien frais : ❤️ +4')}});
+      if(X<-56&&Z>-26)A.push({t:'🍹 Se servir un jus de goyave',fn:()=>{if(PL.vit){PL.vit.v=Math.min(100,PL.vit.v+4);PL.vit.f=Math.min(100,(PL.vit.f||0)+4)}XBOI.boire('goyave');D.toast('🍹 Jus de goyave bien frais : ❤️ +4')}});
       if(X>-58&&X<-42&&Z>-36&&Z<-18)A.push({t:'⬇ Descendre à ta suite',fn:()=>V.goLv(2,-44,-30)},{t:'⬇ Descendre au 1er étage',fn:()=>V.goLv(1,-17,-40)},{t:'⬇ Descendre au salon',fn:()=>V.goLv(0,-76,-44)})}});
   return{G,U,lit}})();
 /* ---------- quatrième niveau : le salon panoramique (cinéma, billard, bar, télescope, bibliothèque) ---------- */
