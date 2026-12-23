@@ -202,4 +202,26 @@ PATCHES=[
 ("n===1?'🛏 1er étage : les chambres de ta famille et le salon vitré':'👑 Ta suite parentale au dernier niveau')","n===1?'🛏 1er étage : les chambres de ta famille et le salon vitré':n===3?'🔝 Le salon panoramique : cinéma, billard, bar et vue sur la mer':'👑 Ta suite parentale au 2e étage')"),
 ("      else{if(X<-55&&Math.abs(Z+45)<10)A.push({t:'🛏 S’allonger'","      else if(PL.lv===2){if(X<-55&&Math.abs(Z+45)<10)A.push({t:'🛏 S’allonger'"),
 ('W(-92,-14,0,30,-86,-80,M.basalt,10);','W(-92,-14,0,39.4,-86,-80,M.basalt,10);'),
+# habitants 3.4 (93e_humains) : tous les corps passent par les séries HUMR
+("function updatePeople3D(dt){let n=0,nd=0;","let HUMX=null;\nfunction updatePeople3D(dt){let n=0,nd=0;if(HUMX)HUMX.begin();"),
+("const d2=(x-cx)**2+(z-cz)**2+(y-camera.position.y)**2;if(d2<DR2&&nd<DMAX&&QUALITY>0){personD(","const d2=(x-cx)**2+(z-cz)**2+(y-camera.position.y)**2;if(HUMX&&HUMX.draw(o,x,y,z,hd,sw,ride,d2))return;if(!HUMX&&d2<DR2&&nd<DMAX&&QUALITY>0){personD("),
+("const HUMANS=[];function humanLOD()","const HUMANS=[],HALL=[];function humanLOD()"),
+("G.userData={legs,arms,tm,tm2,glasses,ph:0};if(__fc)","G.userData={legs,arms,tm,tm2,glasses,ph:0,o,ms:[]};G.traverse(q=>{if(q.isMesh)G.userData.ms.push(q)});HALL.push(G);if(__fc)"),
+("TS,HUMANS,applyAge,","TS,HUMANS,HALL,applyAge,"),
+("for(const k of ['legs','arms','tm','tm2','glasses','knees','elbows','mouth','lids'])M.userData[k]=u[k];","for(const k of ['legs','arms','tm','tm2','glasses','knees','elbows','mouth','lids','o','ms'])M.userData[k]=u[k];M.userData.nh=0;{const i=(DD.HALL||[]).indexOf(N);if(i>=0)DD.HALL.splice(i,1)}"),
+# villes : tout le plan de rues est bien plat (le bord de la ville était enterré sous le relief)
+("for(const[dr,v] of [[0,0],[45,.14],[90,.3]]){for(const p of groundTracks)","for(const[dr,v] of [[0,0],[45,.14],[90,.3]]){for(const c of CITIES){const t=c.town,m=170+dr*1.5;FLAT.rect(t.x-t.w/2-m,t.y-t.h/2-m,t.x+t.w/2+m,t.y+t.h/2+m,v,'min')}for(const p of groundTracks)"),
+# roues de la circulation : vrai pneu avec flancs, jante à cinq branches (avant : un simple disque)
+("if(q.lite)return[[new THREE.CylinderGeometry(R,R,W,9,1,true).rotateX(PI/2),'tyre'],[new THREE.CircleGeometry(rr,7).translate(0,0,side*W*.5).rotateY(side>0?0:PI),'rim']];",
+ "if(q.lite){const n=MOBILE&&!XED.heavy?9:14,pf=[[rr*.96,-W*.36],[rr*1.02,-W*.5],[R*.93,-W*.52],[R,-W*.34],[R,W*.34],[R*.93,W*.52],[rr*1.02,W*.5],[rr*.96,W*.36]].map(a=>new THREE.Vector2(a[0],a[1])),L=[[new THREE.LatheGeometry(pf,n).rotateX(PI/2),'tyre']],zf=W*.40,F=g=>side>0?g:g.rotateY(PI);L.push([F(new THREE.CircleGeometry(rr,n).translate(0,0,zf)),'rim']);if(n>9)for(let i=0;i<5;i++){const a=i/5*PI*2,g=new THREE.CircleGeometry(rr*.25,5);g.scale(1,.86,1);g.translate(rr*.62,0,zf+.012);g.rotateZ(a);L.push([F(g),'well'])}return L}"),
+("vcCyl(.82,.09,1.05,.84,0,'#151515',16),vcCyl(.82,.09,-1.05,.84,0,'#151515',16),",
+ "...[1.05,-1.05].flatMap(x=>[tint(new THREE.TorusGeometry(.78,.05,6,22).translate(x,.84,0),'#151515'),vcCyl(.09,.22,x,.84,0,'#8d9398',8),...[0,1,2,3,4,5].map(i=>{const g=new THREE.BoxGeometry(1.5,.014,.014);g.rotateZ(i*Math.PI/6);return tint(g.translate(x,.84,0),'#c9ced4')})]),"),
+# anonymes (clients, voyageurs) : tous différents
+("let L=Object.assign(look(opt.look,opt.i||((x*13+z*7)|0)),o||{});","let L=Object.assign(look(opt.look,opt.i||((x*13+z*7)|0)),o||{});if(!(o&&(o.top||o.apron||o.hat))&&!(opt.look&&(opt.look.top||opt.look.apron||opt.look.hat)))L.alea=1;"),
+("beard:!f&&Math.random()<.25,seat:1,scale:sc,shoes:'#1b1b1d'});","beard:!f&&Math.random()<.25,seat:1,scale:sc,shoes:'#1b1b1d',alea:1});"),
+("seat:h.seat?1:0,face:h.face?1:0},h.o));","seat:h.seat?1:0,face:h.face?1:0,alea:h.o&&(h.o.top||h.o.hat||h.o.apron)?0:1},h.o));"),
+("bottom:Math.random()<.5?'#24324f':'#2b2b2e',female:f,joints:1,scale:.9});g.userData.keep=1;","bottom:Math.random()<.5?'#24324f':'#2b2b2e',female:f,joints:1,scale:.9,alea:1});g.userData.keep=1;"),
+("bottom:R()<.5?'#24324f':'#2b2b2e',female:/bun|ponytail|wavy|braids/.test(L[1]),joints:1,scale:.9});h.userData.keep=1;","bottom:R()<.5?'#24324f':'#2b2b2e',female:/bun|ponytail|wavy|braids/.test(L[1]),joints:1,scale:.9,alea:1});h.userData.keep=1;"),
+# pas de feuilles mortes qui volent dans les magasins, les trains ou la villa
+("  function leafStep(dt){\n","  function leafStep(dt){{const h=PL.mode==='inside'||ME.rideIn();LF.visible=!h;if(h)return}\n"),
 ]
