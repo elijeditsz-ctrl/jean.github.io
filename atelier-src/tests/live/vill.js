@@ -1,0 +1,2 @@
+/* VL(X,Z,h, X2,Z2,h2, {t}) : caméra dans le repère de la villa */
+window.VL=(X,Z,h,X2,Z2,h2,o)=>{o=o||{};const a=EWP(X,Z),b=EWP(X2,Z2),H=ESTATE.H,P=ME.PL;P.mode='walk';P.x=a[0];P.y=a[1];P.h=null;selectTrain(P.idx);DAY.speed=0;DAY.t=o.t==null?16:o.t;window.__camAll=1;window.__fov=o.fov||60;window.__cs=o.cs||60;window.__camOv=[a[0],H+h,a[1],b[0],H+h2,b[1]];camera.position.set(a[0],H+h,a[1]);camInit=false;updateTerrain(true);return[a[0]|0,a[1]|0,H|0]};1

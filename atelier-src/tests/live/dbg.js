@@ -1,0 +1,2 @@
+/* DBG(st,[[a,b],…]) : recompile la façade st avec des remplacements */
+window.__dbgN=0;window.DBG=(st,R)=>{const m=FMATS[st];if(!m.__o)m.__o=m.onBeforeCompile;const k=++window.__dbgN;let miss=[];m.onBeforeCompile=sh=>{m.__o(sh);for(const[a,b] of R){if(!sh.fragmentShader.includes(a))miss.push(a.slice(0,40));sh.fragmentShader=sh.fragmentShader.replace(a,b)}window.__fs=sh.fragmentShader;window.__miss=miss};m.customProgramCacheKey=()=>'dbg'+st+'_'+k;m.needsUpdate=true;return k};1

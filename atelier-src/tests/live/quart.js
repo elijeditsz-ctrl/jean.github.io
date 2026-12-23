@@ -1,0 +1,6 @@
+/* QT(ville, quartier, 0..1, {t heure, side, back, h, lk, lh, fov}) : caméra dans la rue, face à un immeuble du quartier */
+window.QT=(ci,q,n,o)=>{o=o||{};const L=BUILDINGS.filter(b=>b.city===ci&&(q==='tour'?b.tower:b.q===q&&!b.tower)&&(b.door||b.tower));if(!L.length)return'aucun '+q;const b=L[Math.floor((n||0)*L.length)%L.length],f={N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]}[b.front],tx=-f[1],ty=f[0],D=b.door||{x:b.cx+f[0]*b.w/2,y:b.cy+f[1]*b.h/2};
+  const d=o.back||20,s=o.side||0,x=D.x+f[0]*d+tx*s,y=D.y+f[1]*d+ty*s,P=ME.PL;P.mode='walk';P.x=x-tx*3;P.y=y-ty*3;P.h=null;selectTrain(P.idx);DAY.speed=0;DAY.t=o.t==null?15.5:o.t;window.__camAll=1;window.__fov=o.fov||60;window.__cs=o.cs||40;
+  const g=gH(x,y),lx=D.x+tx*(o.lk||0),ly=D.y+ty*(o.lk||0);window.__camOv=[x,g+(o.h||5),y,lx,g+(o.lh||9),ly];camera.position.set(x,g+(o.h||5),y);camInit=false;updateTerrain(true);for(let i=0;i<120;i++)CHUNKS.tick(.6);if(typeof XIMM!=='undefined')XIMM.refresh();
+  return JSON.stringify({q:b.q,st:b.st,H:b.H|0,fl:b.fl,roof:b.roof,x:x|0,y:y|0,n:L.length,ville:CITIES[ci].name,k:XIMM.st})};
+JSON.stringify(CITIES.map((c,i)=>[i,c.id,c.name,Object.entries(BUILDINGS.reduce((a,b)=>{if(b.city===i&&!b.village&&b.q)a[b.q]=(a[b.q]||0)+1;return a},{})).map(e=>e.join(':')).join(' ')]))

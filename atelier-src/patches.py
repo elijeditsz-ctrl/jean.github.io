@@ -163,11 +163,43 @@ PATCHES=[
 # feuillage lointain : même éclairage léger que les arbres proches
 ("function foliageMat(map,sway){const m=std(null,{map,alphaTest:.36,side:THREE.DoubleSide,roughness:.88});\n  m.onBeforeCompile=sh=>{sh.uniforms.uTime=windU;sh.vertexShader='uniform float uTime;\\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\\n#ifdef USE_INSTANCING\\nvec3 ip=instanceMatrix[3].xyz;\\n#else\\nvec3 ip=vec3(0.);\\n#endif\\nfloat swy=sin(uTime*1.3+ip.x*.021+ip.z*.017)*${sway.toFixed(3)}*max(0.,position.y+.6);transformed.x+=swy;transformed.z+=swy*.6;`);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\\nnormal=normalize(vNormal);')};return m}",'function foliageMat(map,sway){return leafMat(map,{alphaTest:.36},`float swy=sin(uTime*1.3+ip.x*.021+ip.z*.017)*${sway.toFixed(3)}*max(0.,position.y+.6);transformed.x+=swy;transformed.z+=swy*.6;`)}'),
 # façades 3.4 (15a_facade)
-('const BAYW=[7.2,6.4,6.6,7.4,5.6,7.8,5.0,7.4,10,6.8];','FACADES.push(...FACNEW());\nconst BAYW=[7.2,6.4,6.6,7.4,5.6,7.8,5.0,7.4,10,6.8,7.0,8.4,7.8,7.2];'),
+('const BAYW=[7.2,6.4,6.6,7.4,5.6,7.8,5.0,7.4,10,6.8];','FACADES.push(...FACNEW());\nconst BAYW=[7.2,6.4,6.6,7.4,5.6,7.8,5.0,7.4,10,6.8,7.0,8.4,7.8,7.2,7.6,7.8,7.6];'),
 ('const FMATS=FACADES.map((f,i)=>facadeMat(i));','const FMATS=FACADES.map((f,i)=>facadeMat2(i));'),
 ('const tint=st===2?pastel[(b.i*7)%pastel.length]:',"const tint=st===1?['#ffffff','#f2ddd0','#ffe9d8','#d8c4bc','#fff2e6'][b.i%5]:st===5?['#ffffff','#e6e2da','#d9dde0','#f4ead8'][b.i%4]:st===8?['#ffffff','#9fc0d8','#d8b09a','#b8d0b0','#e8d8a8'][b.i%5]:st===10?['#ffffff','#f2e2c8','#dfe2e0','#f0d8c0'][b.i%4]:st===11?['#ffffff','#fff0e0','#ffe4e8','#e4f4f8','#f6ffe8','#fff6d0'][b.i%6]:st===12?['#ffffff','#d8b8a8','#c8c8cc','#f0d0b8'][b.i%4]:st===13?['#ffffff','#f0e4d4','#d8dcd8'][b.i%3]:st===2?pastel[(b.i*7)%pastel.length]:"),
 # intérieurs 3.4 (97b_interieurs)
 ('    const B={p,G,cols,acts,seats,hums,dyn,\n','    const B={p,G,cols,acts,seats,hums,dyn,put(k,g){put(k,g.index?g.toNonIndexed():g);return B},\n'),
 ("        else if(f==='metal')m=std(col,{roughness:.3,metalness:.75});else if(f==='gold')","        else if(XINM&&(m=XINM(col,f))){}else if(f==='metal')m=std(col,{roughness:.3,metalness:.75});else if(f==='gold')"),
 ('byKind:k=>PLACES.filter(p=>p.kind===k),toW,toL,KINDS,BANK,IMMO,SKILL,place:()=>S.cur,buildInterior,disposeInterior}})();','byKind:k=>PLACES.filter(p=>p.kind===k),toW,toL,KINDS,BANK,IMMO,SKILL,place:()=>S.cur,buildInterior,disposeInterior,LAY,FU:F,room,LUXC,LUXN,lvY,goLevel,buyApt,STAFF,txtTex,hdL,order}})();'),
+# feuilles qui tombent : vraie forme de feuille
+('LG=new THREE.PlaneGeometry(.3,.22),LM=','LG=(()=>{const s=new THREE.Shape();s.moveTo(-.2,0);s.lineTo(-.12,.006);s.quadraticCurveTo(-.06,.085,.03,.075);s.quadraticCurveTo(.1,.06,.17,0);s.quadraticCurveTo(.1,-.06,.03,-.075);s.quadraticCurveTo(-.06,-.085,-.12,-.006);const g=new THREE.ShapeGeometry(s,3),P=g.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,Math.abs(P.getY(i))*.35-P.getX(i)*P.getX(i)*.6);return g})(),LM='),
+# équipements publics 3.4 (15b_public)
+("G.position.set(S.cx,0,S.cy);const c=CITIES[S.city];\n    if(S.kind==='mairie'){","G.position.set(S.cx,0,S.cy);const c=CITIES[S.city];\n    if(XPUB(S,G,c)){}else if(S.kind==='mairie'){"),
+('scene.add(G);COL.fromGroup(G,{maxArea:90000});S.g3=G}}','scene.add(G);if(G.userData.cols)for(const q of G.userData.cols)COL.local(G,...q);else COL.fromGroup(G,{maxArea:90000});S.g3=G}XPUBV()}'),
+# gratte-ciel et villa 3.4
+("m.customProgramCacheKey=()=>'skyN';return m};","m.customProgramCacheKey=()=>'skyN';return glassRooms(m)};"),
+("dark:std('#15181b',{roughness:.6})};\n  /* ---------- outils : boîtes à UV","dark:std('#15181b',{roughness:.6})};VMAT(M);\n  /* ---------- outils : boîtes à UV"),
+("W(-82,-26,0,8.6,-70,44,M.white,12);W(-26,-20,0,8.6,-68,42,M.glass,6,'h');","WO(-82,-26,0,8.6,-70,44,M.white,12);W(-26,-20,0,8.6,-68,42,M.bay,6,'h');"),
+("W(-68,-12,9.2,16.8,-46,78,M.white,12);W(-12,5,9.2,16.8,-44,76,M.glass,6,'h');","WO(-68,-12,9.2,16.8,-46,78,M.white,12);W(-12,5,9.2,16.8,-44,76,M.bay,6,'h');"),
+("W(-76,-36,18,26.2,-78,-2,M.wood,6);W(-36,-27,18,26.2,-76,-4,M.glass,6,'h');","WO(-76,-36,18,26.2,-78,-2,M.wood,6);W(-36,-27,18,26.2,-76,-4,M.bay,6,'h');"),
+('if(y1>.6&&y0<3.6)colV(x0,x1,y0,y1,z0,z1)};\n','if(y1>.6&&y0<3.6)colV(x0,x1,y0,y1,z0,z1)},WO=(x0,x1,y0,y1,z0,z1,mat,su)=>{const g=bxs(x0,x1,y0,y1,z0,z1,su),ix=Array.from(g.index.array).slice(6);g.setIndex(ix);V.put(mat,g);if(y1>.6&&y0<3.6)colV(x0,x1,y0,y1,z0,z1)};\n'),
+('  return{PL,NPCS,toast,follow:[PL,...NPCS],','  return{villa:{IG,UG,upBuild,LVY,goLv,sitAt,lhd,loc},PL,NPCS,toast,follow:[PL,...NPCS],'),
+# textures dessinées à la demande, mémoire rendue après envoi
+("const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);\n  if(o.srgb!==false)t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;if(o.rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(o.free)t.onUpdate=()=>{c.width=c.height=1};return t}","/* le dessin n'est fait qu'au moment où la carte graphique en a besoin, puis la mémoire est rendue ; il est refait tout seul si on le redemande */\n  let c=null;const mk=()=>{if(c)return c;c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);CTXS.n++;return c};const t=new THREE.CanvasTexture(null);Object.defineProperty(t,'image',{configurable:true,enumerable:true,get:mk,set(v){c=v}});CTXS.t++;\n  if(o.srgb!==false)t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;if(o.rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.onUpdate=()=>{c=null};return t}\nconst CTXS={t:0,n:0};"),
+# pièces 3.4 : sols, corniches, vitrines
+('function floorTex(k){if(FLT[k])return FLT[k];return FLT[k]=ctex(256,256,',"function floorTex(k){if(FLT[k])return FLT[k];if(FLOORTX[k]||!['wood','marble','stone'].includes(k))return FLT[k]=(FLOORTX[k]||FLOORTX.tile)();return FLT[k]=ctex(256,256,"),
+('const T=.25,wm=wall,gm=o.glass','const T=.25,wm=PNT(wall),gm=o.glass'),
+('if(o.door!==false){if(a>u0)B.box(a-u0,H,T,(u0+a)/2,y+H/2,.15,wm,1);if(u0+W>b2)B.box(u0+W-b2,H,T,(b2+u0+W)/2,y+H/2,.15,wm,1);','if(o.door!==false){if(a>u0)VITR(B,u0,a,y,H,wm);if(u0+W>b2)VITR(B,b2,u0+W,y,H,wm);'),
+("const wd=o.dado||(fl==='marble'?'#8a7d6a':fl==='stone'?'#7d6f5d':'#9b7b5a');","const wd=(o.dado||(fl==='marble'?'#8a7d6a':fl==='stone'?'#7d6f5d':'#9b7b5a'))+'|bois';ROOMX(B,u0,W,D,H,y,wd);"),
+('if(o.door!==false&&o.front!==false){const a2=-dw/2-.2;','if(o.door!==false&&o.front!==false&&!SHOPK[p.kind]){const a2=-dw/2-.2;'),
+("B.box(2.4,.08,1.2,u0+(i+.5)*W/nL,y+H-.05,(j+.5)*D/nD,'#fff4dc|light');","B.box(2.4,.08,1.2,u0+(i+.5)*W/nL,y+H-.05,(j+.5)*D/nD,'#fff4dc|light').box(2.62,.12,1.42,u0+(i+.5)*W/nL,y+H-.01,(j+.5)*D/nD,'#d5dade|metal');"),
+('fg.translate(u0+W/2,y+.06,D/2);\n    const fm=std(null,{map:floorTex(fl)','fg.translate(u0+W/2,y+(y<1?.14:.06),D/2);\n    const fm=std(null,{map:floorTex(fl)'),
+# villa : quatrième niveau (97c_villa)
+('LVY=[0,9.2,18],LVB=[[-80,-28.5,-68,42.5],[-67,4,-45,77],[-75,-36.8,-77,-3]];','LVY=[0,9.2,18,27.4],LVB=[[-80,-28.5,-68,42.5],[-67,4,-45,77],[-75,-36.8,-77,-3],[-73,-31,-72,-8]];'),
+('const UG=[IG,null,null],SLEEP={};','const UG=[IG,null,null,null],SLEEP={};'),
+('function upBuild(lv){if(UG[lv])return UG[lv];','function upBuild(lv){if(UG[lv])return UG[lv];if(lv===3)return UG[3]=VPANO();'),
+('function setLv(n){PL.lv=n;for(let i=0;i<3;i++)','function setLv(n){PL.lv=n;for(let i=0;i<4;i++)'),
+('if(UG[2])UG[2].visible=v&&PL.lv===2;EM.glass.transparent=v;','if(UG[2])UG[2].visible=v&&PL.lv===2;if(UG[3])UG[3].visible=v&&PL.lv===3;EM.glass.transparent=v;'),
+("n===1?'🛏 1er étage : les chambres de ta famille et le salon vitré':'👑 Ta suite parentale au dernier niveau')","n===1?'🛏 1er étage : les chambres de ta famille et le salon vitré':n===3?'🔝 Le salon panoramique : cinéma, billard, bar et vue sur la mer':'👑 Ta suite parentale au 2e étage')"),
+("      else{if(X<-55&&Math.abs(Z+45)<10)A.push({t:'🛏 S’allonger'","      else if(PL.lv===2){if(X<-55&&Math.abs(Z+45)<10)A.push({t:'🛏 S’allonger'"),
+('W(-92,-14,0,30,-86,-80,M.basalt,10);','W(-92,-14,0,39.4,-86,-80,M.basalt,10);'),
 ]
