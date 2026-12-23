@@ -1,0 +1,5 @@
+// poser le joueur et la caméra : PO(x,y,{back,h,yaw,la,lh})
+window.PO=(x,y,o)=>{o=o||{};const P=ME.PL;P.mode='walk';P.x=x;P.y=y;P.h=null;selectTrain(P.idx);DAY.speed=0;DAY.t=o.t==null?15.5:o.t;window.__camAll=1;window.__fov=o.fov||60;const a=o.yaw||0,b=o.back||60,h=o.h||16,la=o.la||300,g=gH(x-Math.cos(a)*b,y-Math.sin(a)*b);const lx=x+Math.cos(a)*la,ly=y+Math.sin(a)*la;
+  camera.position.set(x-Math.cos(a)*b,g+h,y-Math.sin(a)*b);window.__camOv=[x-Math.cos(a)*b,Math.max(g+h,gH(x,y)+3),y-Math.sin(a)*b,lx,(o.lh!=null?o.lh:4)+(o.abs?0:gH(lx,ly)),ly];camInit=false;updateTerrain(true);return[gH(x,y)|0,fineSt.n,fineSt.q]};
+window.SITEV=(n,u,v,h,u2,v2,h2,o)=>{const S=XREL.FALLS.concat(XREL.CAVES).find(q=>q.n.includes(n));const A=XREL.abs(S,u,v),B=XREL.abs(S,u2,v2);const P=ME.PL;P.mode='walk';const C=XREL.abs(S,(o&&o.pu)||S.pu+S.pr*1.6||40,(o&&o.pv)||0);P.x=C[0];P.y=C[1];P.h=null;selectTrain(P.idx);DAY.speed=0;DAY.t=(o&&o.t)||15.5;window.__camAll=1;window.__fov=(o&&o.fov)||55;const y0=Math.max(S.hb+h,gH(A[0],A[1])+4);camera.position.set(A[0],y0,A[1]);window.__camOv=[A[0],y0,A[1],B[0],S.hb+h2,B[1]];camInit=false;updateTerrain(true);return[S.n,S.hb,S.H|0,y0|0]};
+1

@@ -1,0 +1,55 @@
+/* =====================================================================
+   CIEL 3.4 — un vrai ciel : bleu profond au zénith, horizon clair raccordé à la brume, soleil et halo,
+   levers et couchers orange et roses, nuages dessinés par le calcul (cumulus éclairés par le soleil,
+   voile de cirrus, ciel d'orage), Voie lactée la nuit. Remplace les taches grises d'avant.
+   ===================================================================== */
+const XCIEL=(()=>{const T=THREE;if(typeof sky==='undefined'||!sky)return{on:false};
+  const HV=!!XED.detail,LOW=(MOBILE||XED.k==='mobile'||XED.k==='gratuite')&&!XED.heavy;
+  /* bruit doux qui se répète sans couture (4 canaux décalés) */
+  const N=LOW?128:256,noise=(()=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),D=im.data,L=N/8,R=mulberry(77),V=[0,1,2,3].map(()=>Float32Array.from({length:L*L},()=>R()));
+    const s=(v,x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);let fx=x-xi,fy=y-yi;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=(yi%L)*L,b=((yi+1)%L)*L,i=xi%L,j=(xi+1)%L;return(v[a+i]*(1-fx)+v[a+j]*fx)*(1-fy)+(v[b+i]*(1-fx)+v[b+j]*fx)*fy};
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=(y*N+x)*4;for(let q=0;q<3;q++)D[k+q]=255*s(V[q],x/8,y/8);D[k+3]=255}g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t})();
+  const U={sunPosition:{value:new T.Vector3(0,1,0)},turbidity:{value:4},rayleigh:{value:1},mieCoefficient:{value:.004},mieDirectionalG:{value:.8},up:{value:new T.Vector3(0,1,0)},
+    uN:{value:noise},uF:{value:new T.Color(.72,.83,.93)},uDay:{value:1},uDusk:{value:0},uCl:{value:.2},uRn:{value:0},uSt:{value:0},uT:{value:0},uFl:{value:0},uAlt:{value:0},uSun:{value:new T.Vector3(0,1,0)}};
+  const m=new T.ShaderMaterial({uniforms:U,side:T.BackSide,depthWrite:false,depthTest:true,fog:false,toneMapped:false,
+    vertexShader:'varying vec3 vD;void main(){vD=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`precision highp float;varying vec3 vD;uniform sampler2D uN;uniform vec3 uF,uSun;uniform float uDay,uDusk,uCl,uRn,uSt,uT,uFl,uAlt;
+    const mat2 RO=mat2(.809,.588,-.588,.809);
+    float fb(vec2 p){float s=texture2D(uN,p).r*.5;p=RO*p*2.07+.13;s+=texture2D(uN,p).g*.25;p=RO*p*2.05+.37;s+=texture2D(uN,p).b*.125;${LOW?'':'p=RO*p*2.03+.71;s+=texture2D(uN,p).r*.0625;'}${HV?'p=RO*p*2.04+.23;s+=texture2D(uN,p).g*.036;p=RO*p*2.05+.51;s+=texture2D(uN,p).b*.02;':''}return s*${LOW?'1.143':HV?'1.008':'1.067'};}
+    void main(){vec3 d=normalize(vD),s=normalize(uSun);float y=max(d.y,0.),sd=max(dot(d,s),0.);
+      // dégradé du jour, du crépuscule et de la nuit
+      vec3 zen=mix(vec3(.016,.026,.066),vec3(.13,.37,.76),uDay),mid=mix(vec3(.028,.045,.10),vec3(.36,.62,.90),uDay);
+      zen=mix(zen,vec3(.17,.20,.44),uDusk*.75);mid=mix(mid,vec3(.72,.47,.52),uDusk*.7);
+      vec3 c=mix(mid,zen,pow(smoothstep(0.,.75,y),.72));
+      // lueur chaude du côté du soleil
+      float az=pow(max(dot(normalize(vec2(d.x,d.z)+1e-5),normalize(vec2(s.x,s.z)+1e-5))*.5+.5,0.),3.);
+      c=mix(c,vec3(1.,.52,.22),uDusk*az*exp(-y*5.5)*.92);c=mix(c,vec3(.98,.76,.42),uDusk*az*exp(-y*16.)*.7);
+      c+=uDay*vec3(1.,.93,.78)*(pow(sd,7.)*.13*(1.-uDusk*.4)+pow(sd,90.)*.22);
+      float gr=uRn*.8+uCl*.25;c=mix(c,mix(vec3(.02,.025,.035),vec3(.50,.55,.61),uDay),clamp(gr,0.,.85)*(1.-.35*y));
+      float disc=smoothstep(.99965,.99985,sd)*uDay;float clA=0.;vec3 clC=vec3(1.);
+      if(d.y>.004){
+        // cirrus : voile haut et étiré
+        vec2 q=d.xz/(d.y+.18);float ci=fb(q*vec2(.055,.17)+uT*.00035+3.);ci=smoothstep(.5,.86,ci)*(.42+.3*uCl)*smoothstep(.02,.3,d.y)*(1.-uRn);
+        c=mix(c,mix(vec3(.10,.12,.18),mix(vec3(.97,.98,1.),vec3(1.,.66,.55),uDusk*.9),uDay),ci*.75);
+        // cumulus : ${HV?'plusieurs couches superposées pour l’épaisseur':'une couche'}
+        float di=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float cov=mix(.60,.33,clamp(uCl*1.05+uRn*.25,0.,1.)),T=1.,L=0.;vec2 w=vec2(uT*.0011,uT*.0004),lp=normalize(s.xz+1e-4)*.022;
+        for(int k=0;k<${HV?6:LOW?1:3};k++){float h=(float(k)+di)/${HV?'6.':LOW?'1.':'3.'};vec2 p=d.xz/(d.y+.075+h*.05*smoothstep(.04,.4,d.y))*.115+w;float n=fb(p)+(texture2D(uN,p*.23+.4).g-.5)*.34;
+          float a=smoothstep(cov+h*.1,cov+.17+h*.1,n);if(a>.003){float n2=fb(p+lp)+(texture2D(uN,(p+lp)*.23+.4).g-.5)*.34;float li=clamp(.62+(n-n2)*4.2+h*.42-smoothstep(cov+.12,cov+.42,n)*.3*(1.-h),0.,1.1);
+            float al=a*${HV?'.42':LOW?'.92':'.62'};L+=T*al*li;T*=1.-al;}}
+        clA=(1.-T)*smoothstep(.02,.24,d.y);float li=clA>.001?L/max(1.-T,.001):0.;
+        vec3 sh=mix(vec3(.035,.045,.075),vec3(.56,.62,.72),uDay),br=mix(vec3(.13,.16,.23),vec3(1.,.995,.985),uDay);sh=mix(sh,vec3(.40,.31,.42),uDusk*.8);br=mix(br,vec3(1.,.70,.50),uDusk*.85);
+        sh=mix(sh,sh*vec3(.50,.53,.60),uRn*.8);br=mix(br,sh*1.35,uRn*.75);clC=mix(sh,br,li)+uDay*pow(sd,18.)*(1.-clA)*vec3(1.,.9,.7)*.9;clC+=uFl*vec3(.7,.75,.9)*li;}
+      c+=disc*vec3(1.,.96,.86)*(1.-uRn);c=mix(c,clC,clA*(.97-.25*uAlt));
+      // raccord avec la brume du sol
+      c=mix(c,uF,exp(-max(d.y+.006,0.)*mix(17.,8.,max(uRn,uCl*.4))));if(d.y<0.)c=uF;
+      gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});
+  sky.material.dispose();sky.material=m;window.__ciel=1;
+  const C=(r,g,b)=>new T.Color(r,g,b),fD=C(.705,.815,.915),fN=C(.035,.055,.10),fS=C(.93,.68,.53),fR=C(.545,.60,.655),W=WEATHER;
+  const veil=()=>{const md=ME.PL.mode;return(typeof UNDER!=='undefined'&&UNDER)||md==='dive'||md==='grotte'||md==='metro'||(XT.modes[md]&&XT.modes[md].ownFog)};
+  XT.postDay=XT.postDay||[];XT.postDay.push(()=>{const t=DAY.t,el=Math.sin((t-6)/14*Math.PI)*THREE.MathUtils.degToRad(50),dk=DAY.dayK,du=Math.max(0,1-Math.abs(el-.05)/.27)*(el>-.2?1:0);
+    U.uT.value=performance.now()/1000;U.uDay.value=dk;U.uDusk.value=du;U.uCl.value=W.clouds;U.uRn.value=W.rain;U.uSt.value=W.storm?1:0;U.uFl.value=Math.max(0,W.flash)*4;U.uAlt.value=clamp((camera.position.y-900)/1500,0,1);
+    if(dk>.02)U.uSun.value.copy(sunDir);else{const a=THREE.MathUtils.degToRad(70+(t-6)/14*180),e=Math.max(el,-.35);U.uSun.value.set(Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a))}
+    if(!veil()&&dk<.6){const n=1-dk/.6;hemi.intensity=Math.max(hemi.intensity,.12+.24*n);sun.intensity=Math.max(sun.intensity,.32+.3*n*(1-W.clouds*.6))}
+    if(veil())return;const f=scene.fog.color;f.copy(fN).lerp(fD,dk);f.lerp(fS,du*.62*Math.max(dk,.25));f.lerp(C1.copy(fR).multiplyScalar(.12+.88*dk),clamp(W.rain*.8+W.clouds*.22,0,.85));if(W.flash>0)f.addScalar(W.flash*.8);U.uF.value.copy(f)});
+  const C1=new T.Color();
+  return{on:true,U,m}})();

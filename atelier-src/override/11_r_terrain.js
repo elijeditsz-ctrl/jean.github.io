@@ -1,0 +1,173 @@
+/* =====================================================================
+   RENDU 3D — relief : texture macro du monde, tuiles à niveaux de détail, sol lointain, montagnes à l'horizon
+   ===================================================================== */
+await PROG(.3,'Peinture du paysage…');
+const TEXW=MOBILE&&!XED.heavy?2048:(XED.heavy?6144:4096),TEXH=Math.round(TEXW*(WY1-WY0)/(WX1-WX0)),GSC=TEXW/(WX1-WX0);
+const macroCanvas=document.createElement('canvas');macroCanvas.width=TEXW;macroCanvas.height=TEXH;
+{const c=macroCanvas.getContext('2d');c.setTransform(GSC,0,0,GSC,-WX0*GSC,-WY0*GSC);
+  c.fillStyle='#62803f';c.fillRect(WX0,WY0,WX1-WX0,WY1-WY0);
+  for(let i=0;i<13000;i++){const x=WX0+Math.random()*(WX1-WX0),y=WY0+Math.random()*(WY1-WY0),r=300+Math.random()*1700,gr=c.createRadialGradient(x,y,0,x,y,r);const v=Math.random();
+    gr.addColorStop(0,v<.4?'rgba(150,165,85,.22)':v<.8?'rgba(55,80,38,.22)':'rgba(170,160,100,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,2*r,2*r)}
+  // forêts : densité → sous-bois sombre
+  {const F=FOREST,cv=document.createElement('canvas');cv.width=F.w;cv.height=F.h;const g=cv.getContext('2d'),img=g.createImageData(F.w,F.h);
+    for(let i=0;i<F.w*F.h;i++){const v=F.a[i],n=hash2(i%F.w,(i/F.w)|0);img.data[i*4]=38+n*14;img.data[i*4+1]=60+n*16;img.data[i*4+2]=30;img.data[i*4+3]=Math.min(255,v*300)}
+    g.putImageData(img,0,0);c.imageSmoothingEnabled=true;c.drawImage(cv,WX0-50,WY0-50,F.w*100,F.h*100)}
+  // champs, vergers, bananeraies
+  const fc={'#c9b65a':'#b9a65e','#a7b862':'#93a35a','#8fa556':'#7e9450','#d6c47a':'#c3ae6e','#b59a5c':'#9c8456','#9cb36b':'#88a060','#8a6a48':'#7a5e44','#d8cf6a':'#c8bc5c'};
+  for(const f of FIELDS){c.fillStyle=f.kind==='banana'?'#557a32':f.kind==='orchard'?'#6f8a48':fc[f.c]||f.c;c.fillRect(f.x,f.y,f.w,f.h);c.strokeStyle='rgba(45,70,30,.8)';c.lineWidth=14;c.strokeRect(f.x,f.y,f.w,f.h);
+    if(f.kind==='crop'){c.strokeStyle='rgba(60,45,10,.15)';c.lineWidth=8;c.beginPath();if(f.rot)for(let x=f.x+12;x<f.x+f.w;x+=24){c.moveTo(x,f.y);c.lineTo(x,f.y+f.h)}else for(let y=f.y+12;y<f.y+f.h;y+=24){c.moveTo(f.x,y);c.lineTo(f.x+f.w,y)}c.stroke()}}
+  // neige : le nord de la carte blanchit progressivement (grandes montagnes froides)
+  {const gr=c.createLinearGradient(0,COLD_Y0,0,COLD_Y1);gr.addColorStop(0,'rgba(236,241,247,0)');gr.addColorStop(.45,'rgba(236,241,247,.55)');gr.addColorStop(1,'rgba(236,241,247,.96)');c.fillStyle=gr;c.fillRect(WX0,WY0,WX1-WX0,COLD_Y0-WY0)}XBIO.paint(c);
+  // sable / vase des berges, plages
+  c.lineCap='round';c.lineJoin='round';
+  for(const R of RIVERS){const P=R.path;for(let i=0;i<P.N-8;i+=8){const hw=R.hw(i*STEP);c.strokeStyle='#a99a72';c.lineWidth=hw*2+60+hw*.8;c.beginPath();c.moveTo(P.xs[i],P.ys[i]);c.lineTo(P.xs[i+8],P.ys[i+8]);c.stroke()}}
+  for(const R of RAVINES){c.strokeStyle='rgba(70,82,40,.65)';c.lineWidth=R.w*3;c.beginPath();c.moveTo(R.path.xs[0],R.path.ys[0]);for(let i=0;i<R.path.N;i+=6)c.lineTo(R.path.xs[i],R.path.ys[i]);c.stroke()}
+  for(const l of LAKES){c.fillStyle=l.ice?'#dfe8f0':'#b5a37a';c.beginPath();c.ellipse(l.x,l.y,l.rx*1.22+20,l.ry*1.22+18,l.r,0,7);c.fill()}
+  {c.strokeStyle='#d9c99a';c.lineWidth=520;c.beginPath();c.moveTo(COAST.xs[0],COAST.ys[0]);for(let i=0;i<COAST.N;i+=6)c.lineTo(COAST.xs[i],COAST.ys[i]);c.stroke()}
+  // villes et bourgs
+  for(const ct of CITIES){const t=ct.town;c.fillStyle='#8f897e';c.fillRect(t.x-t.w/2-80,t.y-t.h/2-80,t.w+160,t.h+160);
+    for(const B of ct.grid.blocks){if(B.type==='vide')continue;c.fillStyle=B.type==='parc'||B.type==='parcM'?'#6f8f4a':B.type==='plaza'?'#a49e91':'#9c968a';c.fillRect(B.x0-4,B.y0-4,B.x1-B.x0+8,B.y1-B.y0+8)}}
+  for(const t of TOWNS){if(t.type==='city')continue;const gr=c.createRadialGradient(t.x,t.y,0,t.x,t.y,t.r*1.1);gr.addColorStop(0,'rgba(165,158,140,.8)');gr.addColorStop(.75,'rgba(150,150,120,.45)');gr.addColorStop(1,'rgba(150,150,120,0)');c.fillStyle=gr;c.beginPath();c.ellipse(t.x,t.y,t.r*1.1,t.r*.95,0,0,7);c.fill()}
+  // aéroports : herbe tondue
+  for(const A of AIRPORTS){c.save();c.translate(A.x,A.y);c.rotate(A.a);c.fillStyle='#86a35c';c.fillRect(-A.L/2-600,-1000,A.L+1200,1500);c.restore()}
+  // routes et voies (vues de loin)
+  c.strokeStyle='rgba(80,78,72,.75)';for(const rd of roadNet){c.lineWidth=rd.hw?44:18;c.beginPath();rd.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+  c.strokeStyle='rgba(105,92,70,.8)';c.lineWidth=26;for(const p of groundTracks){c.beginPath();for(let i=0;i<p.N;i+=6)i?c.lineTo(p.xs[i],p.ys[i]):c.moveTo(p.xs[i],p.ys[i]);if(!p.open)c.closePath();c.stroke()}}
+// source de la mini-carte : paysage réduit + relief ombré
+const MMW=528,MMH=Math.round(MMW*(WY1-WY0)/(WX1-WX0)/4)*4;{const mc=document.getElementById('minimap');mc.width=MMW;mc.height=MMH;document.documentElement.style.setProperty('--mmh',(MMH/MMW).toFixed(4))}
+const miniSrc=document.createElement('canvas');miniSrc.width=MMW;miniSrc.height=MMH;{const g=miniSrc.getContext('2d');g.drawImage(macroCanvas,0,0,MMW,MMH);const S=MMW/(WX1-WX0);
+  for(let j=0;j<MMH/4;j++)for(let i=0;i<MMW/4;i++){const x=WX0+(i+.5)*(WX1-WX0)/(MMW/4),y=WY0+(j+.5)*(WY1-WY0)/(MMH/4),m=massifH(x,y);if(m<40)continue;const sl=1000-1050*coldAt(y);g.fillStyle=m>sl?'rgba(244,246,250,.92)':m>450?'rgba(150,140,128,.85)':'rgba(120,125,90,.6)';g.fillRect(i*4,j*4,4,4)}
+  g.fillStyle='#3d7fa8';g.beginPath();g.moveTo(MMW,0);for(let i=0;i<COAST.N;i+=20)g.lineTo((COAST.xs[i]-WX0)*S,(COAST.ys[i]-WY0)*S);g.lineTo(MMW,MMH);g.fill();
+  g.strokeStyle='#3d7fa8';g.lineCap='round';for(const R of RIVERS){g.lineWidth=Math.max(1.5,R.w1*S*2);g.beginPath();for(let i=0;i<R.path.N;i+=20)i?g.lineTo((R.path.xs[i]-WX0)*S,(R.path.ys[i]-WY0)*S):g.moveTo((R.path.xs[i]-WX0)*S,(R.path.ys[i]-WY0)*S);g.stroke()}}
+const macroTex=new THREE.CanvasTexture(macroCanvas);macroTex.encoding=THREE.sRGBEncoding;macroTex.anisotropy=ANI;macroTex.onUpdate=()=>{macroCanvas.width=macroCanvas.height=1};
+/* ---------- matériau du relief : texture macro + détails + roche triplanaire + neige + fonds immergés ---------- */
+/* roche et sol dessinés par le calcul (3.4) : couleur + hauteur (canal alpha) pour un vrai relief de près ; se répètent sans couture */
+const TNOISE=(()=>{const P=PERM.p,V=PERM.v;const n=(x,y,p)=>{const xi=Math.floor(x),yi=Math.floor(y);let u=x-xi,v=y-yi;u=u*u*(3-2*u);v=v*v*(3-2*v);const X=((xi%p)+p)%p,Y=((yi%p)+p)%p,X1=(X+1)%p,Y1=(Y+1)%p;
+    const a=V[P[P[X]+Y]],b=V[P[P[X1]+Y]],c=V[P[P[X]+Y1]],d=V[P[P[X1]+Y1]];return(a+(b-a)*u)+((c+(d-c)*u)-(a+(b-a)*u))*v};
+  const f=(x,y,p,o)=>{let s=0,a=.5,t=0;for(let i=0;i<o;i++){s+=a*n(x,y,p);t+=a;x*=2;y*=2;p*=2;a*=.5}return s/t};return{n,f}})();
+function rawTex(N,fn){const D=new Uint8Array(N*N*4);for(let y=0;y<N;y++)for(let x=0;x<N;x++)fn(x/N,y/N,D,(y*N+x)*4);const t=new THREE.DataTexture(D,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=ANI;t.needsUpdate=true;return t}
+const TXN=XED.detail?512:256;
+const rockLin=rawTex(TXN,(u,v,D,k)=>{const f=TNOISE.f,wx=f(u*4,v*4,4,3)-.5,wy=f(u*4+1.7,v*4+2.3,4,3)-.5,x=u+wx*.16,y=v+wy*.16;
+  const big=f(x*3,y*3,3,4),st=1-Math.abs(f(x*2+.3,y*9,3*3,3)*2-1),cr=Math.abs(f(x*5,y*5,5,3)*2-1),c2=Math.abs(f(x*11+.7,y*11,11,2)*2-1),gr=f(u*48,v*48,48,2);
+  let h=.32+big*.42+st*.14+gr*.12;const fis=Math.min(1,cr/.05),fi2=Math.min(1,c2/.06),br=clamp(big*2.6-.6,0,1);h*=1-.17*(1-fis)*br;h*=1-.09*(1-fi2)*(1-br);h=clamp(h,0,1);
+  const t=clamp((f(u*2+.4,v*2,2,3)-.3)*2,0,1),l=88+h*108;D[k]=clamp(l*(.99+.05*t),0,255);D[k+1]=clamp(l*(.955+.02*t),0,255);D[k+2]=clamp(l*(.90-.07*t),0,255);D[k+3]=h*255});
+// sol : rouge = brins d'herbe, vert = terre et gravier, bleu = taches larges, alpha = hauteur
+const gndTex=rawTex(TXN,(u,v,D,k)=>{const f=TNOISE.f,n=TNOISE.n;const a=f(u*8,v*8,8,4),w=(f(u*6,v*6,6,2)-.5)*.05;const b1=n((u+w)*96,v*26,96*26),b2=n(u*30,(v+w)*88,88*30),b3=n((u+v)*64+w*30,(v-u)*22+64,64*22);
+  const bl=Math.max(b1,b2,b3),g=clamp((bl-.42)*1.9,0,1)*(.45+.75*a);const pe=n(u*40,v*40,40),p2=n(u*90+.5,v*90,90),so=clamp(.35+(a-.5)*.9+(pe>.74?(pe-.74)*2.2:0)+(p2-.5)*.22,0,1);
+  D[k]=g*255;D[k+1]=so*255;D[k+2]=f(u*4+.2,v*4+.6,4,3)*255;D[k+3]=clamp(g*.62+so*.38,0,1)*255});
+// ouvertures dans le sol pour les deux grottes les plus proches (rempli par 99a_grottes)
+const CAVU={p:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)],d:[new THREE.Vector2(1,0),new THREE.Vector2(1,0)]};
+const terrMat=std(null,{map:macroTex,roughness:1});
+terrMat.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:detailTex};sh.uniforms.rockMap={value:rockLin};sh.uniforms.gndMap={value:gndTex};sh.uniforms.uPool={value:new THREE.Vector4(ESTATE.x,ESTATE.y,ESTATE.c,ESTATE.s)};sh.uniforms.uSnow={value:window.__snowU||(window.__snowU=new THREE.Vector4(0,0,1,0))};sh.uniforms.uCav={value:CAVU.p};sh.uniforms.uCavD={value:CAVU.d};
+  sh.vertexShader='varying vec3 vWP;varying vec3 vWN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=position;vWN=normal;');
+  sh.fragmentShader='varying vec3 vWP;varying vec3 vWN;uniform sampler2D detailMap;uniform sampler2D rockMap;uniform sampler2D gndMap;uniform vec4 uPool;uniform vec4 uSnow;uniform vec4 uCav[2];uniform vec2 uCavD[2];\n'+sh.fragmentShader.replace('#include <map_fragment>',`{vec2 pd=vWP.xz-uPool.xy;float pX=pd.x*uPool.z+pd.y*uPool.w,pZ=-pd.x*uPool.w+pd.y*uPool.z;if(pX>60.1&&pX<115.9&&pZ>-69.9&&pZ<25.9&&abs(vWP.y-${ESTATE.H.toFixed(2)})<6.)discard;}
+  for(int ci=0;ci<2;ci++){vec3 cq=vWP-uCav[ci].xyz;float cu=dot(cq.xz,uCavD[ci]),cv=dot(cq.xz,vec2(-uCavD[ci].y,uCavD[ci].x));if(uCav[ci].w>.5&&cu>-40.&&cu<16.&&cq.y>.4&&(cv*cv)/92.+(cq.y*cq.y)/210.<1.)discard;}
+  #include <map_fragment>
+  float xDist=length(vViewPosition),xNear=1.-smoothstep(110.,620.,xDist);vec4 gA=texture2D(gndMap,vWP.xz*.057),gB=texture2D(gndMap,vWP.xz*.0117+.31);
+  vec3 dA=texture2D(detailMap,vWP.xz*.025).rgb;vec3 dB=texture2D(detailMap,vWP.xz*.0031).rgb;
+  diffuseColor.rgb*=mix(vec3(1.),dA*2.,.5)*mix(vec3(1.),dB*2.,.32);
+  float sl=1.-clamp(normalize(vWN).y,0.,1.);float nz=texture2D(detailMap,vWP.xz*.0011).r;
+  // herbe et terre visibles de près
+  {float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.);float gl=mix(.5,gA.r*1.15,xNear)*.62+gB.r*.5;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.62,.70,.54),vec3(1.12,1.08,.88),gl),gr*.9);diffuseColor.rgb*=mix(1.,.78+.44*mix(.5,gA.g,xNear),1.-gr);}
+  // prairies : plaques plus sèches ou plus grasses, terre visible sur les bosses et les talus
+  {float hu=texture2D(detailMap,vWP.xz*.00047+.31).g,hv=texture2D(detailMap,vWP.xz*.0074+.13).b;float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(1.34,1.1,.8),vec3(.78,.98,.86),smoothstep(.36,.64,hu)),.62*gr);
+    float te=smoothstep(.05,.2,sl+(hv-.5)*.16)*(1.-smoothstep(.22,.42,sl));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.205,.15,.092)*mix(.75,1.3,hv),te*.62*step(vWP.y,900.));}
+  float rk=clamp(smoothstep(.24,.48,sl)+smoothstep(430.,920.,vWP.y+nz*220.)*.85,0.,1.);
+  vec3 bw=abs(normalize(vWN));bw/=(bw.x+bw.y+bw.z);
+  vec4 kA=vec4(.5),kB=vec4(.5);
+#if __VERSION__ >= 300
+  if(rk>.004){vec3 gX=dFdx(vWP),gY=dFdy(vWP);kA=tri3(rockMap,vWP,bw,.0072,gX,gY);if(xNear>.02)kB=tri3(rockMap,vWP+4.1,bw,.041,gX,gY);}
+#else
+  kA=texture2D(rockMap,vWP.zy*.0072)*bw.x+texture2D(rockMap,vWP.xz*.0072)*bw.y+texture2D(rockMap,vWP.xy*.0072)*bw.z;
+#endif
+  vec3 rc=kA.rgb*mix(1.,kB.a*1.25+.36,.8*xNear+.12);rc*=rc;{float ar=clamp((diffuseColor.r-diffuseColor.b)*2.6-(diffuseColor.g-diffuseColor.r)*9.-.25,0.,1.);rc*=mix(vec3(.56,.55,.53),vec3(.80,.50,.30),ar);}
+  // strates horizontales des falaises et teinte de la roche selon la région
+  {float bd=vWP.y*.019+nz*.5+texture2D(detailMap,vWP.xz*.0043).g*.35;float st=texture2D(detailMap,vec2(bd,.37)).r*.6+texture2D(detailMap,vec2(bd*3.7,.71)).g*.4;rc*=mix(.62,1.42,smoothstep(.3,.7,st));float oc=texture2D(detailMap,vWP.xz*.00009+.2).r;rc*=mix(vec3(1.),vec3(1.22,.97,.74),smoothstep(.42,.62,oc));}
+  diffuseColor.rgb=mix(diffuseColor.rgb,rc*vec3(1.05,1.,.95),rk);
+  float cold=clamp((vWP.z-(${COLD_Y0.toFixed(1)}))/(${(COLD_Y1-COLD_Y0).toFixed(1)}),0.,1.);cold=cold*cold*(3.-2.*cold);float snl=mix(1000.,-150.,cold);
+  float sn=smoothstep(snl,snl+170.,vWP.y+nz*170.)*(1.-smoothstep(mix(.4,.62,cold),mix(.62,.9,cold),sl));{float sd=length(vWP.xz-uSnow.xy),sa=uSnow.w*(1.-smoothstep(uSnow.z*.55,uSnow.z,sd))*(1.-smoothstep(.45,.75,sl))*smoothstep(-2.,1.,vWP.y)*smoothstep(.15,.6,uSnow.w+nz*.5);sn=max(sn,clamp(sa*1.25,0.,1.));}
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.87,.92)*mix(1.,.92+.16*dA.r,cold),sn);
+  xBump=mix(mix(gA.a*.55+gB.a*.5,.4,sn),kA.a*1.5+kB.a*.55,rk*(1.-sn))*mix(.35,1.,rk);xBk=xNear*step(-4.,vWP.y);
+  float uw=smoothstep(-1.5,-8.,vWP.y);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.48,.4),uw*.85);`).replace('void main() {',`float xBump=0.,xBk=0.;
+#if __VERSION__ >= 300
+vec4 tri3(sampler2D m,vec3 p,vec3 b,float s,vec3 gx,vec3 gy){gx*=s;gy*=s;p*=s;vec4 c=vec4(0.);if(b.x>.02)c+=textureGrad(m,p.zy,gx.zy,gy.zy)*b.x;if(b.y>.02)c+=textureGrad(m,p.xz,gx.xz,gy.xz)*b.y;if(b.z>.02)c+=textureGrad(m,p.xy,gx.xy,gy.xy)*b.z;return c;}
+#endif
+void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  if(xBk>.01){vec3 pS=-vViewPosition,sx=dFdx(pS),sy=dFdy(pS),R1=cross(sy,normal),R2=cross(normal,sx);float fd=dot(sx,R1);vec2 dH=vec2(dFdx(xBump),dFdy(xBump))*2.6*xBk;vec3 vg=sign(fd)*(dH.x*R1+dH.y*R2);normal=normalize(abs(fd)*normal-vg);}`)};
+/* ---------- tuiles : LOD0 (près) 2400u@40u, LOD1 2400u@120u, LOD2 super-tuile 9600u@240u ---------- */
+const TCH=2400,TSUP=4,TX0=WX0-9600,TY0G=WY0-9600,NSX=Math.ceil((WX1+9600-TX0)/(TCH*TSUP)),NSY=Math.ceil((WY1+9600-TY0G)/(TCH*TSUP));
+const edgeFade=(x,y)=>{const e=Math.max(WX0-x,x-WX1,WY0-y,y-WY1,0);return 1-sstep(0,4000,e)};
+function terrH(x,y){return epad(carveH(hillsH(x,y)*flatW(x,y)*edgeFade(x,y)+massifH(x,y),x,y),x,y)}
+// hauteur du sol telle qu'elle est DESSINÉE (triangles du maillage proche) : le personnage ne s'enfonce plus et ne flotte plus
+// maille fine autour du joueur : 6 u (éditions fortes), 8 u, ou 12 u (téléphones, gratuite)
+const FCELL=XED.detail?6:(MOBILE||XED.k==='mobile'||XED.k==='gratuite')&&!XED.heavy?12:8,FNT=TCH/FCELL,FSUB=TCH/4,FNS=FSUB/FCELL,FRAD=FCELL===6?920:FCELL===8?640:360;
+const GHM=new Map();
+function gHm(x,y){const I=Math.floor((x-TX0)/TCH),J=Math.floor((y-TY0G)/TCH),x0=TX0+I*TCH,y0=TY0G+J*TCH,n=FNT,d=TCH/n;
+  let i=Math.floor((x-x0)/d),j=Math.floor((y-y0)/d);if(i>=n)i=n-1;if(j>=n)j=n-1;if(i<0)i=0;if(j<0)j=0;const fx=(x-x0)/d-i,fy=(y-y0)/d-j;
+  const v=(a,b)=>{const k=((((n*256+I)*256+J)*256+a)*256+b);let h=GHM.get(k);if(h===undefined){if(GHM.size>60000)GHM.clear();h=terrH(x0+a*d,y0+b*d);GHM.set(k,h)}return h};
+  const ha=v(i,j),hb=v(i+1,j),hc=v(i,j+1),he=v(i+1,j+1);if(Math.abs(ha-he)<Math.abs(hb-hc))return fy>fx?ha+fy*(hc-ha)+fx*(he-hc):ha+fx*(hb-ha)+fy*(he-hb);
+  if(fx+fy<=1)return ha+fx*(hb-ha)+fy*(hc-ha);return he+(1-fx)*(hc-he)+(1-fy)*(hb-he)}
+function terrGeo(x0,y0,size,n,skirt,blocks,H0){const d=size/n,B=n+3,H=H0||new Float32Array(B*B);if(!H0)for(let j=0;j<B;j++)for(let i=0;i<B;i++)H[j*B+i]=terrH(x0+(i-1)*d,y0+(j-1)*d);
+  const N1=n+1,nv=N1*N1+4*n,pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=[];
+  for(let j=0;j<N1;j++)for(let i=0;i<N1;i++){const k=j*N1+i,h=H[(j+1)*B+i+1],x=x0+i*d,y=y0+j*d;pos[k*3]=x;pos[k*3+1]=h;pos[k*3+2]=y;
+    let nx=H[(j+1)*B+i]-H[(j+1)*B+i+2],nz=H[j*B+i+1]-H[(j+2)*B+i+1],ny=2*d;const l=Math.hypot(nx,ny,nz);nor[k*3]=nx/l;nor[k*3+1]=ny/l;nor[k*3+2]=nz/l;
+    uv[k*2]=(x-WX0)/(WX1-WX0);uv[k*2+1]=1-(y-WY0)/(WY1-WY0)}
+  // la diagonale de chaque carré suit la pente la plus douce : arêtes de falaise nettes, sans dents de scie
+  const quad=(i,j)=>{const a=j*N1+i,b=a+1,c=a+N1,e=c+1,o=(j+1)*B+i+1;if(Math.abs(H[o]-H[o+B+1])<Math.abs(H[o+1]-H[o+B]))idx.push(a,c,e,a,e,b);else idx.push(a,c,b,b,c,e)};
+  if(blocks){const q=n/blocks;for(let J=0;J<blocks;J++)for(let I=0;I<blocks;I++)for(let j=J*q;j<(J+1)*q;j++)for(let i=I*q;i<(I+1)*q;i++)quad(i,j)}
+  else for(let j=0;j<n;j++)for(let i=0;i<n;i++)quad(i,j);
+  // jupe : bord abaissé (masque les fissures entre niveaux de détail)
+  const ring=[];for(let i=0;i<n;i++)ring.push(i);for(let j=0;j<n;j++)ring.push(j*N1+n);for(let i=n;i>0;i--)ring.push(n*N1+i);for(let j=n;j>0;j--)ring.push(j*N1);
+  ring.forEach((v,q)=>{const k=N1*N1+q;pos[k*3]=pos[v*3];pos[k*3+1]=pos[v*3+1]-(skirt||30);pos[k*3+2]=pos[v*3+2];nor[k*3]=nor[v*3];nor[k*3+1]=nor[v*3+1];nor[k*3+2]=nor[v*3+2];uv[k*2]=uv[v*2];uv[k*2+1]=uv[v*2+1]});
+  for(let q=0;q<ring.length;q++){const a=ring[q],b=ring[(q+1)%ring.length],a2=N1*N1+q,b2=N1*N1+(q+1)%ring.length;idx.push(a,a2,b,b,a2,b2,a,b,a2,b,b2,a2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  g.setIndex(nv>65000?new THREE.Uint32BufferAttribute(idx,1):new THREE.Uint16BufferAttribute(idx,1));g.computeBoundingSphere();if(blocks)g.userData.q=6*(n/blocks)*(n/blocks);return g}
+const TSUPS=[];
+for(let J=0;J<NSY;J++)for(let I=0;I<NSX;I++){const x0=TX0+I*TCH*TSUP,y0=TY0G+J*TCH*TSUP,S={I,J,x0,y0,cx:x0+TCH*TSUP/2,cy:y0+TCH*TSUP/2,lod2:null,ch:[],open:false};
+  for(let j=0;j<TSUP;j++)for(let i=0;i<TSUP;i++){const cx0=x0+i*TCH,cy0=y0+j*TCH;S.ch.push({x0:cx0,y0:cy0,cx:cx0+TCH/2,cy:cy0+TCH/2,l0:null,l1:null,cur:null})}TSUPS.push(S)}
+const terrMesh=(g,cast)=>{const m=new THREE.Mesh(g,terrMat);m.receiveShadow=true;m.castShadow=!!cast;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);return XMEM.reg(m)};
+for(const S of TSUPS){S.lod2=terrMesh(terrGeo(S.x0,S.y0,TCH*TSUP,MOBILE?24:32,60),false)}
+await PROG(.42,'Relief des montagnes…');
+let terrBudget=0;
+// ton domaine : maillage 4× plus fin (routes, terrasse et piste nivelées nettes)
+const hiRes=c=>(c.x0<EBB[2]&&c.x0+TCH>EBB[0]&&c.y0<EBB[3]&&c.y0+TCH>EBB[1])||XDUNE.hit(c.x0,c.y0,TCH);
+const hideMat=new THREE.MeshBasicMaterial({visible:false});
+function chunkLod(c,want){if(want===0&&!c.l0){if(terrBudget<=0)want=1;else{terrBudget--;c.l0=terrMesh(terrGeo(c.x0,c.y0,TCH,(MOBILE?44:60)*(hiRes(c)?4:1),25,4),true)}}
+  if(want===1&&!c.l1)c.l1=terrMesh(terrGeo(c.x0,c.y0,TCH,(MOBILE?16:20)*(hiRes(c)?3:1),40),true);const m=want===0?c.l0:c.l1;if(c.cur!==m){if(c.cur)c.cur.visible=false;if(c.cur===c.l0&&c.fin)fineOff(c);m.visible=true;c.cur=m}}
+/* ---------- tuiles fines (3.4) : 600 u de côté, fabriquées un peu à chaque image, à la place du quart de tuile grossier ---------- */
+const FQ=[];let fineN=0;const fineSt={n:0,q:0,ms:0};
+function fineOff(c){for(const t of c.fin)if(t.m)t.m.visible=false;if(Array.isArray(c.l0.material)){c.l0.material=terrMat;c.l0.geometry.clearGroups()}c.fk=''}
+function fineFree(t){if(t.m){scene.remove(t.m);t.m.geometry.dispose();t.m=null;fineN--}t.H=null;t.row=0;t.st=0}
+function fineInit(c){c.fin=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x0=c.x0+i*FSUB,y0=c.y0+j*FSUB;let site=false;if(typeof XREL!=='undefined')for(const px of [x0,x0+FSUB/2,x0+FSUB])for(const py of [y0,y0+FSUB/2,y0+FSUB]){const a=XREL.SH.at(px,py);if(a&&a.some(S=>Math.hypot(S.x-(x0+FSUB/2),S.y-(y0+FSUB/2))<S.R*.8+FSUB*.6))site=true}
+    c.fin.push({x0,y0,cx:x0+FSUB/2,cy:y0+FSUB/2,m:null,H:null,row:0,st:0,site,d:0,c})}}
+function fineStep(ms){const t0=performance.now(),n=FNS,B=n+3;FQ.sort((a,b)=>b.d-a.d);while(FQ.length){const t=FQ[FQ.length-1];if(t.st!==1){FQ.pop();continue}if(!t.H)t.H=new Float32Array(B*B);
+    while(t.row<B){const y=t.y0+(t.row-1)*FCELL,o=t.row*B;for(let i=0;i<B;i++)t.H[o+i]=terrH(t.x0+(i-1)*FCELL,y);t.row++;if(ms&&performance.now()-t0>ms){fineSt.ms=performance.now()-t0;return}}
+    const g=terrGeo(t.x0,t.y0,FSUB,n,9,0,t.H);t.H=null;t.row=0;const m=new THREE.Mesh(g,terrMat);m.receiveShadow=m.castShadow=true;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);for(const k in g.attributes)g.attributes[k].onUpload(fineArr);g.index.onUpload(fineArr);t.m=m;t.st=2;fineN++;FQ.pop();if(ms&&performance.now()-t0>ms)return}}
+const fineArr=function(){this.array=null};
+function fineUpd(c,px,pz,py,force){if(!c.fin)fineInit(c);let k='';for(const t of c.fin){const d=t.d=Math.hypot(Math.max(0,Math.abs(px-t.cx)-FSUB/2),Math.max(0,Math.abs(pz-t.cy)-FSUB/2),py),R=t.site?Math.max(FRAD,FCELL===12?700:1700):FRAD;
+      if(d<R){if(!t.st){t.st=1;FQ.push(t)}}else if(d>R*1.7&&t.st)fineFree(t);
+      const on=t.st===2&&d<R*1.25;k+=on?1:0;if(t.m)t.m.visible=on}
+  if(k!==c.fk){c.fk=k;const l=c.l0,g=l.geometry,q=g.userData.q,tot=g.index.count;g.clearGroups();if(k.indexOf('1')<0)l.material=terrMat;else{if(!Array.isArray(l.material))l.material=[terrMat,hideMat];for(let i=0;i<16;i++)g.addGroup(i*q,q,k[i]==='1'?1:0);g.addGroup(16*q,tot-16*q,0)}}}
+// le sol a changé (terrain nivelé) : on refait les tuiles touchées
+function terrDirty(x,y,r){GHM.clear();try{gOkC.clear();treeCache.clear();treeKey=''}catch(e){}for(const S of TSUPS)for(const c of S.ch){if(c.cx+TCH/2<x-r||c.cx-TCH/2>x+r||c.cy+TCH/2<y-r||c.cy-TCH/2>y+r)continue;if(c.fin){if(c.l0)fineOff(c);for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}for(const k of ['l0','l1'])if(c[k]){scene.remove(c[k]);c[k].geometry.dispose();c[k]=null}c.cur=null}}
+function updateTerrain(force){terrBudget=force?999:1;const px=camera.position.x,pz=camera.position.z,cy=camera.position.y,py=Math.max(0,Math.min(cy-80,cy>140?cy-gH(px,pz)-80:0));
+  for(const S of TSUPS){const d=Math.hypot(Math.max(0,Math.abs(px-S.cx)-TCH*2),Math.max(0,Math.abs(pz-S.cy)-TCH*2),py);const open=S.open?d<10500:d<9000;
+    if(open!==S.open){S.open=open;S.lod2.visible=!open;if(!open)for(const c of S.ch){if(c.cur)c.cur.visible=false;if(c.cur===c.l0&&c.fin)fineOff(c);c.cur=null;if(c.fin){for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}}}
+    if(!S.open){S.lod2.visible=d<125000;continue}
+    for(const c of S.ch){const dc=Math.hypot(Math.max(0,Math.abs(px-c.cx)-TCH/2),Math.max(0,Math.abs(pz-c.cy)-TCH/2),py);const cur0=c.cur&&c.cur===c.l0;chunkLod(c,(cur0?dc<3600:dc<3000)?0:1);
+      if(c.cur===c.l0&&c.l0){if(dc<1800||c.fin)fineUpd(c,px,pz,py,force);if(c.fin&&dc>3200){fineOff(c);for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}}}}
+  if(FQ.length)fineStep(force?0:XED.detail?5:3.2);fineSt.n=fineN;fineSt.q=FQ.length;if(force)for(const S of TSUPS)if(S.open)for(const c of S.ch)if(c.cur===c.l0&&c.fin)fineUpd(c,px,pz,py)}
+/* ---------- sol au-delà (ouest, nord, sud) et mer à l'est ---------- */
+{const m=std('#5f7c3d',{roughness:1}),ms=std('#dfe6ee',{roughness:1}),X1=TX0+NSX*TCH*TSUP,Y1=TY0G+NSY*TCH*TSUP,F=581378,YC=(COLD_Y0+COLD_Y1)/2,rect=(x0,y0,x1,y1,mat)=>{const g=new THREE.PlaneGeometry(x1-x0,y1-y0).rotateX(-Math.PI/2);const o=new THREE.Mesh(g,mat||m);o.position.set((x0+x1)/2,-1,(y0+y1)/2);o.receiveShadow=true;scene.add(o)};
+  rect(-F,YC,TX0,F);rect(-F,-F,TX0,YC,ms);rect(TX0,-F,81616,TY0G,ms);rect(TX0,Y1,73790,F)}
+/* ---------- montagnes lointaines (pas du côté de la mer) ---------- */
+{const A=MOBILE?180:320,Rr=[190400,217600,248200,285600,329800,380800],env=[0,.45,.9,1,.8,.3],pos=[],col=[],idx=[],c=new THREE.Color(),lo=SC('#566d42'),mid=SC('#6f7f6a'),hi=SC('#8b9296'),sn=SC('#eef2f5');
+  for(let k=0;k<Rr.length;k++)for(let j=0;j<A;j++){const a=j/A*Math.PI*2,r=Rr[k],x=WCX+Math.cos(a)*r*1.2,z=WCY+Math.sin(a)*r,sea=1-sstep(.35,.62,Math.cos(a)),n=fbm(Math.cos(a)*3.2+k*.35+10,Math.sin(a)*3.2+k*.22,5),m=Math.pow(Math.max(0,n-.22),1.25)*2.4,nor=Math.max(0,-Math.sin(a)),h=env[k]*(380+5200*m)*(1+.8*nor)*sea-(1-sea)*30;
+    pos.push(x,h,z);const t=Math.min(1,Math.max(0,h)/3000),sl=2300-2500*sstep(.25,.7,nor);c.copy(lo).lerp(mid,Math.min(1,t*2)).lerp(hi,Math.max(0,t*2-1));if(h>sl)c.lerp(sn,Math.min(1,(h-sl)/600));col.push(c.r,c.g,c.b)}
+  for(let k=0;k<Rr.length-1;k++)for(let j=0;j<A;j++){const a=k*A+j,b=k*A+(j+1)%A,cc=(k+1)*A+j,d=(k+1)*A+(j+1)%A;idx.push(a,b,cc,b,d,cc)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+  const hm=new THREE.Mesh(g,std(null,{vertexColors:true,roughness:1}));hm.frustumCulled=false;scene.add(hm)}
+// relief utilisable partout (caméra, arbres, objets)
+const gH=terrH;
+

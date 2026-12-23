@@ -1,0 +1,2 @@
+// marche simulée : W(x,y,cap,secondes) -> altitude au fil du temps
+window.WK=(x,y,hd,sec)=>{const P=ME.PL;if(P.ctrl===false)ME._d.setCtrl(true);window.__camOv=null;window.__camAll=0;P.mode='walk';P.x=x;P.y=y;P.h=null;P.hd=hd;P.vit=P.vit||{v:100,f:100,e:100};P.vit.e=100;selectTrain(P.idx);const K=ME._d.K,o=[];K.ArrowUp=1;K.KeyW=1;K.ShiftLeft=1;const dt=1/20;for(let i=0;i<sec/dt;i++){ME.update(dt);if(i%Math.round(sec/dt/12)===0)o.push(P.h|0)}K.ArrowUp=0;K.KeyW=0;K.ShiftLeft=0;updateTerrain(true);return{alt:o,dist:Math.hypot(P.x-x,P.y-y)|0,e:P.vit.e|0,mode:P.mode}};1
