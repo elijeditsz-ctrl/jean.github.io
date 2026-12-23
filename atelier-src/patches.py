@@ -229,4 +229,34 @@ PATCHES=[
 ("const KIND={chien:{n:'Chien',ic:'🐕',p:500,col:'#c8913a'},chat:","const KIND={chien:{n:'Chien créole',ic:'🐕',p:300,col:'#c8913a'},berger:{n:'Berger',ic:'🐕‍🦺',p:700,col:'#c8913a'},labrador:{n:'Labrador',ic:'🦮',p:650,col:'#e2c38c'},husky:{n:'Husky',ic:'🐺',p:900,col:'#8d949c'},lapin:{n:'Lapin',ic:'🐇',p:80,col:'#9b8b78'},cabri:{n:'Cabri',ic:'🐐',p:250,col:'#e9e2d4'},chat:"),
 ("if(P.k==='chien'){const a=PL.hd;st.ball=","if(/chien|berger|labrador|husky/.test(P.k)){const a=PL.hd;st.ball="),
 ("P.k==='chat'?'ronronne':P.k==='chien'?'remue la queue':'chante'","P.k==='chat'?'ronronne':/chien|berger|labrador|husky/.test(P.k)?'remue la queue':P.k==='perroquet'?'chante':'se frotte contre toi'"),
+# plantes 3.4 (93h_plantes) : vraies fleurs dans les jardinières, haies et massifs de la villa, herbe plus fine
+("try{STREETF.update(dt);FAUNA.update(dt);FLORA.update(dt)}","try{STREETF.update(dt);FAUNA.update(dt);if(!XPLAH)FLORA.update(dt)}"),
+("const planters=[0,1,2].map(v=>partsGeo([{s:[2.3,1.0,2.3],p:[0,.5,0],c:'#b9b2a6'},{s:[2.05,.1,2.05],p:[0,1.02,0],c:'#4a3626'},{g:ball(.85),p:[0,1.55,0],k:[1,.7,1],c:v===1?'#3f7d3a':'#4f8f45'},\n    ...[0,1,2,3,4,5].map(i=>({g:ball(.32),p:[Math.cos(i*1.05)*.7,1.75+(i%2)*.18,Math.sin(i*1.05)*.7],c:FL[(i+v*2)%6]}))]));",
+ "const planters=[0,1,2].map(v=>partsGeo([{g:new THREE.CylinderGeometry(1.66,1.44,.98,v===1?24:4,1).rotateY(v===1?0:Math.PI/4),p:[0,.49,0],c:v===2?'#8d8a84':'#c2bbae'},{g:new THREE.CylinderGeometry(1.72,1.72,.14,v===1?24:4,1).rotateY(v===1?0:Math.PI/4),p:[0,1.0,0],c:v===2?'#7a7771':'#cfc8bb'},{g:new THREE.CylinderGeometry(1.5,1.5,.06,v===1?24:4,1).rotateY(v===1?0:Math.PI/4),p:[0,1.06,0],c:'#3a2a1c'}]));"),
+("if(t==='bench')BENCHL.push([x,y,ang]);return true};","if(t==='bench')BENCHL.push([x,y,ang]);if(t==='p0'||t==='p1'||t==='p2')PLSTAT.push(['@'+t[1],x,y]);return true};"),
+# touffes d'herbe : brins fins, hauteur du genou
+("const grassTex=ctex(128,128,(g,w,h)=>{for(let i=0;i<80;i++){const x=6+Math.random()*(w-12),hh=h*(.4+Math.random()*.58),bend=(Math.random()-.5)*22;g.strokeStyle=`hsl(${74+Math.random()*34},${32+Math.random()*24}%,${24+Math.random()*26}%)`;g.lineWidth=1.4+Math.random()*2.2;g.beginPath();g.moveTo(x,h);g.quadraticCurveTo(x+bend*.3,h-hh*.5,x+bend,h-hh);g.stroke()}});",
+ "const grassTex=ctex(MOBILE&&!XED.heavy?256:512,MOBILE&&!XED.heavy?128:256,(g,w,h)=>{const s=w/512;g.scale(s,s);for(let i=0;i<190;i++){const x=10+Math.random()*492,l=256*(.32+Math.random()*.62)*(.3+.7*Math.pow(Math.sin(Math.PI*x/512),.6)),b=(Math.random()-.5)*52+(x-256)*.09,k=1.5+Math.random()*1.9,H=72+Math.random()*32,S=34+Math.random()*18,L=26+Math.random()*16,q=g.createLinearGradient(0,258,0,258-l);q.addColorStop(0,`hsl(${H},${S}%,${L*.55}%)`);q.addColorStop(.5,`hsl(${H},${S}%,${L}%)`);q.addColorStop(1,`hsl(${H-10},${S}%,${L*1.5}%)`);g.fillStyle=q;g.beginPath();g.moveTo(x-k,258);g.quadraticCurveTo(x+b*.25-k*.8,258-l*.55,x+b,258-l);g.quadraticCurveTo(x+b*.25+k*.8,258-l*.55,x+k,258);g.fill()}for(let i=0;i<9;i++){const x=110+Math.random()*290,l=170+Math.random()*70,b=(Math.random()-.5)*40;g.strokeStyle='#a39a5e';g.lineWidth=1.6;g.beginPath();g.moveTo(x,258);g.quadraticCurveTo(x+b*.2,258-l*.6,x+b,258-l);g.stroke();for(let k=0;k<14;k++){g.fillStyle=`hsl(${44+Math.random()*16},36%,${54+Math.random()*18}%)`;g.beginPath();g.ellipse(x+b-b*k/40+(Math.random()-.5)*7,258-l+k*3.4,1.8,4.2,k%2?.5:-.5,0,7);g.fill()}}});"),
+("setI(grassMesh,n,x,gH(x,y),y,s,s*(.75+hash2(y,x)*.7),s,hash2(x*.1,y*.1)*6.28)","setI(grassMesh,n,x,gH(x,y)-.05,y,s,s*(.42+hash2(y,x)*.48),s,hash2(x*.1,y*.1)*6.28)"),
+# feuillages et herbes : plus de liseré noir au bord des feuilles
+("transformed.z+=cos(uTime*1.4+gp.z*.05)*.22*gw;');sh.fragmentShader=sh.fragmentShader.replace(","transformed.z+=cos(uTime*1.4+gp.z*.05)*.22*gw;');sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',LISERE).replace("),
+# villa : haies feuillues et vrais massifs fleuris
+("W(-130,112,0,3.4,-119,-115,M.hedge,4);W(-130,-112,0,3.4,115,119,M.hedge,4);W(-88,112,0,3.4,115,119,M.hedge,4);W(-141,-137,0,3.4,-119,119,M.hedge,4);",
+ "{const HG_=(x0,x1,z0,z1,y,h)=>{W(x0+.35,x1-.35,y,y+h*.93,z0+.35,z1-.35,M.hedge,4);const X=x1-x0,Z=z1-z0,n=Math.max(1,Math.round(Math.max(X,Z)/4));for(let i=0;i<n;i++){const t=(-.5+(i+.5)/n),[wx,wy]=EWP((x0+x1)/2+(X>Z?t*X:0),(z0+z1)/2+(X>Z?0:t*Z));PLSTAT.push(['haieG',wx,wy,H+y,1,(X>Z?0:Math.PI/2)-Math.atan2(ESTATE.s,ESTATE.c)+(i%2?Math.PI:0),0,h/3.45])}};HG_(-130,112,-119,-115,0,3.4);HG_(-130,-112,115,119,0,3.4);HG_(-88,112,115,119,0,3.4);HG_(-141,-137,-119,119,0,3.4)}"),
+("W(x0,x1,0,1.6,z0,z1,M.basalt,4);W(x0+.4,x1-.4,1.6,3.2,z0+.4,z1-.4,M.hedge,4)}","W(x0,x1,0,1.6,z0,z1,M.basalt,4);W(x0+.4,x1-.4,1.5,1.66,z0+.4,z1-.4,M.basalt,4);const n=Math.round((x1-x0)/2.2);for(let i=0;i<n;i++){const[wx,wy]=EWP(x0+(i+.5)*(x1-x0)/n,(z0+z1)/2+(i%2?.7:-.7));PLSTAT.push([['anthurium','oiseau','ixora','croton','balisier'][Math.abs(i*3+(x0|0)*7)%5],wx,wy,H+1.62,i%5===4?.62:.8,null,(i/3)|0])}}"),
+("const g=cg.clone().scale(s*1.25,s*.95,s*1.25).translate(X,y+s*.8,Z);buckets[(k++)%3].push(g)};","const[wx,wy]=EWP(X,Z),kk=k++;PLSTAT.push([['bougainvillier','hibiscus','bougainvillier','laurierrose','ixora','bougainvillier','frangipanier'][kk%7],wx,wy,H+(y>2?.6:.05),s>4?1.45:1.28,null,kk%4])};"),
+# papillons 3.4 (93h_plantes) : vraies ailes, ils se posent sur les fleurs
+("const bk=ok&&!night;BF.G.visible=bk;","XPAPOK=ok&&!night;const bk=ok&&!night&&!XPLAH;BF.G.visible=bk;"),
+("const grassMat=std(null,{map:grassTex,alphaTest:.4,","grassTex.premultiplyAlpha=true;const grassMat=std(null,{map:grassTex,alphaTest:.4,"),
+# savane et désert : hautes herbes, cactus et buissons secs du module des plantes
+("IDR=inst(dryG,VMAT,VCAP,true,true),ITE=inst(termG,VMAT,VCAP/2,true,true);","IDR=inst(dryG,VMAT,VCAP,true,true),ITE=inst(termG,VMAT,VCAP/2,true,true);XPLVEG={IGR,ICA,IDR,ITE};"),
+("setI(IGR,ng,x,gHm(x,y)-.1,y,sc,sc*(1+ihash(i,j,75)*.6),sc,","setI(IGR,ng,x,gHm(x,y)-.12*sc,y,sc,sc*(.8+ihash(i,j,75)*.55),sc,"),
+# gazon des parcs et de la villa
+("grass=std('#5f8f3f',{map:detailTex,roughness:1})","grass=GAZON(std('#84ac5c',{roughness:1}))"),
+("lawn:std(null,{map:lawnTex,roughness:.95})","lawn:GAZON(std('#8fbb62',{roughness:.95}))"),
+("gm=std('#6f8f4a',{map:detailTex,roughness:1})","gm=GAZON(std('#86ab5e',{roughness:1}))"),
+("earth=std('#93ad62',{map:detailTex,roughness:1,side:THREE.DoubleSide})","earth=GAZON(std('#93b266',{roughness:1,side:THREE.DoubleSide}))"),
+# véhicules 3.4 (14b_autos2, 93i_vehicules)
+("p.roofCol?'roofc':'paint');                         // toit peint","p.roofCol?'roofc':'paint');if(p.cargo)band(p.cargo[0],p.cargo[1],0,1,1.012,.014,'paint');                         // toit peint"),
+("  return{CAT,TRAF,PAL,build,fit,spin,parts,trafficGeo,mats,form,curve,plateTex,QH,QM,QL}})();","  return{CAT,TRAF,PAL,build,fit,spin,parts,trafficGeo,mats,form,curve,plateTex,QH,QM,QL,wheel,VC,rbox,tube}})();"),
 ]

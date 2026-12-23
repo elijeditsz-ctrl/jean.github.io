@@ -1,0 +1,4 @@
+/* FLO({x,y,a,d,h,lh,f,t}) : regarder les plantes autour d'un point (à pied) */
+window.FLO=o=>{o=o||{};DAY.speed=0;DAY.t=o.t==null?15:o.t;const P=ME.PL;P.mode='walk';P.x=o.x;P.y=o.y+(o.r==null?0:o.r);P.h=null;selectTrain(P.idx);const h=gHm(o.x,o.y),a=o.a||0,d=o.d||14;__cam3(o.x-Math.cos(a)*d,h+(o.h||3.4),o.y-Math.sin(a)*d,o.x+Math.cos(a)*20,h+(o.lh==null?1:o.lh),o.y+Math.sin(a)*20,o.f||52);updateTerrain(true);for(let i=0;i<60;i++)CHUNKS.tick(.6);XPLA.force();for(let i=0;i<14;i++){XPLA.st.n=0;if(!XPLA.refresh(camera.position.x,camera.position.z,6))break}return JSON.stringify([o.x|0,o.y|0,h|0])};
+/* FCH(biome) : chercher un endroit */
+window.FCH=(f,n)=>{let c=0;for(let i=0;i<60000;i++){const x=-120000+Math.random()*190000,y=-60000+Math.random()*160000;if(isWater(x,y))continue;if(f(x,y)){if(c++>=(n||0))return[Math.round(x),Math.round(y)]}}return null};1

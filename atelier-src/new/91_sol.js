@@ -9,16 +9,16 @@ const XSOL=(()=>{
   const ED=typeof XED!=='undefined'?XED:{k:'base'},FULL=!!ED.detail,LIGHT=!FULL&&(ED.k==='chromebook'||ED.k==='base');
   if(!FULL&&!LIGHT)return{on:false};
   const T=10,R=FULL?180:110,K=FULL?1:.45;            // tuiles de 10 unités (4,5 m), rayon
-  const NG=Math.round((FULL?24:16)*K),NF=FULL?2.2:1,NS=FULL?1.4:.7,ND=.22;
+  const NG=Math.round((FULL?24:16)*K),NF=0,NS=FULL?1.4:.7,ND=.22;
   const RT=Math.ceil(R/T),TILES=Math.ceil(Math.PI*(RT+1)*(RT+1));
   const MG=TILES*NG,MF=Math.ceil(TILES*NF*4),MS=Math.ceil(TILES*NS*1.5),MD=Math.ceil(TILES*ND*1.5);
   /* herbe courte et fine (brins dessinés) */
-  const bladeTex=ctex(256,128,(g,w,h)=>{for(let i=0;i<220;i++){const x=4+Math.random()*(w-8),hh=h*(.35+Math.random()*.62),b=(Math.random()-.5)*26;
+  const bladeTex=ctex(256,128,(g,w,h)=>{for(let i=0;i<220;i++){const x=4+Math.random()*(w-8),hh=h*(.35+Math.random()*.62)*(.35+.65*Math.pow(Math.sin(Math.PI*x/w),.6)),b=(Math.random()-.5)*26;
       const l=22+Math.random()*30;g.strokeStyle=`hsl(${80+Math.random()*30},${35+Math.random()*25}%,${l}%)`;g.lineWidth=1+Math.random()*1.8;g.beginPath();g.moveTo(x,h);g.quadraticCurveTo(x+b*.3,h-hh*.55,x+b,h-hh);g.stroke()}
     const gr=g.createLinearGradient(0,h*.6,0,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(20,30,10,.35)');g.globalCompositeOperation='source-atop';g.fillStyle=gr;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'});
   const carpetGeo=(()=>{const P=[];for(let k=0;k<3;k++){const g=new THREE.PlaneGeometry(1.6,.62);g.translate(0,.31,0);g.rotateY(k*Math.PI/3+.3);P.push(g)}const m=mergeGeos(P),N=m.attributes.normal;for(let i=0;i<N.count;i++)N.setXYZ(i,0,1,0);return m})();
-  const carpetMat=std(null,{map:bladeTex,alphaTest:.45,side:THREE.DoubleSide,roughness:.95});
-  carpetMat.onBeforeCompile=sh=>{sh.uniforms.uTime=windU;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec3 gp=instanceMatrix[3].xyz;\n#else\nvec3 gp=vec3(0.);\n#endif\nfloat gw=uv.y*uv.y;transformed.x+=sin(uTime*2.3+gp.x*.11+gp.z*.07)*.13*gw;transformed.z+=cos(uTime*1.7+gp.z*.09)*.09*gw;');sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')};
+  bladeTex.premultiplyAlpha=true;const carpetMat=std(null,{map:bladeTex,alphaTest:.45,side:THREE.DoubleSide,roughness:.95});
+  carpetMat.onBeforeCompile=sh=>{sh.uniforms.uTime=windU;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec3 gp=instanceMatrix[3].xyz;\n#else\nvec3 gp=vec3(0.);\n#endif\nfloat gw=uv.y*uv.y;transformed.x+=sin(uTime*2.3+gp.x*.11+gp.z*.07)*.13*gw;transformed.z+=cos(uTime*1.7+gp.z*.09)*.09*gw;');sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',LISERE).replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')};
   const carpet=inst(carpetGeo,carpetMat,MG,false,true);
   /* fleurs : tige et corolle (deux maillages aux mêmes positions) */
   const stemGeo=(()=>{const P=[];for(let k=0;k<2;k++){const g=new THREE.PlaneGeometry(.05,.5);g.translate(0,.25,0);g.rotateY(k*Math.PI/2);P.push(g)}

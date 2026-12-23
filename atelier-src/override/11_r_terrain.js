@@ -51,10 +51,17 @@ const rockLin=rawTex(TXN,(u,v,D,k)=>{const f=TNOISE.f,wx=f(u*4,v*4,4,3)-.5,wy=f(
   const big=f(x*3,y*3,3,4),st=1-Math.abs(f(x*2+.3,y*9,3*3,3)*2-1),cr=Math.abs(f(x*5,y*5,5,3)*2-1),c2=Math.abs(f(x*11+.7,y*11,11,2)*2-1),gr=f(u*48,v*48,48,2);
   let h=.32+big*.42+st*.14+gr*.12;const fis=Math.min(1,cr/.05),fi2=Math.min(1,c2/.06),br=clamp(big*2.6-.6,0,1);h*=1-.17*(1-fis)*br;h*=1-.09*(1-fi2)*(1-br);h=clamp(h,0,1);
   const t=clamp((f(u*2+.4,v*2,2,3)-.3)*2,0,1),l=88+h*108;D[k]=clamp(l*(.99+.05*t),0,255);D[k+1]=clamp(l*(.955+.02*t),0,255);D[k+2]=clamp(l*(.90-.07*t),0,255);D[k+3]=h*255});
-// sol : rouge = brins d'herbe, vert = terre et gravier, bleu = taches larges, alpha = hauteur
-const gndTex=rawTex(TXN,(u,v,D,k)=>{const f=TNOISE.f,n=TNOISE.n;const a=f(u*8,v*8,8,4),w=(f(u*6,v*6,6,2)-.5)*.05;const b1=n((u+w)*96,v*26,96*26),b2=n(u*30,(v+w)*88,88*30),b3=n((u+v)*64+w*30,(v-u)*22+64,64*22);
-  const bl=Math.max(b1,b2,b3),g=clamp((bl-.42)*1.9,0,1)*(.45+.75*a);const pe=n(u*40,v*40,40),p2=n(u*90+.5,v*90,90),so=clamp(.35+(a-.5)*.9+(pe>.74?(pe-.74)*2.2:0)+(p2-.5)*.22,0,1);
-  D[k]=g*255;D[k+1]=so*255;D[k+2]=f(u*4+.2,v*4+.6,4,3)*255;D[k+3]=clamp(g*.62+so*.38,0,1)*255});
+// sol : rouge = pelouse vue de près (brins dessinés un à un), vert = terre, sable et petits cailloux, bleu = taches larges, alpha = relief de la terre
+const gndTex=(()=>{const N=TXN,rg=mulberry(8128),mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c.getContext('2d')},k=N/512;
+  // pelouse : milliers de brins courts, les derniers dessinés (au-dessus) sont les plus clairs
+  const A=mk();A.fillStyle='#202020';A.fillRect(0,0,N,N);A.lineCap='round';const nb=N>=512?30000:9000;for(let i=0;i<nb;i++){const x=rg()*N,y=rg()*N,a=TNOISE.f(x/N*5,y/N*5,5,2)*9.4+(rg()-.5)*2.6,l=(6+rg()*11)*(N>=512?1:.72),b=(rg()-.5)*l*.5,v=Math.round(44+(i/nb)*176*(.6+.4*rg())),X=Math.cos(a),Y=Math.sin(a);A.strokeStyle=`rgb(${v},${v},${v})`;A.lineWidth=(.8+rg()*.9)*(N>=512?1:.8);for(const ox of x<24?[0,N]:x>N-24?[0,-N]:[0])for(const oy of y<24?[0,N]:y>N-24?[0,-N]:[0]){A.beginPath();A.moveTo(x+ox,y+oy);A.quadraticCurveTo(x+ox+X*l*.5-Y*b,y+oy+Y*l*.5+X*b,x+ox+X*l,y+oy+Y*l);A.stroke()}}
+  // terre : grain fin et petits cailloux ombrés
+  const B=mk();B.fillStyle='#808080';B.fillRect(0,0,N,N);const nc=N>=512?1500:520;for(let i=0;i<nc;i++){const x=rg()*N,y=rg()*N,r=(rg()<.93?.8+rg()*1.7:2.4+rg()*3)*(N>=512?1:.7),e=.6+rg()*.4,a=rg()*3.14,v=120+rg()*90|0;for(const ox of x<10?[0,N]:x>N-10?[0,-N]:[0])for(const oy of y<10?[0,N]:y>N-10?[0,-N]:[0]){B.fillStyle='rgba(30,30,30,.55)';B.beginPath();B.ellipse(x+ox+r*.35,y+oy+r*.4,r*1.08,r*e*1.08,a,0,7);B.fill();B.fillStyle=`rgb(${v},${v},${v})`;B.beginPath();B.ellipse(x+ox,y+oy,r,r*e,a,0,7);B.fill();B.fillStyle='rgba(255,255,255,.28)';B.beginPath();B.ellipse(x+ox-r*.25,y+oy-r*.3,r*.55,r*e*.5,a,0,7);B.fill()}}
+  const a=A.getImageData(0,0,N,N).data,b=B.getImageData(0,0,N,N).data;A.canvas.width=B.canvas.width=1;
+  return rawTex(N,(u,v,D,q)=>{const n=TNOISE.n,fb=TNOISE.f(u*8,v*8,8,4),gn=n(u*200,v*200,200),g2=n(u*70,v*70,70),st=(b[q]-128)/128;D[q]=a[q];D[q+1]=clamp(.5+(fb-.5)*.55+(gn-.5)*.26+(g2-.5)*.14+st*.42,0,1)*255;D[q+2]=TNOISE.f(u*4+.2,v*4+.6,4,3)*255;D[q+3]=clamp(.42+(fb-.5)*.5+(gn-.5)*.16+Math.max(0,st)*.5,0,1)*255})})();
+/* gazon des parcs, de la villa et des stades : brins courts dessinés, bandes de tonte, teinte qui varie ; coordonnées du monde, donc jamais étiré */
+const pelTex=ctex(TXN,TXN,(g,N)=>{const r=mulberry(2718),k=N/512;g.fillStyle='#5a6a4a';g.fillRect(0,0,N,N);g.lineCap='round';const nb=N>=512?26000:8000;for(let i=0;i<nb;i++){const x=r()*N,y=r()*N,a=r()*6.283,l=(4+r()*8)*(k<1?.75:1),b=(r()-.5)*l*.6,X=Math.cos(a),Y=Math.sin(a),f=i/nb;g.strokeStyle=`hsl(${78+r()*30},${22+r()*16}%,${34+f*42*(.55+.45*r())}%)`;g.lineWidth=(.8+r()*.8)*(k<1?.8:1);for(const ox of x<16?[0,N]:x>N-16?[0,-N]:[0])for(const oy of y<16?[0,N]:y>N-16?[0,-N]:[0]){g.beginPath();g.moveTo(x+ox,y+oy);g.quadraticCurveTo(x+ox+X*l*.5-Y*b,y+oy+Y*l*.5+X*b,x+ox+X*l,y+oy+Y*l);g.stroke()}}},{rep:true});
+function GAZON(m){m.map=pelTex;const p=m.onBeforeCompile,ck=m.customProgramCacheKey?m.customProgramCacheKey():'';m.onBeforeCompile=(sh,r)=>{if(p)p.call(m,sh,r);sh.vertexShader='varying vec2 vGz;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvGz=(modelMatrix*vec4(position,1.)).xz;');sh.fragmentShader='varying vec2 vGz;\n'+sh.fragmentShader.replace('#include <map_fragment>',`{vec3 g1=mapTexelToLinear(texture2D(map,vGz*.11)).rgb,g2=mapTexelToLinear(texture2D(map,vGz.yx*vec2(.031,-.031)+.4)).rgb,g3=mapTexelToLinear(texture2D(map,vGz*.0043)).rgb;float d=length(vViewPosition),bn=smoothstep(.46,.54,abs(fract(vGz.x*.045)*2.-1.));diffuseColor.rgb*=mix(g1*1.5,g2*1.5,smoothstep(20.,120.,d)*.6+.2)*(.72+g3*1.1)*mix(.90,1.08,bn);}`)};m.customProgramCacheKey=()=>'gz'+ck;return m}
 // ouvertures dans le sol pour les deux grottes les plus proches (rempli par 99a_grottes)
 const CAVU={p:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)],d:[new THREE.Vector2(1,0),new THREE.Vector2(1,0)]};
 const terrMat=std(null,{map:macroTex,roughness:1});
@@ -67,8 +74,12 @@ terrMat.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:detailTex};sh.uniforms
   vec3 dA=texture2D(detailMap,vWP.xz*.025).rgb;vec3 dB=texture2D(detailMap,vWP.xz*.0031).rgb;
   diffuseColor.rgb*=mix(vec3(1.),dA*2.,.5)*mix(vec3(1.),dB*2.,.32);
   float sl=1.-clamp(normalize(vWN).y,0.,1.);float nz=texture2D(detailMap,vWP.xz*.0011).r;
-  // herbe et terre visibles de près
-  {float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.);float gl=mix(.5,gA.r*1.15,xNear)*.62+gB.r*.5;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.62,.70,.54),vec3(1.12,1.08,.88),gl),gr*.9);diffuseColor.rgb*=mix(1.,.78+.44*mix(.5,gA.g,xNear),1.-gr);}
+  // herbe, terre et sable visibles de près
+  float xGr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.),xSa=(1.-xGr)*clamp((diffuseColor.r-diffuseColor.b)*5.-.55,0.,1.)*clamp((diffuseColor.r+diffuseColor.g)*1.5-.25,0.,1.),xRi=.5;
+  {vec4 gC=texture2D(gndMap,vWP.zx*vec2(.131,-.131)+.17);float xF=1.-smoothstep(18.,85.,xDist);float gl=mix(.5,mix(gA.r,gA.r*.45+gC.r*.62,xF)*1.12,xNear)*.66+gB.b*.42;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.50,.58,.42),vec3(1.24,1.18,.92),gl),xGr*.92);
+    // rides du sable : crêtes sinueuses poussées par le vent
+    if(xSa>.02){vec2 rp=vWP.xz*mat2(.86,.51,-.51,.86);float ph=rp.x*3.1+sin(rp.y*.21+texture2D(detailMap,vWP.xz*.0021).g*9.)*2.4+texture2D(detailMap,vWP.xz*.013).r*5.;float ri=sin(ph)*.5+.5;xRi=mix(.5,ri*ri*(3.-2.*ri),(1.-smoothstep(30.,150.,xDist))*smoothstep(.25,.7,texture2D(detailMap,vWP.xz*.0047+.4).r+.18));}
+    diffuseColor.rgb*=mix(1.,(.74+.52*mix(.5,gA.g,xNear))*mix(1.,.88+.24*xRi,xSa),1.-xGr);}
   // prairies : plaques plus sèches ou plus grasses, terre visible sur les bosses et les talus
   {float hu=texture2D(detailMap,vWP.xz*.00047+.31).g,hv=texture2D(detailMap,vWP.xz*.0074+.13).b;float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(1.34,1.1,.8),vec3(.78,.98,.86),smoothstep(.36,.64,hu)),.62*gr);
@@ -88,7 +99,7 @@ terrMat.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:detailTex};sh.uniforms
   float cold=clamp((vWP.z-(${COLD_Y0.toFixed(1)}))/(${(COLD_Y1-COLD_Y0).toFixed(1)}),0.,1.);cold=cold*cold*(3.-2.*cold);float snl=mix(1000.,-150.,cold);
   float sn=smoothstep(snl,snl+170.,vWP.y+nz*170.)*(1.-smoothstep(mix(.4,.62,cold),mix(.62,.9,cold),sl));{float sd=length(vWP.xz-uSnow.xy),sa=uSnow.w*(1.-smoothstep(uSnow.z*.55,uSnow.z,sd))*(1.-smoothstep(.45,.75,sl))*smoothstep(-2.,1.,vWP.y)*smoothstep(.15,.6,uSnow.w+nz*.5);sn=max(sn,clamp(sa*1.25,0.,1.));}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.87,.92)*mix(1.,.92+.16*dA.r,cold),sn);
-  xBump=mix(mix(gA.a*.55+gB.a*.5,.4,sn),kA.a*1.5+kB.a*.55,rk*(1.-sn))*mix(.35,1.,rk);xBk=xNear*step(-4.,vWP.y);
+  xBump=mix(mix(mix(gA.a*.75+xRi*.34*xSa,gA.r*.34+gB.a*.3,xGr),.4,sn),kA.a*1.5+kB.a*.55,rk*(1.-sn))*mix(.35,1.,rk);xBk=xNear*step(-4.,vWP.y);
   float uw=smoothstep(-1.5,-8.,vWP.y);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.48,.4),uw*.85);`).replace('void main() {',`float xBump=0.,xBk=0.;
 #if __VERSION__ >= 300
 vec4 tri3(sampler2D m,vec3 p,vec3 b,float s,vec3 gx,vec3 gy){gx*=s;gy*=s;p*=s;vec4 c=vec4(0.);if(b.x>.02)c+=textureGrad(m,p.zy,gx.zy,gy.zy)*b.x;if(b.y>.02)c+=textureGrad(m,p.xz,gx.xz,gy.xz)*b.y;if(b.z>.02)c+=textureGrad(m,p.xy,gx.xy,gy.xy)*b.z;return c;}

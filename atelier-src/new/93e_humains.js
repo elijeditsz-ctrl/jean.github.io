@@ -317,8 +317,8 @@ const XHUM=(()=>{const T=THREE,D=ME._d,HI=!!XED.detail,LOW=(MOBILE||XED.k==='mob
       let ok=false;for(;lod<3;lod++)if(R.add(p,M.elements,A,lod)){ok=true;C.n[lod]++;break}if(ok){C.g++;hide(G)}else show(G)}}
   /* ---------- branchement sur la boucle du jeu ---------- */
   let last=performance.now(),open=false;
-  const api={C,R,draw,rnd,deO,NR,MR,FR,A,HALL,begin(){if(!C.on)return;const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;api.dt=dt;tt+=dt;BUD=tt<20?16:7;R.begin(BUD);C.n[0]=C.n[1]=C.n[2]=0;open=true},
-    end(){if(!open){if(C.on)api.begin();else{for(const G of HALL)if(G.userData.ms)show(G);R.hide();return}}try{groupes(api.dt||.016)}catch(e){if(!C.err){C.err=String(e&&e.stack||e);XERR('habitants',e)}}R.end();open=false},
+  const api={plus:[],C,R,draw,rnd,deO,NR,MR,FR,A,HALL,begin(){if(!C.on)return;const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;api.dt=dt;tt+=dt;BUD=tt<20?16:7;R.begin(BUD);C.n[0]=C.n[1]=C.n[2]=0;open=true},
+    end(){if(!open){if(C.on)api.begin();else{for(const G of HALL)if(G.userData.ms)show(G);R.hide();return}}try{groupes(api.dt||.016);for(const f of api.plus)f(R,A,setHip)}catch(e){if(!C.err){C.err=String(e&&e.stack||e);XERR('habitants',e)}}R.end();open=false},
     set(v){C.on=v;if(!v){for(const G of HALL)if(G.userData.ms)show(G);R.hide()}},t:()=>tt};
   HUMX=api;XT.postDay=XT.postDay||[];XT.postDay.push(()=>api.end());for(const k in DM)DM[k].visible=false;
   /* formes les plus courantes prêtes avant d'entrer dans le jeu */

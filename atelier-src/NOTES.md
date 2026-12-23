@@ -1,18 +1,48 @@
-# Notes d'atelier 3.3 (pour reprendre après une coupure)
-- jeu0.js = code 3.2 publié (extrait des pages). patches.py = remplacements exacts. new/*.js = modules ajoutés avant 98_debug.js.
-- build.py construit jeu.js et l'écrit dans les 8 éditions de /home/claude/jean.github.io. sync.sh copie les sources (sans secret) et pousse.
-- src0/ = vue module par module de jeu0.js (lecture seulement).
-- Tests : harness.py <edition> tests/x.py --shots shots/x (serveur http 8771 dans le dépôt).
-- Ne JAMAIS publier : secret/, code créateur, générateur, clé privée.
-- live.py (port 8790) + lv.py : page du jeu gardée ouverte ; `bash lvstart.sh ultime metro` ; `python3 lv.py ev "code"` évalue dans la portée du jeu ; lvmod.py recharge un module à chaud. UNE seule page à la fois (8 Go de RAM).
-- FAIT 3.3 : 90_cabines (sièges), 91_sol (herbe), 92_metro (rames 3D, portes, soufflets, cabine), 92b_stations_metro (stations, tunnels), 93_passants (habitants), patches (jet, troncs, capsules, corps féminin, boucle XFRAME).
-- jeu0.js se récupère par : git show 7330d29:ultime/index.html (script contenant 00b_edition.js)
-- EN LIGNE (fait) : override/61_enligne.js (relais multiples). Banc réseau : /home/claude/net (servers.js, t_net.js, page.html, static.js, friend.js) ; copie dans atelier-src/net.
-- Ordre demandé par l'utilisateur le 22/12 : en ligne > SYMPHOR n°1 (EM, boosts, intérieur 2 étages) > trains > terrain (creux, collines, crevasses, grottes) + eau/cascades > animaux/persos > IA PNJ > fusée > vie/argent/magasins/entreprises/îles/bateaux > carte 100 000 km² > écart éditions > vidéos (villes, faune, 25 min, 25 épisodes de 59 s) > Forge. Publier dans TGVM Studio au fur et à mesure.
+# Notes d'atelier (version 3.4) : pour reprendre après une coupure
 
-## État au 22/12/2026 au soir (version 3.3)
-- FAIT et publié : 94_trains3d (extérieur réaliste de près pour tous les trains, wagon du joueur identique vu de dehors), 95_em (lévitation et boost), 96_symphor (intérieur deux étages, poste de pilotage, réacteur), 97_mobilier (meubles réutilisables : XFURN.make(G) … .end()), mémoire (voies du métro indexées, silhouettes partagées XGEOC, XMEM.reg sur métro, tours, rues), XTARM (pas d'herbe ni de cailloux sur les pistes).
-- Demande du 22/12 (à garder) : l'extérieur du wagon privé reste identique aux autres ; livrée SYMPHOR = blanc, or, turquoise, traces rouge-rose (finition « perle », défaut) ; l'intérieur est déjà bien, n'y toucher que pour corriger.
-- RESTE À FAIRE : voir dossier/DOSSIER-FINAL-COMPLET-3.3.pdf (31 chantiers numérotés, ordre conseillé). Source du dossier : dossier/dossier.py.
-- Bancs : servers.sh (relance les serveurs), tests/live/symload.sh, extload.sh, caps.py (intérieurs), ext.js (extV), one.py + all.sh (essai des 8 éditions), famille.js (photo de famille), mem.js. ULTIME prend 5 Go : utiliser ULTRA pour les captures. Après une coupure : `bash servers.sh`, puis recharger.
-- lvmod.py recharge un module à chaud ; 94_trains3d se remplace tout seul (XT.tr3reset).
+## Ce qu'il y a ici
+- `jeu0.js` : le code 3.2 d'origine (extrait des pages publiées, `git show 7330d29:ultime/index.html`). On n'y touche pas.
+- `src0/NNN_module.js` : le même code, découpé module par module. Lecture seulement.
+- `patches.py` : liste `PATCHES` de remplacements exacts (texte ancien, texte nouveau) appliqués à `jeu0.js`.
+- `override/NOM.js` : remplace un module entier. Appliqué AVANT les patches.
+- `new/*.js` : modules ajoutés juste avant `98_debug`, dans l'ordre des noms.
+- `new/early/NOM@module.js` : module inséré juste avant le module indiqué.
+- `attente/` : modules écrits mais pas encore branchés (à recopier dans `new/early` ou `new`).
+- `testhooks/` : code ajouté seulement aux pages de test.
+- `build.py` : fabrique les 8 pages publiées dans le dépôt (`<édition>/index.html`) et les pages de test dans `tsite/`.
+- `sync.sh "message"` : copie les sources dans `atelier-src`, vérifie qu'aucun secret ne traîne, puis publie.
+- Ne JAMAIS publier : le dossier secret, le code créateur, le générateur, les clés privées.
+
+## Construire, essayer, publier
+1. `python3 build.py`
+2. `bash servers.sh` (8772 = pages de test, 8771 = dépôt, 8790 = page pilotée). Après une coupure : `pkill -f chrome-linux64; pkill -f "python3 live.py"; bash servers.sh`.
+3. `bash go.sh ultra` construit et charge une édition ; `bash lvreload.sh chromebook` charge sans reconstruire. UNE seule page à la fois (8 Go de mémoire). ULTIME prend 5 Go : préférer ULTRA pour les captures.
+4. `python3 lv.py ev "code"` évalue du code dans le jeu ; `lv.py shot fichier.png` ; `lv.py file tests/live/X.js` charge un outil ; `lv.py gc` donne la mémoire.
+5. Outils de vue : `flo.js` (plantes), `aut.js` (suivre un véhicule), `gens.js`, `bet.js`, `vill.js`, `quart.js`, `struct.js`, `por.js`.
+6. Essai complet d'une édition : `T=one7 bash tests/live/some.sh chromebook mobile` (journal `/tmp/some.log`, captures `shots/all`).
+7. Sans le jeu (10 s) : `tests/hum/pla.py` (plantes), `tests/hum/car.py` (véhicules), `tests/hum/page.py` (gens et animaux).
+8. Avant de publier : changer le nom du cache dans `sw.js` du dépôt et ajouter une ligne dans `infos/index.html`.
+
+## Repères
+- 1 unité vaut environ 0,45 m. Un personnage mesure environ 4,8 unités. Les véhicules sont à l'échelle 0,7 : leurs occupants aussi.
+- Rue : demi-largeur 6,5 ; trottoir jusqu'à 11,5 ; façades à 12,5.
+- Crochets : `XT.frame`, `XT.postDay`, `XT.ready`, `XT.modes`, `XT.walkActs`, `XT.saveF`, `XT.actsPost`, `XT.camLate`. Données partagées : `ME._d`, `NIGHTU.value` (nuit de 0 à 1), `XED` (édition), `XMEM` (mémoire).
+- Reconstruire à 1 image par seconde sur la page de test : les choses préparées petit à petit (corps, plantes, voitures) mettent plusieurs secondes à arriver.
+
+## Pièges de three.js r128
+- 16 attributs de sommet au maximum. `customProgramCacheKey` obligatoire quand on enveloppe `onBeforeCompile`.
+- Le décodage des couleurs se fait après le filtrage des textures. Pour des feuilles sans contour noir : texture avec `premultiplyAlpha=true` et division par l'alpha dans le shader (constante `LISERE`).
+- `raycast=()=>{}` sur les séries (InstancedMesh) dont on libère les tableaux.
+- `XAUTO.rbox` donne une boîte plus grande de deux fois le rayon ; `VEHG.rb` donne la taille exacte.
+
+## Modules ajoutés depuis la 3.2
+90_cabines (sièges), 91_sol (herbe), 92_metro et 92b_stations_metro, 93_passants, 93b_arbres, 93c_immeubles, 93d_rues, 93e_humains (tous les corps), 93f_animaux, 93h_plantes, 93i_vehicules (circulation de près), 94_trains3d, 95_em, 96_symphor, 97_mobilier, 97b_interieurs ; early : 04a_relief0, 06b_relief, 07d_quartiers, 14b_autos2 (formes des véhicules), 15a_facade, 15b_public ; override : 11_r_terrain, 15_r_traffic, 61_enligne.
+En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
+
+## Demandes à garder
+- L'extérieur du wagon privé reste identique aux autres. Livrée SYMPHOR : blanc, or, turquoise, traces rouge-rose.
+- La beauté d'abord, la fluidité ensuite. Publier chaque partie dès qu'elle est prête.
+- Dessins originaux : pas de copie d'une marque réelle.
+
+## Reste à faire
+Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. En cours : la Céleste (`XAUTO.CAT.ia` dans 10d_autos, habitacle 46, garage 47, pilote 81_ia), puis les avions (`attente/21b_avions@22_r_air.js`), puis les bateaux.
