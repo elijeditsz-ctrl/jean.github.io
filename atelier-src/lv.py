@@ -1,6 +1,11 @@
 import sys,json,urllib.request,os
 PORT=os.environ.get('LVPORT','8790')
 def call(**q):
+    import socket,subprocess
+    try: socket.create_connection(('127.0.0.1',int(PORT)),2).close()
+    except OSError:
+        subprocess.run(['bash','/home/claude/atelier/servers.sh'],capture_output=True)
+        if q.get('c')!='load': print('BANC ARRÊTÉ (relancé) : recharger la page');sys.exit(3)
     r=urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{PORT}/',data=json.dumps(q).encode()),timeout=1500).read();return json.loads(r)
 if __name__=='__main__':
     a=sys.argv[1:];c=a[0]

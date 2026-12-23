@@ -1,0 +1,2 @@
+// vues extérieures : extV(train, back, fw, sd, h, la, lh)
+window.extV=(t,back,fw,sd,h,la,lh,fov)=>{window.__camAll=1;window.__fov=fov||46;const q=pointAt(t.path,t.s-back),n=[-Math.sin(q.a),Math.cos(q.a)],d=[Math.cos(q.a),Math.sin(q.a)],b=t.lead||t.mag?MAGY:0;const m=pointAt(t.path,t.s-back-la);window.__camOv=[q.x+d[0]*fw+n[0]*sd,b+h,q.y+d[1]*fw+n[1]*sd,m.x,b+lh,m.y];return window.__camOv.map(v=>v|0)};1

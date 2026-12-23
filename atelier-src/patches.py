@@ -61,7 +61,7 @@ PATCHES=[
 # la SYMPHOR porte son nom et son numéro sur les flancs
 ("const edOf=r=>r.m==='symphor'?'symphor:'+(r.fin||'noir'):undefined;","const edOf=r=>r.m==='symphor'?'symphor:'+(r.fin||'noir')+':'+(r.no||1):undefined;"),
 ("g.font=F1;const wT=g.measureText('TGV M ').width/w;g.font=F2;const wM=g.measureText('maglev ').width/w;","const NM1=SYM?'SYMPHOR':'TGV M',NM2=SYM?'n°'+(t.edition.split(':')[2]||1):'maglev';g.font=F1;const wT=g.measureText(NM1+' ').width/w;g.font=F2;const wM=g.measureText(NM2+' ').width/w;"),
-("txt(s,'TGV M',uT,.42,F1,SYM?FIN.txt:'#1b1c22');txt(s,'maglev',uM,.42,F2,PINK);","txt(s,NM1,uT,.42,F1,SYM?FIN.txt:'#1b1c22');txt(s,NM2,uM,.42,F2,PINK);"),
+("txt(s,'TGV M',uT,.42,F1,SYM?FIN.txt:'#1b1c22');txt(s,'maglev',uM,.42,F2,PINK);","txt(s,NM1,uT,.445,F1,SYM?FIN.txt:'#1b1c22');txt(s,NM2,uM,.445,F2,PINK);"),
 ("txt(s,'TGV M PREMIUM',.18,.165,","txt(s,SYM?'SYMPHOR · LE TRAIN QUE PERSONNE N’A':'TGV M PREMIUM',.18,.165,"),
 ("txt(s,SYM?'PREMIUM · SYMPHOR':'PREMIUM · ÉDITION M',","txt(s,SYM?'TGV M · MAGLEV 950 KM/H':'PREMIUM · ÉDITION M',"),
 # ---- intérieur SYMPHOR / TGV M (96_symphor.js) branché dans 27_trainwalk.js ----
@@ -72,12 +72,11 @@ PATCHES=[
 ("row=(x,z,d,o)=>{const fy=decks[d],w=o.w||1,bh=o.bh||1.75;","row=(x,z,d,o)=>{const fy=decks[d],w=o.w||1,bh=o.bh||1.75;if(LX){XT.lx.row(SL,x,z,d,fy,w,k);cols.push({x0:x-.75,x1:x+.6,z0:z-w*.55,z1:z+w*.55,deck:d});seats.push({x,z,d,hd:0,h:1.4});return}"),
 ("if(k==='business'||k==='premium')bx(.9,.08,w*.9,x+1.35,fy+1.9,z,'#3a3f46|metal');if(k==='premium'&&Math.random()<.5)","if(!LX&&(k==='business'||k==='premium'))bx(.9,.08,w*.9,x+1.35,fy+1.9,z,'#3a3f46|metal');if(!LX&&k==='premium'&&Math.random()<.5)"),
 ("for(let x=-L/2+2.6;x<=c.stair[0]-2;x+=2.4)for(const sd of [-1,1]){bx(1.9,3.1,1.1,","for(let x=-L/2+2.6;x<=c.stair[0]-2;x+=2.4)for(const sd of LX?[1]:[-1,1]){bx(1.9,3.1,1.1,"),
-("      // chambre : grand lit double le long de la paroi","      PH='F';\n      // chambre : grand lit double le long de la paroi"),
 ("      // boiseries en bas des parois, moulure dorée","      if(LX)PH='S';\n      // boiseries en bas des parois, moulure dorée"),
 ("const lus=(x,d)=>{put(G0+'|light'","const lus=(x,d)=>{if(LX){SL.push({lus:1,x,y:tops[d]});return}put(G0+'|light'"),
 ("for(const x of[cX,4,12])if(Math.abs(x)<L/2-3){put(G0+'|light'","for(const x of[cX,4,12])if(Math.abs(x)<L/2-3){if(LX){if(d||x<10)SL.push({lus:1,x,y:tops[d]});continue}put(G0+'|light'"),
 ("    if((CL.sym||SPN[k]||k==='suite2')&&k!=='suite'&&k!=='cabine'){","    if(LX)PH='S';\n    if((CL.sym||SPN[k]||k==='suite2')&&k!=='suite'&&k!=='cabine'){"),
-("    if(SPN[k]){const dS=c.two?1:0,","    PH='F';\n    if(SPN[k]){const dS=c.two?1:0,"),
+("    if(SPN[k]){const dS=c.two?1:0,","    PH=LX&&k!=='enfants'&&k!=='velos'?'S':'F';\n    if(SPN[k]){const dS=c.two?1:0,"),
 ("    const MG=new THREE.Group();try{if(typeof XPOOL!=='undefined')","    if(LX)XT.lx.dress(G,{t,i,k,c,CL,decks,tops,cols,acts,seats,SL,hum});\n    const MG=new THREE.Group();try{if(typeof XPOOL!=='undefined')"),
 ("const[col,f]=key.split('|');let m;if(f==='light')m=new THREE.MeshBasicMaterial({color:SC(col),toneMapped:false});else if(f==='ceil')","const[col,f]=key.split('|');let m;if(LX)m=XT.lx.mat(col,f);else if(f==='light')m=new THREE.MeshBasicMaterial({color:SC(col),toneMapped:false});else if(f==='ceil')"),
 # voyageurs et personnel chauves (indice négatif)
@@ -88,4 +87,34 @@ PATCHES=[
 ("rideBuild(t.lead||t.mag?'mag':'train',car,t);RIDE.car=car;PL.view='in';yawOff=.35;pitchOff=0;zoomMul=1;","rideBuild(t.lead||t.mag?'mag':'train',car,t);RIDE.car=car;PL.view='in';yawOff=.35;pitchOff=0;zoomMul=1;if(XT.lx&&(t.lead||t.mag))setTimeout(()=>{if(PL.mode==='train'&&PL.trip&&PL.trip.t===t)XT.lx.board(t)},60);"),
 ("      // pupitre sous le pare-brise, écrans inclinés, manipulateur, siège du conducteur\n","      if(LX)PH='S';// en version SYMPHOR, le poste de pilotage est dans 96_symphor.js\n"),
 ("      seats.push({x:X(L/2-5.4),z:0,d,hd:fw>0?0:Math.PI,h:1.4,drive:1});","      PH='F';seats.push({x:X(L/2-5.4),z:0,d,hd:fw>0?0:Math.PI,h:1.4,drive:1});"),
+("    else if(k==='bar'){const d=decks.length-1","    else if(k==='bar'){if(LX)PH='S';const d=decks.length-1"),
+("    /* ---------- SUITE PRIVÉE · voiture « réception » : rien que pour toi ---------- */","    if(LX&&k==='suite2')PH='S';\n    /* ---------- SUITE PRIVÉE · voiture « réception » : rien que pour toi ---------- */"),
+("    // toilettes (au bout opposé à l'escalier, salle basse)","    PH='F';\n    // toilettes (au bout opposé à l'escalier, salle basse)"),
+("scr.position.set(cX,fS+2.4,hw-.15)","scr.position.set(cX,fS+2.4,hw-.15-(LX?.42:0))"),
+("scr.position.set(cX,fU+2.55,hw-.16)","scr.position.set(cX,fU+2.55,hw-.16-(LX?.78:0))"),
+("scr.position.set(0,fS+2.5,hw-.16)","scr.position.set(0,fS+2.5,hw-.16-(LX?.62:0))"),
+# caméra derrière le joueur : ne sort plus de la coque galbée
+("const top=S.deck===1||!c.two?(c.two?c.top:c.top):c.y1-.35;ey=clamp(S.ly+4.6+po*2,S.ly+1.6,top-.3);","const top=S.deck===1||!c.two?(c.two?c.top:c.top):c.y1-.35;ey=clamp(S.ly+4.6+po*2,S.ly+1.6,top-.3);if(XT.lx&&c.two){ez=clamp(ez,-2.45,2.45);ey=Math.min(ey,S.deck===1?12.3:7.25)}"),
+# l'ancienne lueur du boost teintait aussi tout l'intérieur ; les couleurs de la rame ne doivent pas toucher la cabine
+("function glow(t,st){for(const g of t.g3||[])","function glow(t,st){if(typeof XEM!=='undefined')return;for(const g of t.g3||[])"),
+("function livery(t,col){try{t.__col=col||'#ffffff';const c=SC(t.__col);for(const g of t.g3||[])g.traverse(o=>{if(!o.isMesh||","const inTW=o=>{for(let p=o;p;p=p.parent)if(p.userData&&p.userData.twInt)return true;return false};\n  function livery(t,col){try{t.__col=col||'#ffffff';const c=SC(t.__col);for(const g of t.g3||[])g.traverse(o=>{if(!o.isMesh||inTW(o)||"),
+("for(const g of t.g3||[])g.traverse(o=>{if(!o.isMesh||!o.material)return;if(o.material.map&&o.userData.livM)","for(const g of t.g3||[])g.traverse(o=>{if(!o.isMesh||!o.material||o.userData.noLiv)return;for(let p=o;p;p=p.parent)if(p.userData&&p.userData.twInt)return;if(o.material.map&&o.userData.livM)"),
+# ---- extérieur réaliste des trains (94_trains3d.js) ----
+("const noseF=(pr,s)=>{const e=s*s*(3-2*s);return{wf:","const noseF=(pr,s)=>{const e=s*s*(3-2*s);if(pr.sp){const c=(A)=>{const n=A.length-1,f=Math.min(n-1e-6,s*n),i=f|0,t=f-i,p=k=>A[Math.max(0,Math.min(n,k))],a=p(i-1),b=p(i),d=p(i+1),g=p(i+2);return .5*(2*b+(d-a)*t+(2*a-5*b+4*d-g)*t*t+(3*b-a-3*d+g)*t*t*t)};return{wf:c(pr.sp.w),bot:Math.max(0,c(pr.sp.b)),top:c(pr.sp.t),m:(pr.round||.6)*Math.pow(s,1.4),s}}return{s,wf:"),
+("out[0]=z*o.w*S.wf;out[1]=o.y0+o.h*S.bot+y*o.h*(S.top-S.bot);return out}","out[0]=z*o.w*S.wf;out[1]=o.y0+o.h*S.bot+y*o.h*(S.top-S.bot);if(o.sc&&S.s>0&&S.s<1)XSC(o,S.s,z,y,out);return out}\n/* relief du nez : bulle du poste de conduite, ailes au-dessus des phares, rainure latérale */\nfunction XSC(o,s,z,y,out){const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},bell=(a,m,b)=>sm(a,m,s)*(1-sm(m,b,s)),az=Math.abs(z),sg=z<0?-1:1,h=o.h*o.sc,my=sm(.55,.95,y);\n  out[1]+=.05*h*bell(.16,.42,.76)*Math.exp(-Math.pow(az/.22,2.4))*my-.02*h*bell(.28,.55,.88)*Math.exp(-Math.pow((az-.335)/.07,2))*my;\n  const f=bell(.42,.76,.985)*Math.exp(-Math.pow((az-.405)/.075,2))*sm(.3,.7,y);out[1]+=.026*h*f;out[0]+=sg*.014*o.w*o.sc*f;out[0]-=sg*.02*o.w*o.sc*bell(.3,.7,.98)*Math.exp(-Math.pow((y-.40)/.075,2))}"),
+("dims=mag?{w:8.6,h:MH,y0:0}:{w:TW,h:TH,y0:TY0};\n","dims=mag?{w:8.6,h:MH,y0:0,sc:1}:{w:TW,h:TH,y0:TY0,sc:pr.nl>14?.75:0};\n"),
+("const PROF={'TGV M maglev':{nl:25,drop:.64,chin:.10,minW:.34,round:.9,box:.22,tipR:.85}","const PROF={'TGV M maglev':{nl:26,drop:.64,chin:.10,minW:.34,round:.9,box:.22,tipR:.85,sp:{t:[1,.985,.925,.815,.70,.605,.525,.445,.365,.31],w:[1,.996,.985,.958,.915,.85,.765,.655,.51,.36],b:[0,0,0,0,.002,.01,.028,.055,.085,.115]}}"),
+("function XMC(m){","const TRLIT={value:.62};// éclairage intérieur vu par les fenêtres : plus fort la nuit\nfunction XMC(m){"),
+("uOcc:occ,uIK:{value:.62}})","uOcc:occ,uIK:TRLIT})"),
+# livrée : blanc, or, turquoise et traces rouge-rose ; masque noir du nez affiné ; textes du flanc espacés
+("f=Math.min(.985,fl(u)+tk(u)+.05);","f=Math.min(.985,Math.max(fl(u)+tk(u)+.05,.745+.22*sm(uOf(.74),uOf(.95),u)*(u>uOf(.6)?1:0)-(u>uOf(.6)?0:1)));"),
+("if(C){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=lw*1.4;","if(TRC)for(const[a0,a1,cc] of TRC){g.fillStyle=pick(cc,'rgb(0,60,40)','#000','#808080');g.beginPath();const w0=u=>.25+.75*sm(.0,.5,u);for(let i=0;i<=N;i++){const u=i/N,b=a0<0?fl(u):fl(u)+tk(u);i?g.lineTo(X(u),Y(vAt(b+(a0<0?a1:a0)*(a0<0?1:w0(u)),s))):g.moveTo(X(u),Y(vAt(b+(a0<0?a1:a0)*(a0<0?1:w0(u)),s)))}for(let i=N;i>=0;i--){const u=i/N,b=a0<0?fl(u):fl(u)+tk(u);g.lineTo(X(u),Y(vAt(Math.min(.99,b+(a0<0?a1+(a0-a1)*w0(u):a1*w0(u)+a0*(1-w0(u))*0+(a0-a0*w0(u)))),s)))}g.closePath();g.fill()}\n          if(C){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=lw*1.4;"),
+("PINK=SYM?FIN.acc:'#d4237a',","PINK=SYM?FIN.acc:'#d4237a',TRC=SYM?(FIN.tr||null):[[.012,.022,'#d9ae45'],[-.030,-.014,'#17c3cf']],TRM=SYM?(FIN.tr?[[.494,.5005,'#e23b63'],[.5265,.534,'#17c3cf']]:null):[[.494,.5005,'#17c3cf'],[.5265,.532,'#d9ae45']],"),
+("rect(0,1,.503,.521,s,MG);rect(0,1,.112,.121,s,MG);","rect(0,1,.503,.521,s,MG);rect(0,1,.112,.121,s,MG);if(TRM&&!E)for(const[a0,a1,cc] of TRM)rect(0,1,a0,a1,s,pick(cc,'rgb(0,60,40)','#000','#808080'));"),
+("perle:{body:'#f1efe9',acc:'#b8902a',txt:'#1b1c22'}","perle:{body:'#f6f4ee',acc:'#c99a2e',txt:'#1b1c22',tr:[[.014,.027,'#17c3cf'],[-.036,-.014,'#e23b63']]}"),
+("txt(s,'ÉDITION LIMITÉE',uT+.002,.315,","txt(s,'ÉDITION LIMITÉE',uT+.002,.300,"),
+("txt(s,SYM?'TGV M · MAGLEV 950 KM/H':'PREMIUM · ÉDITION M',uT+.002,.262,","txt(s,SYM?'TGV M · MAGLEV 950 KM/H':'PREMIUM · ÉDITION M',uT+.002,.247,"),
+("['perle','⚪ Perle et or']","['perle','⚪ Blanc, or, turquoise et rose (d’origine)']"),
+("if(sym){r.no=no;r.fin='noir';r.opt={}}","if(sym){r.no=no;r.fin='perle';r.finV=33;r.opt={}}"),
+("function ensure(r){let t=trains.find(q=>q.__own===r.id);","function ensure(r){if(r.m==='symphor'&&!r.finV){r.finV=33;if(!r.fin||r.fin==='noir')r.fin='perle'}let t=trains.find(q=>q.__own===r.id);"),
 ]
