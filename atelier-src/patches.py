@@ -117,4 +117,19 @@ PATCHES=[
 ("['perle','⚪ Perle et or']","['perle','⚪ Blanc, or, turquoise et rose (d’origine)']"),
 ("if(sym){r.no=no;r.fin='noir';r.opt={}}","if(sym){r.no=no;r.fin='perle';r.finV=33;r.opt={}}"),
 ("function ensure(r){let t=trains.find(q=>q.__own===r.id);","function ensure(r){if(r.m==='symphor'&&!r.finV){r.finV=33;if(!r.fin||r.fin==='noir')r.fin='perle'}let t=trains.find(q=>q.__own===r.id);"),
+("{const g=new THREE.CylinderGeometry(1.9,1.9,16,18,1,false,0,Math.PI);g.rotateZ(Math.PI/2);g.scale(1,.32,1);g.translate(-6,o.y0+o.h-.08,0);dark.push(tint(g,'#c3c7cb'))}","{const g=new THREE.SphereGeometry(1,26,14).toNonIndexed();g.scale(7.5,.6,1.75);g.translate(-8.5,o.y0+o.h-.08,0);dark.push(tint(g,'#e4e6e8'))}"),
+# dans un maglev, « ma place » et « vue extérieure » passent par le nouvel intérieur
+("add.push({t:'💺 Retourner à ma place',fn:()=>stop(true)});A.unshift(...add)});","if(XT.lx&&S.t&&(S.t.lead||S.t.mag)){if(!S.sit&&!S.drive)add.push({t:'💺 Retourner à ma place',fn:()=>XT.lx.seatMe()});add.push({t:'🎥 Vue extérieure',fn:()=>{stop();PL.view='ext';D.resetActs()}})}else add.push({t:'💺 Retourner à ma place',fn:()=>stop(true)});A.unshift(...add)});"),
+# ni herbe ni cailloux sur les pistes et les parkings d'avions
+("const grassOk=(x,y)=>{const k=","function XTARM(x,y){for(const A of AIRPORTS){const dx=x-A.x,dy=y-A.y;if(Math.abs(dx)>4000||Math.abs(dy)>4000)continue;const c=Math.cos(A.a),s=Math.sin(A.a),u=Math.abs(dx*c+dy*s),w=dy*c-dx*s;if(u<A.L/2+60&&Math.abs(w)<A.W/2+16)return true;const v=w*(A.od||-1);if(u<(A.T1||600)+650&&v>200&&v<950)return true;if(u<A.L/2&&v>225&&v<295)return true}return false}\nconst grassOk=(x,y)=>{const k="),
+("&&!inAirport(x,y,-300)&&!onEPave(x,y,3)&&y>-58585&&massifH(x,y)<600","&&!inAirport(x,y,-300)&&!XTARM(x,y)&&!onEPave(x,y,3)&&y>-58585&&massifH(x,y)<600"),
+# ---- mémoire : voies du métro indexées puis libérées, silhouettes partagées, tours libérées ----
+("const tun=new THREE.Mesh(mergeGeos(parts.map(g=>g.index?g.toNonIndexed():g)),mTunM);","const tun=XMEM.reg(new THREE.Mesh(mergeIdx(parts),mTunM));"),
+("const bm=new THREE.Mesh(mergeGeos(bed),mTrackM),rm=new THREE.Mesh(mergeGeos(rails),mRailM);","const bm=XMEM.reg(new THREE.Mesh(mergeIdx(bed),mTrackM)),rm=XMEM.reg(new THREE.Mesh(mergeIdx(rails),mRailM));"),
+("const rm=new THREE.Mesh(mergeGeos(rails),mRailM),wire=","const rm=XMEM.reg(new THREE.Mesh(mergeIdx(rails),mRailM)),wire="),
+("const me=new THREE.Mesh(mergeGeos(L),m);me.castShadow=false;me.receiveShadow=false;scene.add(me);L.forEach(g=>g.dispose())","const me=XMEM.reg(new THREE.Mesh(mergeGeos(L),m));me.castShadow=false;me.receiveShadow=false;scene.add(me);L.forEach(g=>g.dispose())"),
+("const me=new THREE.Mesh(mergeGeos(e.g),e.mat);me.castShadow=true;me.receiveShadow=true;e.par.add(me)}}","const me=new THREE.Mesh(XGEOC(mergeGeos(e.g)),e.mat);me.castShadow=true;me.receiveShadow=true;e.par.add(me)}}"),
+("function mergeGeos(list){","/* géométries identiques partagées (personnages de même silhouette) : une seule copie en mémoire */\nconst XGEOM=new Map();function XGEOC(g){const P=g.attributes.position.array,n=P.length;let h=2166136261;for(let i=0;i<n;i++){h^=(P[i]*4096)|0;h=Math.imul(h,16777619)}const U=g.attributes.uv&&g.attributes.uv.array,C=g.attributes.color&&g.attributes.color.array;for(const A of[U,C])if(A)for(let i=0;i<A.length;i+=3){h^=(A[i]*4096)|0;h=Math.imul(h,16777619)}const k=n+':'+(h>>>0),o=XGEOM.get(k);if(o)return o;XGEOM.set(k,g);if(XGEOM.size>900)XGEOM.delete(XGEOM.keys().next().value);return g}\nfunction mergeGeos(list){"),
+("const me=new THREE.Mesh(B.geo(),m);me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}}","const me=XMEM.reg(new THREE.Mesh(B.geo(),m));me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}}"),
+("function pick(x,y,h){if(isWater(x,y))return null;{const bz=","function pick(x,y,h){if(isWater(x,y)||XTARM(x,y))return null;{const bz="),
 ]

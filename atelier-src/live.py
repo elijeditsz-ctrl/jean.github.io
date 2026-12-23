@@ -28,7 +28,10 @@ async def shot(path,wait=1):
 async def handle(r,w):
     try:
         head=b''
-        while not head.endswith(b'\r\n\r\n'): head+=await r.read(1)
+        while not head.endswith(b'\r\n\r\n'):
+            q1=await r.read(1)
+            if not q1: w.close();return
+            head+=q1
         n=0
         for l in head.decode().split('\r\n'):
             if l.lower().startswith('content-length:'): n=int(l.split(':')[1])
@@ -38,6 +41,11 @@ async def handle(r,w):
             elif c=='js': o=await pg.evaluate(q['code'])
             elif c=='ev': o=await pg.evaluate("async c=>{const r=await __tg.ev(c);try{JSON.stringify(r);return r===undefined?null:r}catch(e){return String(r)}}",q['code'])
             elif c=='shot': o=await shot(q['path'])
+            elif c=='size': await pg.set_viewport_size({'width':q['w'],'height':q['h']});o='ok'
+            elif c=='gc':
+                cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('HeapProfiler.collectGarbage');o=await cdp.send('Runtime.getHeapUsage');o={k:round(v/1e6) for k,v in o.items()};await cdp.detach()
+            elif c=='heap':
+                cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.collectGarbage');chunks=[];cdp.on('HeapProfiler.addHeapSnapshotChunk',lambda e:chunks.append(e['chunk']));await cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False});open(q['path'],'w').write(''.join(chunks));await cdp.detach();o=q['path']
             elif c=='key': await pg.keyboard.press(q['k']);o='ok'
             elif c=='logs': o=[l for l in S['logs'] if 'ERR_TUNNEL' not in l and 'net::' not in l and 'GPU stall' not in l][-q.get('n',30):]
             elif c=='quit': o='bye'

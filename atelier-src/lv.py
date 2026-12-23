@@ -15,6 +15,7 @@ if __name__=='__main__':
     elif c=='ev': o=call(c='ev',code=a[1] if a[1]!='-' else sys.stdin.read())
     elif c=='file': o=call(c='ev',code=open(a[1],encoding='utf-8').read())
     elif c=='shot': os.makedirs(os.path.dirname(a[1]) or '.',exist_ok=True);o=call(c='shot',path=os.path.abspath(a[1]))
+    elif c=='heap': o=call(c='heap',path=os.path.abspath(a[1]))
     elif c=='logs': o=call(c='logs',n=int(a[1]) if len(a)>1 else 30)
     else: o=call(c=c)
     print(o if isinstance(o,str) else json.dumps(o,ensure_ascii=False,indent=None)[:6000])
