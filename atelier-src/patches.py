@@ -291,4 +291,7 @@ PATCHES=[
 ("function prop(kind,x,y,z){const g=new THREE.Group();if(kind==='verre'){","function prop(kind,x,y,z){const g=new THREE.Group();if(kind==='verre'&&typeof XBOI!=='undefined'){const v=XBOI.faire('mocktail',{sc:.86});v.position.y=-.34;g.add(v)}else if(kind==='verre'){"),
 ("const g=human(B,h.look,h.x,h.z,h.hd,h.y!=null?h.y:(B.R?B.R.y:0),h.o);","const g=human(B,h.look,h.x,h.z,h.hd,h.y!=null?h.y:(B.R?B.R.y:0),h.o);if(h.o.seat&&typeof XBOI!=='undefined'&&/^(cafe|restaurant|hotel|gare|tour)$/.test(B.p.kind||'')&&h.o.i%3!==2)XBOI.prendre(g,B.p.kind==='cafe'?['cafelait','goyave','maracuja','choco'][h.o.i%4]:['petillante','planteur','ananas','eau','limonade'][h.o.i%5],{npc:1,n:4,rep:3,sc:.92});"),
 ("I.g.position.set(0,-.43*I.sitK,0);fitLook(I)}","I.g.position.set(0,-.43*I.sitK,0);if(u.bras&&typeof XBOI!=='undefined'){if(u.bras.he)rot(I,'mixamorig_Head',AX,u.bras.he*u.bras.w);XBOI.avatar(I,G,u.bras)}fitLook(I)}"),
+# vols commerciaux 3.4 (93n_vol) : guichet par classe, cabine, déroulé du vol
+("else if(m==='plane')planeUpdate(dt);","else if(m==='plane'){if(typeof XVOL!=='undefined'&&XVOL.S.on)XVOL.maj(dt,f);else planeUpdate(dt)}"),
+("function openFlightsCom(AP){const D=AIRPORTS","function openFlightsCom(AP){if(typeof XVOL!=='undefined'){XVOL.guichet(AP);return}const D=AIRPORTS"),
 ]

@@ -12,7 +12,7 @@ const XCIEL=(()=>{const T=THREE;if(typeof sky==='undefined'||!sky)return{on:fals
   const U={sunPosition:{value:new T.Vector3(0,1,0)},turbidity:{value:4},rayleigh:{value:1},mieCoefficient:{value:.004},mieDirectionalG:{value:.8},up:{value:new T.Vector3(0,1,0)},
     uN:{value:noise},uF:{value:new T.Color(.72,.83,.93)},uDay:{value:1},uDusk:{value:0},uCl:{value:.2},uRn:{value:0},uSt:{value:0},uT:{value:0},uFl:{value:0},uAlt:{value:0},uSun:{value:new T.Vector3(0,1,0)}};
   const m=new T.ShaderMaterial({uniforms:U,side:T.BackSide,depthWrite:false,depthTest:true,fog:false,toneMapped:false,
-    vertexShader:'varying vec3 vD;void main(){vD=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader:'varying vec3 vD;void main(){vD=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
     fragmentShader:`precision highp float;varying vec3 vD;uniform sampler2D uN;uniform vec3 uF,uSun;uniform float uDay,uDusk,uCl,uRn,uSt,uT,uFl,uAlt;
     const mat2 RO=mat2(.809,.588,-.588,.809);
     float fb(vec2 p){float s=texture2D(uN,p).r*.5;p=RO*p*2.07+.13;s+=texture2D(uN,p).g*.25;p=RO*p*2.05+.37;s+=texture2D(uN,p).b*.125;${LOW?'':'p=RO*p*2.03+.71;s+=texture2D(uN,p).r*.0625;'}${HV?'p=RO*p*2.04+.23;s+=texture2D(uN,p).g*.036;p=RO*p*2.05+.51;s+=texture2D(uN,p).b*.02;':''}return s*${LOW?'1.143':HV?'1.008':'1.067'};}
@@ -52,4 +52,8 @@ const XCIEL=(()=>{const T=THREE;if(typeof sky==='undefined'||!sky)return{on:fals
     if(!veil()&&dk<.6){const n=1-dk/.6;hemi.intensity=Math.max(hemi.intensity,.12+.24*n);sun.intensity=Math.max(sun.intensity,.32+.3*n*(1-W.clouds*.6))}
     if(veil())return;const f=scene.fog.color;f.copy(fN).lerp(fD,dk);f.lerp(fS,du*.62*Math.max(dk,.25));f.lerp(C1.copy(fR).multiplyScalar(.12+.88*dk),clamp(W.rain*.8+W.clouds*.22,0,.85));if(W.flash>0)f.addScalar(W.flash*.8);U.uF.value.copy(f)});
   const C1=new T.Color();
+  /* étoiles et lune : toujours tout au fond, même quand la distance de vue est réduite (téléphones) */
+  for(const o of scene.children)if((o.isPoints&&o.renderOrder===-9)||(o.isSprite&&o.renderOrder===-8)){o.material.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\ngl_Position.z=gl_Position.w*.99998;')};o.material.customProgramCacheKey=()=>'cielLoin';o.material.needsUpdate=true}
   return{on:true,U,m}})();
+/* en avion : voir loin, brume légère (surtout quand la distance de vue est réduite) */
+function volLoin(alt){alt=Math.max(0,alt||0);const m=typeof MOBILE!=='undefined'&&MOBILE&&!XED.heavy,f=(m?6500:15000)+alt*(m?3.2:8);if(camera.far<f)camera.far=f;if(scene.fog){const d=.55/((m?3500:6000)+alt*(m?1.7:2.6))*(DAY.fogK||1);if(scene.fog.density>d)scene.fog.density=d}}

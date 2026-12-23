@@ -90,20 +90,20 @@ else{vec3 sc=uSurf;if(uMo>.5&&uMo<1.5)sc*=.72+.5*smoothstep(.2,1.,br)+.10*sin(at
   const ss=t=>{t=cl(t,0,1);return t*t*(3-2*t)};
   /* prise : hauteur de la main sur le verre ; bouche : où va le bord du verre (ou la paille) */
   const prise=U=>U.k2==='tasse'?.10:U.k2==='coco'?.15:U.k2==='mug'?.14:Math.min(.24,U.haut*.42);
-  const bord=(U,ti,m)=>{const h=prise(U),H=U.b.p?U.haut+.235:U.haut,vi=V[U.k2].i||V[U.k2].e,rr=U.b.p?.165:vi[vi.length-1][0];return[m[0]+rr*Math.cos(ti)+(H-h)*Math.sin(ti),m[1]+rr*Math.sin(ti)-(H-h)*Math.cos(ti),m[2]]};
+  const bord=(U,ti,m)=>{const h=prise(U),H=U.b.p?U.haut+.235:U.haut,vi=V[U.k2]?V[U.k2].i||V[U.k2].e:[[0,0]],rr=U.b.p?.165:vi[vi.length-1][0];return[m[0]+rr*Math.cos(ti)+(H-h)*Math.sin(ti),m[1]+rr*Math.sin(ti)-(H-h)*Math.cos(ti),m[2]]};
   /* corps des habitants : angles [bras, coude, écart, rotation de l'avant-bras] pour amener la main à un point (repère du corps), coude bas */
   function angles(sx,g,po){const pv=HUMG.PV[sx],S=pv[0],L=.98,l=.98,x=g[0]-S.x,y=g[1]-S.y,z=g[2]-S.z;let d=Math.hypot(x,y,z);const k=Math.min(1,(L+l-.03)/d),u=[x/d,y/d,z/d];d*=k;const a=(L*L-l*l+d*d)/(2*d),h=Math.sqrt(Math.max(0,L*L-a*a)),q=po[0]*u[0]+po[1]*u[1]+po[2]*u[2];let p=[po[0]-u[0]*q,po[1]-u[1]*q,po[2]-u[2]*q];const n=Math.hypot(...p)||1;p=p.map(v=>v/n);
     const E=u.map((v,i)=>(v*a+p[i]*h)/L),az=Math.asin(cl(E[0],-1,1)),ax=Math.atan2(-E[2],-E[1]),D=u.map((v,i)=>(v*d-(v*a+p[i]*h))/l);
     /* avant-bras ramené dans le repère du bras */
     let dy=D[1]*Math.cos(ax)+D[2]*Math.sin(ax),dz=-D[1]*Math.sin(ax)+D[2]*Math.cos(ax),dx=D[0];const X=dx*Math.cos(az)+dy*Math.sin(az),Yy=-dx*Math.sin(az)+dy*Math.cos(az);return[az,Math.acos(cl(-Yy,-1,1)),ax,cl(Math.atan2(-dz,X),0,1.6)]}
-  function prendre(H,k,o){o=o||{};if(!H||!H.userData||!H.userData.arms)return null;const u=H.userData;if(u.verre)lacher(H);const g=faire(k,{sc:o.sc||1,sans:1,niv:o.niv});g.matrixAutoUpdate=false;g.traverse(q=>{q.frustumCulled=false});scene.add(g);
-    const e={H,g,k,t:0,n:o.n==null?5:o.n,fait:0,ph:'prend',pt:0,rep:o.rep||2.6,npc:o.npc,fin:o.fin,pose:o.pose,w:0,q:0};u.verre=e;u.bras={k:1,az:0,el:0,ax:0,he:0,w:0,o:g,ti:0};EN.push(e);return e}
+  function prendre(H,k,o){o=o||{};if(!H||!H.userData||!H.userData.arms)return null;const u=H.userData;if(u.verre)lacher(H);const g=o.obj||faire(k,{sc:o.sc||1,sans:1,niv:o.niv});if(o.obj)g.scale.setScalar(1);g.matrixAutoUpdate=false;g.traverse(q=>{q.frustumCulled=false});scene.add(g);
+    const e={H,g,k,t:0,n:o.n==null?5:o.n,fait:0,ph:'prend',pt:0,rep:o.rep||2.6,npc:o.npc,fin:o.fin,pose:o.pose,w:0,q:0,d0:o.niv==null?1:o.niv,c1:o.cible||0,ap:o.apres};u.verre=e;u.bras={k:1,az:0,el:0,ax:0,he:0,w:0,o:g,ti:0};EN.push(e);return e}
   function lacher(H){const u=H.userData,e=u.verre;if(!e)return;const i=EN.indexOf(e);if(i>=0)EN.splice(i,1);jeter(e.g);u.verre=null;u.bras=null}
   const vivant=o=>{while(o){if(o===scene)return true;o=o.parent}return false};
   function pas(dt){uT.value=(uT.value+dt)%600;for(let i=EN.length-1;i>=0;i--){const e=EN[i],u=e.H.userData,b=u.bras;if(!b||!vivant(e.H)){lacher(e.H);continue}e.g.visible=e.H.visible!==false;e.pt+=dt;e.t+=dt;const U=e.g.userData.boi;
       if(e.ph==='prend'){b.w=ss(e.pt/.55);if(e.pt>.55){e.ph='tient';e.pt=e.npc?-Math.random()*8:e.rep*.45}}
       else if(e.ph==='tient'){b.w=1;e.q+=(0-e.q)*Math.min(1,dt*6);if(e.pt>e.rep*(e.npc?2.6:1)){if(e.fait>=e.n){if(e.npc){e.fait=0;U.set(1);e.pt=0}else{e.ph='pose';e.pt=0}}else{e.ph='boit';e.pt=0;e.n0=U.niveau;if(!e.npc)gorgee()}}}
-      else if(e.ph==='boit'){const D=1.75,t=e.pt/D;e.q=t<.30?ss(t/.30):t<.72?1:1-ss((t-.72)/.28);if(t>.32&&t<.72)U.set(lp(e.n0,Math.max(0,1-(e.fait+1)/e.n)*.98,(t-.32)/.40));if(t>=1){e.fait++;U.set(Math.max(0,1-e.fait/e.n)*.98);e.ph='tient';e.pt=0;e.q=0}}
+      else if(e.ph==='boit'){const D=1.75,t=e.pt/D;e.q=t<.30?ss(t/.30):t<.72?1:1-ss((t-.72)/.28);const cib=i=>lp(e.d0,e.c1,Math.min(1,i/e.n));if(t>.32&&t<.72)U.set(lp(e.n0,cib(e.fait+1),(t-.32)/.40));if(e.ap&&t>.45&&!e.pris){e.pris=1;try{e.ap(e)}catch(x){XERR('bouchée',x)}}if(t>=1){e.fait++;e.pris=0;U.set(e.ap?1:cib(e.fait));e.ph='tient';e.pt=0;e.q=0}}
       else if(e.ph==='pose'){b.w=1-ss(e.pt/.5);if(e.pt>.5){const f=e.fin;lacher(e.H);if(f)try{f()}catch(x){XERR('boisson',x)}continue}}
       const q=e.q,niv=1-U.niveau,pa=!!U.b.p,ti=q*(pa?.26:.32+.80*niv);{const p=e.H.userData.p,sx=p?p.sx:0,a=e.a0||(e.a0=angles(sx,[.70,2.84,.24],[-.4,-1,.25])),c=angles(sx,bord(U,pa?.26:.32+.80*niv,[.285,HUMG.HC-.19,.0]),[-.15,-1,.62]);b.az=lp(a[0],c[0],q);b.el=lp(a[1],c[1],q);b.ax=lp(a[2],c[2],q);b.tw=lp(a[3],c[3],q)}b.he=pa?.06*q:-(.08+.18*niv)*q;b.ti=ti;b.q=q;b.paille=pa;b.U=U;
       if(U.liq){const w=U.liq.userData.u.uWob.value;w.set(Math.sin(e.t*3.1)*.018+q*.03*Math.sin(e.t*11),Math.cos(e.t*2.7)*.018)}}}
@@ -145,7 +145,7 @@ const AV={tient:[.74,3.02,-.30],bouche:[.235,3.90,-.13],pole:[-.35,-1,-.75]};
   const parYeux=H=>{if(H.visible)return false;H.updateWorldMatrix(true,false);const e=H.matrixWorld.elements;return Math.hypot(camera.position.x-e[12],camera.position.z-e[14])<2.6&&Math.abs(camera.position.y-e[13])<6};
   XT.postDay=XT.postDay||[];XT.postDay.push(()=>{let v=0;for(const e of EN)if(!e.npc&&e.H.userData.bras&&parYeux(e.H)){camera.updateMatrixWorld();try{vue1(e);v=1}catch(x){XERR('main',x)}}if(VM&&!v)VM.visible=false});
   /* ---------- pour le joueur, où qu'il soit ---------- */
-  const corps=()=>{const D=ME._d,P=ME.PL,m=P.mode;if(['train','bus','metro','plane'].includes(m)&&D.RIDE&&D.RIDE.me)return D.RIDE.me;if(typeof TWALK!=='undefined'&&TWALK.S&&TWALK.S.on&&TWALK.S.me)return TWALK.S.me;return D.ME3};
+  const corps=()=>{const D=ME._d,P=ME.PL,m=P.mode;if(typeof XVOL!=='undefined'&&XVOL.S.on&&XVOL.S.moi)return XVOL.S.moi;if(['train','bus','metro','plane'].includes(m)&&D.RIDE&&D.RIDE.me)return D.RIDE.me;if(typeof TWALK!=='undefined'&&TWALK.S&&TWALK.S.on&&TWALK.S.me)return TWALK.S.me;return D.ME3};
   function boire(k,o){try{if(!B[k])k=deviner(k,o&&o.ic)||null;if(!k)return null;const H=corps();if(!H)return null;return prendre(H,k,Object.assign({fin:()=>{try{ME._d.toast('😌 '+B[k].n+' : c’était bien frais !'.replace('bien frais',B[k].chaud?'bien chaud':'bien frais'))}catch(e){}}},o||{}))}catch(e){XERR('boisson',e);return null}}
   XT.frame.push(dt=>{try{pas(dt)}catch(e){XERR('boisson',e)}});
   return{B,V,vue1,bras1,faire,jeter,prendre,lacher,boire,deviner,main,avatar,AV,corps,EN,geo,mat,verreM,ceram,sect,uT,pas}})();

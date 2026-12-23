@@ -37,6 +37,11 @@
 
 ## Modules ajoutés depuis la 3.2
 90_cabines (sièges), 91_sol (herbe), 92_metro et 92b_stations_metro, 93_passants, 93b_arbres, 93c_immeubles, 93d_rues, 93e_humains (tous les corps), 93f_animaux, 93h_plantes, 93i_vehicules (circulation de près), 94_trains3d, 95_em, 96_symphor, 97_mobilier, 97b_interieurs ; early : 04a_relief0, 06b_relief, 07d_quartiers, 14b_autos2 (formes des véhicules), 15a_facade, 15b_public ; override : 11_r_terrain, 15_r_traffic, 61_enligne.
+3.4, étapes 6 à 8 : 10f_celeste (early), 21b_avions (early, `AVIG`), 93j_boissons (`XBOI` : verres et boissons), 93k_avion_cabine (`AVIC` : matières et lumière de la cabine), 93l_avion_plan (`AVIP.cabine`), 93m_repas (`XREP`), 93n_vol (`XVOL` : vols commerciaux), 93o_poste (`XPIL` : poste de pilotage), 93p_jet (`XJET` : salon du jet privé).
+Repère de la cabine : plancher y=1, avant +x, porte du poste à x=34, salon du jet de x=-78,2 à -60 (la lumière `LG` de 93k dépend de ces positions).
+Essais sans le jeu : `tests/hum/cab.py sortie.jpg @code.js 960 540 ['hi=0']` avec `PLUS=new/93m_repas.js,new/93o_poste.js,new/93p_jet.js`. Dans le jeu : `VL('eco'|'aff'|'pre',{s:.45,t})`, `AVV(n)`, `tests/live/jet.js`, `TRI()` (charge d'une image), `NOIR(x,y)` (quel objet peint ce point ; attention, un fond vide donne un objet au hasard). Essai complet : `T=one9`.
+`python3 charge.py chromebook` charge une édition et tous les outils d'un coup (40 à 55 s).
+Le ciel et les étoiles sont dessinés tout au fond (z = w) : la distance de vue peut être courte sans trou noir. `volLoin(altitude)` allonge la vue en avion.
 En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
 
 ## Demandes à garder
