@@ -132,4 +132,8 @@ PATCHES=[
 ("function mergeGeos(list){","/* géométries identiques partagées (personnages de même silhouette) : une seule copie en mémoire */\nconst XGEOM=new Map();function XGEOC(g){const P=g.attributes.position.array,n=P.length;let h=2166136261;for(let i=0;i<n;i++){h^=(P[i]*4096)|0;h=Math.imul(h,16777619)}const U=g.attributes.uv&&g.attributes.uv.array,C=g.attributes.color&&g.attributes.color.array;for(const A of[U,C])if(A)for(let i=0;i<A.length;i+=3){h^=(A[i]*4096)|0;h=Math.imul(h,16777619)}const k=n+':'+(h>>>0),o=XGEOM.get(k);if(o)return o;XGEOM.set(k,g);if(XGEOM.size>900)XGEOM.delete(XGEOM.keys().next().value);return g}\nfunction mergeGeos(list){"),
 ("const me=new THREE.Mesh(B.geo(),m);me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}}","const me=XMEM.reg(new THREE.Mesh(B.geo(),m));me.receiveShadow=true;me.matrixAutoUpdate=false;scene.add(me)}}"),
 ("function pick(x,y,h){if(isWater(x,y))return null;{const bz=","function pick(x,y,h){if(isWater(x,y)||XTARM(x,y))return null;{const bz="),
+# enseignes : le texte trop long est resserré au lieu d'être coupé sur les bords
+("g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,50)})}","g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,50,470)})}"),
+("g.fillText((r.ic||'🏢')+'  '+t,w/2,h/2+3)})}","g.fillText((r.ic||'🏢')+'  '+t,w/2,h/2+3,w-44)})}"),
+('g.fillText(t1,w/2,118);g.font=\'600 50px "Barlow Condensed",Arial\';g.fillText(t2,w/2,196)});','g.fillText(t1,w/2,118,w-50);g.font=\'600 50px "Barlow Condensed",Arial\';g.fillText(t2,w/2,196,w-50)});'),
 ]
