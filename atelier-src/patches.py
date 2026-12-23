@@ -224,4 +224,9 @@ PATCHES=[
 ("bottom:R()<.5?'#24324f':'#2b2b2e',female:/bun|ponytail|wavy|braids/.test(L[1]),joints:1,scale:.9});h.userData.keep=1;","bottom:R()<.5?'#24324f':'#2b2b2e',female:/bun|ponytail|wavy|braids/.test(L[1]),joints:1,scale:.9,alea:1});h.userData.keep=1;"),
 # pas de feuilles mortes qui volent dans les magasins, les trains ou la villa
 ("  function leafStep(dt){\n","  function leafStep(dt){{const h=PL.mode==='inside'||ME.rideIn();LF.visible=!h;if(h)return}\n"),
+# animaux 3.4 : compagnon accessible au nouveau rendu, plus de races
+("return{shop,html,act,tick,spawn,KIND}})();","return{shop,html,act,tick,spawn,KIND,get G(){return G},get pet(){return ST.pet}}})();"),
+("const KIND={chien:{n:'Chien',ic:'🐕',p:500,col:'#c8913a'},chat:","const KIND={chien:{n:'Chien créole',ic:'🐕',p:300,col:'#c8913a'},berger:{n:'Berger',ic:'🐕‍🦺',p:700,col:'#c8913a'},labrador:{n:'Labrador',ic:'🦮',p:650,col:'#e2c38c'},husky:{n:'Husky',ic:'🐺',p:900,col:'#8d949c'},lapin:{n:'Lapin',ic:'🐇',p:80,col:'#9b8b78'},cabri:{n:'Cabri',ic:'🐐',p:250,col:'#e9e2d4'},chat:"),
+("if(P.k==='chien'){const a=PL.hd;st.ball=","if(/chien|berger|labrador|husky/.test(P.k)){const a=PL.hd;st.ball="),
+("P.k==='chat'?'ronronne':P.k==='chien'?'remue la queue':'chante'","P.k==='chat'?'ronronne':/chien|berger|labrador|husky/.test(P.k)?'remue la queue':P.k==='perroquet'?'chante':'se frotte contre toi'"),
 ]

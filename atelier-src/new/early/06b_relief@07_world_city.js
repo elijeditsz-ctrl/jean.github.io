@@ -145,4 +145,4 @@ const XREL=(()=>{
   // un lieu remarquable tout près (végétation, arbres : garder dégagés l'eau, la falaise et l'entrée)
   const clearAt=(x,y,m)=>SH.each(x,y,m,S=>{const[u,v]=rot(S,x,y);if(S.cave)return u>-26&&u<130&&Math.abs(v)<22+m?true:undefined;if(Math.hypot(u,v)>S.R)return;return fallW(S,x,y)||Math.abs(u-edge(S,v))<16+m||Math.hypot(u-S.pu,v)<S.pr*1.35+m?true:undefined});
   const slope=(x,y,e)=>{e=e||9;const a=groundH(x+e,y)-groundH(x-e,y),b=groundH(x,y+e)-groundH(x,y-e);return Math.hypot(a,b)/(2*e)};
-  return{on:ON,pad,flatWorld,rel,base,feat,mont,mask,FALLS,CAVES,SH,rot,abs,edge,strm,strmU,water,fallW,clearAt,slope,FC,MC,smp:(x,y)=>{smp(x,y);return{r:r0,desert:rD,savane:rS,jungle:rJ,froid:rC,doux:rP}}}})();
+  return{on:ON,village,pad,flatWorld,rel,base,feat,mont,mask,FALLS,CAVES,SH,rot,abs,edge,strm,strmU,water,fallW,clearAt,slope,FC,MC,smp:(x,y)=>{smp(x,y);return{r:r0,desert:rD,savane:rS,jungle:rJ,froid:rC,doux:rP}}}})();
