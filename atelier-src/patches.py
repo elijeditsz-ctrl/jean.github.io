@@ -259,4 +259,19 @@ PATCHES=[
 # véhicules 3.4 (14b_autos2, 93i_vehicules)
 ("p.roofCol?'roofc':'paint');                         // toit peint","p.roofCol?'roofc':'paint');if(p.cargo)band(p.cargo[0],p.cargo[1],0,1,1.012,.014,'paint');                         // toit peint"),
 ("  return{CAT,TRAF,PAL,build,fit,spin,parts,trafficGeo,mats,form,curve,plateTex,QH,QM,QL}})();","  return{CAT,TRAF,PAL,build,fit,spin,parts,trafficGeo,mats,form,curve,plateTex,QH,QM,QL,wheel,VC,rbox,tube}})();"),
+# La Céleste (10f_celeste) : carrosserie et habitacle à elle, branchés dans le sculpteur, l'habitacle et le garage
+("  function fit(G,id,o){o=o||{};const p=CAT[id]||CAT.gt;","  function fit(G,id,o){o=o||{};if(id==='ia'&&!o.q){try{return CELESTE.fit(G,o)}catch(e){console.error('Céleste',e);if(typeof XERR==='function')XERR('Céleste',e)}}const p=CAT[id]||CAT.gt;"),
+("  function spin(G,v,steer,dt){const A=G.userData.auto;if(!A)return;","  function spin(G,v,steer,dt){const A=G.userData.auto;if(!A)return;if(A.tick)A.tick(G,v,dt);"),
+("ia:{col:'#dfe4ea',n:'Céleste IA',ic:'🤖',d:'Grand tourisme électrique à conduite autonome (Pilote IA, assistante Aïa), 460 km/h'","ia:{col:'#f3f1ec',n:'Céleste IA',ic:'🤖',d:'La meilleure voiture du jeu : hypercar électrique blanche à rayures rouges, conduite autonome (Pilote IA, assistante Aïa), toit étoilé, 460 km/h'"),
+("L:12.2,W:4.7,sill:.46,ovh:.16,tyre:.9,tyreW:1.02,rimK:.8,ax:[3.9,-3.75]","L:12.0,W:4.96,sill:.46,ovh:.16,tyre:.93,tyreW:1.02,rimK:.8,ax:[3.95,-3.72]"),
+("roof2:'#0a0d12',roofCol:1,rimS:'aero',rimC:'gun',calC:'bleu',cab:{dy:.0,kz:1.02,dx:.3}}","roof2:'#0a0d12',roofCol:1,rimS:'comete',rimC:'gun',calC:'rouge',cab:{dy:-.24,kz:.80,dx:.22}}"),
+("  function cabin(c){if(c.cab&&c.cab.I.parent===c.g)return c.cab;","  function cabin(c){if(c.cab&&c.cab.I.parent===c.g)return c.cab;if(c.g.userData.cel)return CELESTE.cabine(c);"),
+("  function shell(c,hide){if(hide){","  function shell(c,hide){if(c.g.userData.cel){if(!!c._sh!==hide){c._sh=hide;CELESTE.vue(c,hide)}return}if(hide){"),
+("  function cluster(K,c,kmh){const g=K.ctx,","  function cluster(K,c,kmh){if(K.cel){CELESTE.compteur(K.cel,c,kmh);return}const g=K.ctx,"),
+("  function gps(K,c){const g=K.ntx,","  function gps(K,c){if(K.cel){CELESTE.carte(K.cel,c);return}const g=K.ntx,"),
+("<p><b>Jantes</b><br>${chips(RIMS,o.rimS,'data-rs')}","<p><b>Jantes</b><br>${chips(o.id==='ia'?[['comete','Comète']].concat(RIMS):RIMS,o.rimS,'data-rs')}"),
+("  function apply(c,o){const p=CAT[o.id]||CAT.gt;","  function apply(c,o){const p=CAT[o.id]||CAT.gt;if(o.id==='ia'&&!o.v34){o.v34=1;if(/^#dfe4ea$/i.test(o.col))o.col='#f3f1ec';if(o.rimS==='aero')o.rimS='comete';if(o.cal==='bleu')o.cal='rouge';if(!o.stripe)o.stripe='#d01f35'}"),
+("c.occ.d.position.set(-.3+(K.dx||0),-.44+(K.dy||0),-1.0*(K.kz||1))}c.occ.d.visible=true;","c.occ.d.position.set(-.3+(K.dx||0),-.44+(K.dy||0),-1.0*(K.kz||1));c.occ.d.userData.bas=c.g.userData.cel?1:0}c.occ.d.visible=true;"),
+("c.occ.p.position.set(-.3+(K.dx||0),-.44+(K.dy||0),1.0*(K.kz||1))}if(c.occ.p)","c.occ.p.position.set(-.3+(K.dx||0),-.44+(K.dy||0),1.0*(K.kz||1));c.occ.p.userData.bas=c.g.userData.cel?1:0}if(c.occ.p)"),
+("if(Math.abs(c.v)>.01||c._st)XAUTO.spin(c.g,c.v/1.3,-c._st,dt)}});","if(Math.abs(c.v)>.01||c._st)XAUTO.spin(c.g,c.v/1.3,-c._st,dt);else if(c.g.userData.cel)CELESTE.tick(c.g,0,dt)}});"),
 ]

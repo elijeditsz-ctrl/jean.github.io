@@ -306,7 +306,7 @@ const XHUM=(()=>{const T=THREE,D=ME._d,HI=!!XED.detail,LOW=(MOBILE||XED.k==='mob
       G.updateWorldMatrix(true,false);dx=e[12]-c.x;dy=e[13]-c.y;dz=e[14]-c.z;d2=dx*dx+dy*dy+dz*dz;if(d2>FR*FR){show(G);continue}
       if(u.oN!==u.o){u.oN=u.o;u.p=HUMR.look(deO(u.o,G));u.p.seed=((hs(G.uuid)%9973)/9973)}
       const p=u.p,sd=p.seed,o=u.o,seat=!!o.seat;let lod=d2<NR*NR?0:d2<MR*MR?1:2;
-      const lg=u.legs,ar=u.arms,kn=u.knees,el=u.elbows,a=A[0],b=A[1];for(let k=0;k<2;k++){a[k]=lg[k]?lg[k].rotation.z:0;a[k+2]=kn&&kn[k]?kn[k].rotation.z:0;const r=ar[k]?ar[k].rotation.z:0;if(seat){a[k]+=1.6;a[k+2]-=1.6;if(!el){b[k]=r*.62;b[k+2]=.35+r*.55}else{b[k]=r;b[k+2]=el[k].rotation.z}}else{b[k]=r;b[k+2]=el&&el[k]?el[k].rotation.z:.16+Math.abs(r)*.25}A[2][k]=ar[k]?ar[k].rotation.x+(k?-.07:.07)+(k?.05:-.05):0}
+      const lg=u.legs,ar=u.arms,kn=u.knees,el=u.elbows,a=A[0],b=A[1];for(let k=0;k<2;k++){a[k]=lg[k]?lg[k].rotation.z:0;a[k+2]=kn&&kn[k]?kn[k].rotation.z:0;const r=ar[k]?ar[k].rotation.z:0;if(seat){a[k]+=1.6+(u.bas?.10:0);a[k+2]-=1.6-(u.bas?.86:0);if(!el){b[k]=r*.62;b[k+2]=.35+r*.55}else{b[k]=r;b[k+2]=el[k].rotation.z}}else{b[k]=r;b[k+2]=el&&el[k]?el[k].rotation.z:.16+Math.abs(r)*.25}A[2][k]=ar[k]?ar[k].rotation.x+(k?-.07:.07)+(k?.05:-.05):0}
       const banc=!seat&&!kn&&a[0]>1.1&&a[1]>1.1;if(banc){a[0]=1.22;a[1]=1.27;a[2]=-1.16;a[3]=-1.24;b[2]=b[3]=.75}
       const br=Math.sin(tt*1.6+sd*20)*.012;A[2][2]=(u.lean||0)+br;
       // regard : on se tourne vers le joueur quand il est tout près
