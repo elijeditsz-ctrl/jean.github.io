@@ -1,0 +1,3 @@
+// entre dans une voiture de la rame et place le regard : inCar(voiture, x, z, niveau, cap, {fp})
+window.boardSY=(T,suite)=>{window.__camAll=0;window.__camOv=null;selectTrain(ME.PL.idx);ME._d.setCtrl(true);const t=T||SY;const st=t.stops;const PL=ME.PL;PL.trip={t,from:st[0].st,to:st[st.length-1].st,suite:1};ME._d.boardTrain(t);if(suite)TWALK.startSuite();else TWALK.start();HUI();return[PL.mode,TWALK.S.on,TWALK.S.ci]};
+window.inCar=(ci,x,z,d,hd,o={})=>{const S=TWALK.S;if(!S.on)boardSY(o.t,o.suite);if(S.ci!==ci||o.force)TWALK.enter(ci,x,z,d);S.lx=x;S.lz=z;S.deck=d;S.ly=S.C.decks[d];S.hd=hd;S.sit=null;ME.PL.fp=o.fp!==false;yawOff=0;pitchOff=o.p||0;zoomMul=1;return[ci,TWALK.carType(S.t,ci),S.C.G.children.length]};1

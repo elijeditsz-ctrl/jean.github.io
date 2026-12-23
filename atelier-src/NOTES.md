@@ -7,3 +7,5 @@
 - live.py (port 8790) + lv.py : page du jeu gardée ouverte ; `bash lvstart.sh ultime metro` ; `python3 lv.py ev "code"` évalue dans la portée du jeu ; lvmod.py recharge un module à chaud. UNE seule page à la fois (8 Go de RAM).
 - FAIT 3.3 : 90_cabines (sièges), 91_sol (herbe), 92_metro (rames 3D, portes, soufflets, cabine), 92b_stations_metro (stations, tunnels), 93_passants (habitants), patches (jet, troncs, capsules, corps féminin, boucle XFRAME).
 - jeu0.js se récupère par : git show 7330d29:ultime/index.html (script contenant 00b_edition.js)
+- EN LIGNE (fait) : override/61_enligne.js (relais multiples). Banc réseau : /home/claude/net (servers.js, t_net.js, page.html, static.js, friend.js) ; copie dans atelier-src/net.
+- Ordre demandé par l'utilisateur le 22/12 : en ligne > SYMPHOR n°1 (EM, boosts, intérieur 2 étages) > trains > terrain (creux, collines, crevasses, grottes) + eau/cascades > animaux/persos > IA PNJ > fusée > vie/argent/magasins/entreprises/îles/bateaux > carte 100 000 km² > écart éditions > vidéos (villes, faune, 25 min, 25 épisodes de 59 s) > Forge. Publier dans TGVM Studio au fur et à mesure.

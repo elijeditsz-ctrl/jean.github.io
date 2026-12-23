@@ -1,0 +1,2 @@
+const http=require('http'),fs=require('fs');const OLD=()=>{const s=fs.readFileSync('/home/claude/atelier/src0/087_61_enligne.js','utf8');return s};
+http.createServer((q,r)=>{const u=new URL(q.url,'http://x');if(u.pathname==='/mod.js'){r.setHeader('content-type','text/javascript');const old=/old=1/.test(q.headers.referer||'');r.end((old?OLD():fs.readFileSync('/home/claude/atelier/override/61_enligne.js','utf8'))+'\n;window.XNET=XNET;')}else{r.setHeader('content-type','text/html');r.end(fs.readFileSync('page.html'))}}).listen(9200);

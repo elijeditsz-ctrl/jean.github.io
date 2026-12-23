@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><div id="dlg"></div><script>
+// redirige les relais publics vers les relais locaux
+const MAP=[['0.peerjs.com',9101],['broker.emqx.io',9111],['broker.hivemq.com',9112],['mqtt.eclipseprojects.io',9113],['test.mosquitto.org',9114],['relay.damus.io',9121],['nos.lol',9122],['relay.primal.net',9123]];
+const RW=WebSocket;window.SOCKS=[];window.WebSocket=class extends RW{constructor(u,p){const x=new URL(u),m=MAP.find(m=>m[0]===x.hostname);const v='ws://127.0.0.1:'+m[1]+x.pathname+x.search;p?super(v,p):super(v);window.SOCKS.push(this)}};
+if(/nortc/.test(location.search))window.RTCPeerConnection=undefined;
+const LOG=[];const nodeStub=()=>({add(){},remove(){},position:{set(){},y:0},rotation:{y:0},scale:{set(){},setScalar(){}},material:{map:{dispose(){}}},userData:{},visible:true});
+const THREE={Group:function(){return nodeStub()},Sprite:function(){return nodeStub()},SpriteMaterial:function(){},CanvasTexture:function(){return{dispose(){}}},sRGBEncoding:1};
+const scene={add(){},remove(){}},XESC=s=>s,XERR=(w,e)=>LOG.push('ERR '+w+' '+e),CITIES=[],XCSS=()=>{},gH=()=>0,DAY={t:12},XAUTO={build:nodeStub,spin(){}};
+const XT={frame:[],ready:[],rank:()=>+(new URLSearchParams(location.search).get('rank')||4),can:()=>true,errs:[]};
+const ME={PL:{x:Math.random()*100,y:0,h:0,hd:0,mode:'walk',name:new URLSearchParams(location.search).get('n')||'J',money:1e6,biz:[]},buildHuman:nodeStub,_d:{toast:t=>LOG.push(t),playerLook:()=>({skin:'#8d5a3b',top:'#d4237a'}),openDlg:(t,s,h)=>{dlg.innerHTML=h;ME.open=true},dlgOn:()=>ME.open,fmtE:v=>v+' €',pay:()=>true,earn:a=>{ME.PL.money+=a},animHuman(){},setMode(){}}};
+</script><script id=mod src="/mod.js"></script><script>
+let last=performance.now();setInterval(()=>{const n=performance.now(),dt=(n-last)/1000;last=n;ME.PL.x+=dt*4;for(const f of XT.frame)f(dt)},33);
+</script>

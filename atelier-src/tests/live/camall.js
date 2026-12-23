@@ -1,0 +1,4 @@
+// caméra libre partout (même en suivant un train) : window.__camAll=1 + __camOv
+if(!window.__ucW){window.__ucW=1;const _uc=updateCamera;updateCamera=function(dt,T,SS){_uc(dt,T,SS);const o=window.__camOv;if(o&&window.__camAll){camera.position.set(o[0],o[1],o[2]);camera.lookAt(o[3],o[4],o[5]);const d=Math.hypot(o[0]-o[3],o[1]-o[4],o[2]-o[5]);cs.tx=o[3];cs.ty=o[5];cs.th=o[4];cs.dist=d;camera.fov=(window.__fov||46)+(T.mag||T.lead?15*XEMS(T).b:0);camera.near=.3;camera.far=20000;camera.updateProjectionMatrix();
+ const E=Math.max(120,Math.min(900,d*2)),S=sun.shadow.camera;S.left=S.bottom=-E;S.right=S.top=E;S.updateProjectionMatrix();sun.target.position.set(cs.tx,cs.th,cs.ty);sun.position.set(cs.tx+sunDir.x*7000,cs.th+sunDir.y*7000,cs.ty+sunDir.z*7000);if(sky)sky.position.copy(camera.position)}}}
+window.__camAll=1;1
