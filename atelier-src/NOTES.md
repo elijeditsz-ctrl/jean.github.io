@@ -43,6 +43,7 @@ Essais sans le jeu : `tests/hum/cab.py sortie.jpg @code.js 960 540 ['hi=0']` ave
 `python3 charge.py chromebook` charge une édition et tous les outils d'un coup (40 à 55 s).
 Le ciel et les étoiles sont dessinés tout au fond (z = w) : la distance de vue peut être courte sans trou noir. `volLoin(altitude)` allonge la vue en avion.
 3.4, étape 9 (mer et bateaux) : 11a_mern (early, `MERN` : texture des vagues, fond marin `fondMer`), override/11_r_terrain, 99c_mer (`XMER` : maillage rond, 6 vagues `WV`, rouleaux, hauteur `h(x,y)`, `BAT` = bateaux qui poussent l'eau), 21c_bateaux (early, `BOAG` : tous les modèles ; `mat(1)` pour les objets répétés, toujours avec leurs couleurs), 82y_paquebots (early : balcons en relief), 99d_bateaux (`XBAT` : pose sur les vagues, sillage, nappes d'étrave `MOU`, gouttes, équipages). Essais : `tests/hum/mer.py`, `MER('yacht'|'navette'|'cargo'|'reine'|'symphor'|'voilier'|'yole'|[x,y],{a,d,h,lh,t})`, `VOG(vitesse,{a,d,h,lh,t,x,y,hd})` (yacht lancé).
+3.4, étape 10 (fonds marins) : 99e_fonds (`XFOND` : formes `F`, atelier de formes `A()`, matières `eau()`, plantation par cases de 26 `semer`, bancs `BA`, grands animaux `GR`, `bete(k)` pour les autres modules, plongée `plonge/brume/ambiance`). Le bruit du sol (`MERN.D`) sert à planter là où le sable est dessiné en herbier ou en récif. Essais sans le jeu : `PLUS=tests/hum/stub_fond.js,new/99e_fonds.js python3 tests/hum/mer.py …` ; dans le jeu : `FOND({n,d,h,a})`, `FOND('tortue'|'raie'|'meduse'|'epave',{…})`. `XMEM` libère la mémoire petit à petit : au banc, compter plusieurs minutes avant de mesurer.
 Piège r128 : une même matière partagée entre une série avec `instanceColor` et une série sans plante l'affichage (« isInterleavedBufferAttribute »).
 En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
 
@@ -52,4 +53,4 @@ En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
 - Dessins originaux : pas de copie d'une marque réelle.
 
 ## Reste à faire
-Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. En cours : fonds marins, se baigner, puis le lit et son drap.
+Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. En cours : se baigner, puis le lit et son drap.

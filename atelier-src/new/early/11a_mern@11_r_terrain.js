@@ -33,4 +33,4 @@ vec3 fondMer(vec3 p,vec3 col,float rk,float dist,float big){float lv=p.x>59000.?
     col*=exp(-vec3(.150,.030,.019)*min(dw,60.)*1.25);}
   return col;}
 `;
-  return{t,U,FOND,N}})();
+  return{t,U,FOND,N,D}})();

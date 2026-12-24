@@ -84,10 +84,11 @@ f=max(f*uEc,eb);float la=clamp(lace*1.25+.22*(gros-.5),0.,1.);fo=smoothstep(1.-f
 vec3 blanc=vec3(.90,.945,.955)*(uJ*(.80+.34*max(dot(N,L),0.))+uFc*.18);c=mix(c,blanc,fo);
 al=max(max(al,F*smoothstep(0.,.5,dp)),fo);al*=smoothstep(-.12,.10,d)+fo*step(d,-.02);
 if(des){/* vu de dessous : fenêtre claire au-dessus de soi, miroir turquoise autour */float w=smoothstep(.62,.74,-V.y);c=mix(vec3(.02,.24,.30)*uJ,ciel(normalize(vec3(-V.x*1.2+sl.x,max(-V.y,.05),-V.z*1.2+sl.y)),1.)*vec3(.75,.95,1.),w)+uSc*pow(max(dot(-V,L),0.),60.)*.8;al=1.;}
-float ff=1.-exp(-uFd*uFd*di*di);c=mix(c,uFc,ff);al=mix(al,1.,ff);
+float ff=1.-exp(-uFd*uFd*di*di);bool sous=cameraPosition.y<uLv-.15;if(!sous)c=mix(c,uFc,ff);al=mix(al,1.,ff);
 gl_FragColor=vec4(c,clamp(al,0.,1.));
 #include <tonemapping_fragment>
 #include <encodings_fragment>
+/* sous l'eau : la brume bleue se pose après, comme sur le reste du décor */if(sous)gl_FragColor.rgb=mix(gl_FragColor.rgb,uFc,ff);
 }`;
   const mat=lac=>{const m=new T.ShaderMaterial({uniforms:U,vertexShader:VS(lac),fragmentShader:FS(lac),transparent:true,depthWrite:true,side:T.DoubleSide,fog:false,extensions:{derivatives:true}});if(lac){m.uniforms=Object.assign({},U,{uLv:{value:LAKE_LEVEL},uKa:{value:.16}})}return m};
   /* ---------- maillage rond : fin sous la caméra, de plus en plus large vers l'horizon ---------- */

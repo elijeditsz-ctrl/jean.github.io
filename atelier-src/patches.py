@@ -316,4 +316,13 @@ PATCHES=[
 ("const cg=new T.SphereGeometry(1,14,8);cg.scale(5.2,1.55,1.75);const top=new T.BoxGeometry(6.2,.5,2.2);top.translate(0,1.45,0);","const BG=typeof BOAG!=='undefined',cg=BG?BOAG.canotS('coque'):new T.SphereGeometry(1,14,8);if(!BG)cg.scale(5.2,1.55,1.75);const top=BG?BOAG.canotS('toit'):new T.BoxGeometry(6.2,.5,2.2);if(!BG)top.translate(0,1.45,0);"),
 # plafond au-dessus des canots de sauvetage (on voyait le ciel à travers le navire)
 ("const tp=new T.Mesh(capGeo(P,b,0),topM);tp.receiveShadow=true;g.add(tp);sup.push(","const tp=new T.Mesh(capGeo(P,b,0),topM);tp.receiveShadow=true;g.add(tp);if(a===yP){const q=new T.Mesh(capGeo(P,a+.03,0),M('dessousP','#f6f4ee',{roughness:.6,side:T.BackSide}));g.add(q)}sup.push("),
+# plongée 3.4 : nouveaux fonds marins (99e_fonds)
+("build(PL.x,PL.y);DV.fc=scene.fog.color.clone();","(typeof XFOND!=='undefined'?XFOND.plonge(DV,PL.x,PL.y,SAVD):build(PL.x,PL.y));DV.fc=scene.fog.color.clone();"),
+("DV.G.traverse(o=>{if(o.geometry)o.geometry.dispose()});DV.G=null}DV.fish=[];","DV.G.traverse(o=>{if(o.geometry&&(!o.isInstancedMesh||o.userData.jeter))o.geometry.dispose();if(o.isInstancedMesh&&o.dispose)o.dispose()});DV.G=null}DV.fish=[];"),
+("scene.fog.color.set('#0d5674');scene.fog.density=.02;if(!DV.bg0){DV.bg0=scene.background;DV.bgC=SC('#0d5674')}scene.background=DV.bgC;","const fB=XFOND.brume();if(!DV.bg0){DV.bg0=scene.background;DV.bgC=new THREE.Color()}DV.bgC.copy(fB);scene.background=DV.bgC;"),
+("scene.fog.color.set('#0e5a78');scene.fog.density=.021;","XFOND.brume();"),
+("const sw=P&&P.swimS!=null;if(sw&&!fish.length)","const sw=P&&P.swimS!=null&&typeof XFOND==='undefined';if(sw&&!fish.length)"),
+("function spawnSea(x,y,k){const g=new THREE.Mesh(SEA[k].g,k==='tortue'?TMAT:SMAT);","function spawnSea(x,y,k){const g=(typeof XFOND!=='undefined'&&XFOND.bete(k))||new THREE.Mesh(SEA[k].g,k==='tortue'?TMAT:SMAT);"),
+("function spawnSea(k,x,y){const d=SEAS[k],g=geoOf(d[0]);if(!g)return null;const m=new THREE.Mesh(g,skinMat(d[1]).clone());","function spawnSea(k,x,y){const d=SEAS[k],XF=typeof XFOND!=='undefined'&&XFOND.bete(d[0]==='raie'?'manta':d[0]),g=XF||geoOf(d[0]);if(!g)return null;const m=XF||new THREE.Mesh(g,skinMat(d[1]).clone());"),
+("  const UND=typeof UNDER!=='undefined'&&UNDER;","  const UND=(typeof UNDER!=='undefined'&&UNDER)||ME.PL.mode==='dive';"),
 ]
