@@ -23,7 +23,8 @@ const XCIEL=(()=>{const T=THREE;if(typeof sky==='undefined'||!sky)return{on:fals
       vec3 c=mix(mid,zen,pow(smoothstep(0.,.75,y),.72));
       // lueur chaude du côté du soleil
       float az=pow(max(dot(normalize(vec2(d.x,d.z)+1e-5),normalize(vec2(s.x,s.z)+1e-5))*.5+.5,0.),3.);
-      c=mix(c,vec3(1.,.52,.22),uDusk*az*exp(-y*5.5)*.92);c=mix(c,vec3(.98,.76,.42),uDusk*az*exp(-y*16.)*.7);
+      c=mix(c,vec3(.88,.44,.50),uDusk*(1.-az)*exp(-y*5.)*.42);c=mix(c,vec3(1.,.46,.20),uDusk*az*exp(-y*4.4)*.95);c=mix(c,vec3(1.,.72,.32),uDusk*az*az*exp(-y*12.)*.86);
+      c+=uDusk*(1.-uRn)*(vec3(1.,.50,.16)*pow(sd,14.)*.22+vec3(1.,.74,.36)*pow(sd,120.)*.42);
       c+=uDay*vec3(1.,.93,.78)*(pow(sd,7.)*.13*(1.-uDusk*.4)+pow(sd,90.)*.22);
       float gr=uRn*.8+uCl*.25;c=mix(c,mix(vec3(.02,.025,.035),vec3(.50,.55,.61),uDay),clamp(gr,0.,.85)*(1.-.35*y));
       float disc=smoothstep(.99965,.99985,sd)*uDay;float clA=0.;vec3 clC=vec3(1.);
@@ -38,10 +39,10 @@ const XCIEL=(()=>{const T=THREE;if(typeof sky==='undefined'||!sky)return{on:fals
             float al=a*${HV?'.42':LOW?'.92':'.62'};L+=T*al*li;T*=1.-al;}}
         clA=(1.-T)*smoothstep(.02,.24,d.y);float li=clA>.001?L/max(1.-T,.001):0.;
         vec3 sh=mix(vec3(.035,.045,.075),vec3(.56,.62,.72),uDay),br=mix(vec3(.13,.16,.23),vec3(1.,.995,.985),uDay);sh=mix(sh,vec3(.40,.31,.42),uDusk*.8);br=mix(br,vec3(1.,.70,.50),uDusk*.85);
-        sh=mix(sh,sh*vec3(.50,.53,.60),uRn*.8);br=mix(br,sh*1.35,uRn*.75);clC=mix(sh,br,li)+uDay*pow(sd,18.)*(1.-clA)*vec3(1.,.9,.7)*.9;clC+=uFl*vec3(.7,.75,.9)*li;}
-      c+=disc*vec3(1.,.96,.86)*(1.-uRn);c=mix(c,clC,clA*(.97-.25*uAlt));
+        sh=mix(sh,sh*vec3(.50,.53,.60),uRn*.8);br=mix(br,sh*1.35,uRn*.75);sh=mix(sh,vec3(.62,.30,.34),uDusk*az*.55);br=mix(br,vec3(1.,.62,.30),uDusk*az*exp(-y*2.2)*.75);clC=mix(sh,br,li)+uDay*pow(sd,18.)*(1.-clA)*mix(vec3(1.,.9,.7),vec3(1.,.66,.30),uDusk)*.9;clC+=uFl*vec3(.7,.75,.9)*li;}
+      c=mix(c+disc*vec3(1.,.96,.86)*(1.-uRn),vec3(1.,.90,.62),disc*uDusk*(1.-uRn));c=mix(c,clC,clA*(.97-.25*uAlt));
       // raccord avec la brume du sol
-      c=mix(c,uF,exp(-max(d.y+.006,0.)*mix(17.,8.,max(uRn,uCl*.4))));if(d.y<0.)c=uF;
+      vec3 hz=mix(uF,vec3(1.,.60,.29),uDusk*az*.66*(1.-uRn));c=mix(c,hz,exp(-max(d.y+.006,0.)*mix(17.,8.,max(uRn,uCl*.4))));if(d.y<0.)c=hz;
       gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});
   sky.material.dispose();sky.material=m;window.__ciel=1;
   const C=(r,g,b)=>new T.Color(r,g,b),fD=C(.705,.815,.915),fN=C(.035,.055,.10),fS=C(.93,.68,.53),fR=C(.545,.60,.655),W=WEATHER;
@@ -50,8 +51,10 @@ const XCIEL=(()=>{const T=THREE;if(typeof sky==='undefined'||!sky)return{on:fals
     U.uT.value=performance.now()/1000;U.uDay.value=dk;U.uDusk.value=du;U.uCl.value=W.clouds;U.uRn.value=W.rain;U.uSt.value=W.storm?1:0;U.uFl.value=Math.max(0,W.flash)*4;U.uAlt.value=clamp((camera.position.y-900)/1500,0,1);
     if(dk>.02)U.uSun.value.copy(sunDir);else{const a=THREE.MathUtils.degToRad(70+(t-6)/14*180),e=Math.max(el,-.35);U.uSun.value.set(Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a))}
     if(!veil()&&dk<.6){const n=1-dk/.6;hemi.intensity=Math.max(hemi.intensity,.12+.24*n);sun.intensity=Math.max(sun.intensity,.32+.3*n*(1-W.clouds*.6))}
+    if(typeof gradePass!=='undefined'&&gradePass){const q=du*Math.max(dk,.3)*(1-W.rain*.8)*(veil()?0:1);gradePass.uniforms.uTint.value.set(1.025+.055*q,1-.012*q,.965-.085*q)}
+    if(!veil()&&dk>.02){const q=du*(1-W.rain*.8);sun.color.lerp(C2,q*.62);sun.intensity*=1+.22*q;hemi.color.lerp(C3,q*.5)}
     if(veil())return;const f=scene.fog.color;f.copy(fN).lerp(fD,dk);f.lerp(fS,du*.62*Math.max(dk,.25));f.lerp(C1.copy(fR).multiplyScalar(.12+.88*dk),clamp(W.rain*.8+W.clouds*.22,0,.85));if(W.flash>0)f.addScalar(W.flash*.8);U.uF.value.copy(f)});
-  const C1=new T.Color();
+  const C1=new T.Color(),C2=C(1,.40,.13),C3=C(.62,.46,.66);
   /* étoiles et lune : toujours tout au fond, même quand la distance de vue est réduite (téléphones) */
   for(const o of scene.children)if((o.isPoints&&o.renderOrder===-9)||(o.isSprite&&o.renderOrder===-8)){o.material.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\ngl_Position.z=gl_Position.w*.99998;')};o.material.customProgramCacheKey=()=>'cielLoin';o.material.needsUpdate=true}
   return{on:true,U,m}})();

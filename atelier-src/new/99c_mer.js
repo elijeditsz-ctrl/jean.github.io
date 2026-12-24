@@ -48,9 +48,9 @@ for(int i=0;i<3;i++){vec4 P=uBp[i];if(P.x>0.&&P.z>.5){vec2 b=q-uBo[i].xy;float l
 vNv=normalize(N);vD=d;wp.xyz+=D;vW=wp.xyz;vR=wp.xz-cameraPosition.xz;gl_Position=projectionMatrix*viewMatrix*wp;}`;
   const FS=lac=>COM+`varying vec3 vW,vNv;varying vec2 vR;varying float vD,vCr;
 /* le même ciel que celui de la voûte, en plus simple */
-vec3 ciel(vec3 d,float fl){vec3 s=normalize(uSun);float y=max(d.y,0.);vec3 zen=mix(vec3(.016,.026,.066),vec3(.13,.37,.76),uDay),mid=mix(vec3(.028,.045,.10),vec3(.36,.62,.90),uDay);zen=mix(zen,vec3(.17,.20,.44),uDusk*.75);mid=mix(mid,vec3(.72,.47,.52),uDusk*.7);vec3 c=mix(mid,zen,pow(smoothstep(0.,.75,y),.72));float az=pow(max(dot(normalize(d.xz+1e-5),normalize(s.xz+1e-5))*.5+.5,0.),3.);c=mix(c,vec3(1.,.52,.22),uDusk*az*exp(-y*5.5)*.92);c=mix(c,vec3(.98,.76,.42),uDusk*az*exp(-y*16.)*.7);
+vec3 ciel(vec3 d,float fl){vec3 s=normalize(uSun);float y=max(d.y,0.);vec3 zen=mix(vec3(.016,.026,.066),vec3(.13,.37,.76),uDay),mid=mix(vec3(.028,.045,.10),vec3(.36,.62,.90),uDay);zen=mix(zen,vec3(.17,.20,.44),uDusk*.75);mid=mix(mid,vec3(.72,.47,.52),uDusk*.7);vec3 c=mix(mid,zen,pow(smoothstep(0.,.75,y),.72));float az=pow(max(dot(normalize(d.xz+1e-5),normalize(s.xz+1e-5))*.5+.5,0.),3.);c=mix(c,vec3(.88,.44,.50),uDusk*(1.-az)*exp(-y*5.)*.42);c=mix(c,vec3(1.,.46,.20),uDusk*az*exp(-y*4.4)*.95);c=mix(c,vec3(1.,.72,.32),uDusk*az*az*exp(-y*12.)*.86);
 ${LO?'':`if(d.y>.02){vec2 p=d.xz/(d.y+.11)*.115+vec2(uT*.0011,uT*.0004);float n=texture2D(uN,p).r*.55+texture2D(uN,p*2.1+.3).g*.30+texture2D(uN,p*4.3+.7).b*.15;float cv=mix(.60,.33,clamp(uCl*1.05+uRn*.25,0.,1.));c=mix(c,mix(vec3(.10,.12,.18),mix(vec3(.94,.96,.99),vec3(1.,.70,.50),uDusk*.85),uDay),smoothstep(cv,cv+.24,n)*.72*fl*smoothstep(.02,.25,d.y));}`}
-float gr=uRn*.8+uCl*.25;c=mix(c,mix(vec3(.02,.025,.035),vec3(.50,.55,.61),uDay),clamp(gr,0.,.85)*(1.-.35*y));return mix(c,uFc,exp(-y*20.)*.8);}
+float gr=uRn*.8+uCl*.25;c=mix(c,mix(vec3(.02,.025,.035),vec3(.50,.55,.61),uDay),clamp(gr,0.,.85)*(1.-.35*y));return mix(c,mix(uFc,vec3(1.,.60,.29),uDusk*az*.66*(1.-uRn)),exp(-y*20.)*.8);}
 void main(){vec3 Vv=cameraPosition-vW;float di=length(Vv);vec3 V=Vv/di;vec2 P=vR;${lac?'':'if(vW.x<24000.)discard;'}
 float d=vD;if(di<700.)d=uLv-sol(P);d+=vW.y-uLv;
 /* le bateau pousse l'eau : pas d'eau dans les coques ouvertes */
@@ -84,7 +84,7 @@ f=max(f*uEc,eb);float la=clamp(lace*1.25+.22*(gros-.5),0.,1.);fo=smoothstep(1.-f
 vec3 blanc=vec3(.90,.945,.955)*(uJ*(.80+.34*max(dot(N,L),0.))+uFc*.18);c=mix(c,blanc,fo);
 al=max(max(al,F*smoothstep(0.,.5,dp)),fo);al*=smoothstep(-.12,.10,d)+fo*step(d,-.02);
 if(des){/* vu de dessous : fenêtre claire au-dessus de soi, miroir turquoise autour */float w=smoothstep(.62,.74,-V.y);c=mix(vec3(.02,.24,.30)*uJ,ciel(normalize(vec3(-V.x*1.2+sl.x,max(-V.y,.05),-V.z*1.2+sl.y)),1.)*vec3(.75,.95,1.),w)+uSc*pow(max(dot(-V,L),0.),60.)*.8;al=1.;}
-float ff=1.-exp(-uFd*uFd*di*di);bool sous=cameraPosition.y<uLv-.15;if(!sous)c=mix(c,uFc,ff);al=mix(al,1.,ff);
+float ff=1.-exp(-uFd*uFd*di*di);bool sous=cameraPosition.y<uLv-.15;if(!sous){float zz=pow(max(dot(normalize(-V.xz+1e-5),normalize(uSun.xz+1e-5))*.5+.5,0.),3.);c=mix(c,mix(uFc,vec3(1.,.60,.29),uDusk*zz*.5*(1.-uRn)),ff);}al=mix(al,1.,ff);
 gl_FragColor=vec4(c,clamp(al,0.,1.));
 #include <tonemapping_fragment>
 #include <encodings_fragment>

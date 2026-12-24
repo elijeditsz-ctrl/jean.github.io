@@ -78,7 +78,7 @@ terrMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,MERN.U);sh.uniforms.detai
   float xGr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.),xSa=(1.-xGr)*clamp((diffuseColor.r-diffuseColor.b)*5.-.55,0.,1.)*clamp((diffuseColor.r+diffuseColor.g)*1.5-.25,0.,1.),xRi=.5;
   {vec4 gC=texture2D(gndMap,vWP.zx*vec2(.131,-.131)+.17);float xF=1.-smoothstep(18.,85.,xDist);float gl=mix(.5,mix(gA.r,gA.r*.45+gC.r*.62,xF)*1.12,xNear)*.66+gB.b*.42;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.50,.58,.42),vec3(1.24,1.18,.92),gl),xGr*.92);
     // rides du sable : crêtes sinueuses poussées par le vent
-    if(xSa>.02){vec2 rp=vWP.xz*mat2(.86,.51,-.51,.86);float ph=rp.x*3.1+sin(rp.y*.21+texture2D(detailMap,vWP.xz*.0021).g*9.)*2.4+texture2D(detailMap,vWP.xz*.013).r*5.;float ri=sin(ph)*.5+.5;xRi=mix(.5,ri*ri*(3.-2.*ri),(1.-smoothstep(30.,150.,xDist))*smoothstep(.25,.7,texture2D(detailMap,vWP.xz*.0047+.4).r+.18));}
+    if(xSa>.02){vec2 rp=vWP.xz*mat2(.86,.51,-.51,.86);float ph=rp.x*6.4+sin(rp.y*.21+texture2D(detailMap,vWP.xz*.0021).g*9.)*2.4+texture2D(detailMap,vWP.xz*.013).r*5.;float ri=sin(ph)*.5+.5;xRi=mix(.5,ri*ri*(3.-2.*ri),(1.-smoothstep(16.,80.,xDist))*smoothstep(.25,.7,texture2D(detailMap,vWP.xz*.0047+.4).r+.18));}
     diffuseColor.rgb*=mix(1.,(.74+.52*mix(.5,gA.g,xNear))*mix(1.,.88+.24*xRi,xSa),1.-xGr);}
   // prairies : plaques plus sèches ou plus grasses, terre visible sur les bosses et les talus
   {float hu=texture2D(detailMap,vWP.xz*.00047+.31).g,hv=texture2D(detailMap,vWP.xz*.0074+.13).b;float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.);
@@ -99,7 +99,7 @@ terrMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,MERN.U);sh.uniforms.detai
   float cold=clamp((vWP.z-(${COLD_Y0.toFixed(1)}))/(${(COLD_Y1-COLD_Y0).toFixed(1)}),0.,1.);cold=cold*cold*(3.-2.*cold);float snl=mix(1000.,-150.,cold);
   float sn=smoothstep(snl,snl+170.,vWP.y+nz*170.)*(1.-smoothstep(mix(.4,.62,cold),mix(.62,.9,cold),sl));{float sd=length(vWP.xz-uSnow.xy),sa=uSnow.w*(1.-smoothstep(uSnow.z*.55,uSnow.z,sd))*(1.-smoothstep(.45,.75,sl))*smoothstep(-2.,1.,vWP.y)*smoothstep(.15,.6,uSnow.w+nz*.5);sn=max(sn,clamp(sa*1.25,0.,1.));}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.87,.92)*mix(1.,.92+.16*dA.r,cold),sn);
-  xBump=mix(mix(mix(gA.a*.75+xRi*.34*xSa,gA.r*.34+gB.a*.3,xGr),.4,sn),kA.a*1.5+kB.a*.55,rk*(1.-sn))*mix(.35,1.,rk);xBk=xNear*step(-4.,vWP.y);
+  xBump=mix(mix(mix(gA.a*mix(.75,.42,xSa)+xRi*.05*xSa,gA.r*.34+gB.a*.3,xGr),.4,sn),kA.a*1.5+kB.a*.55,rk*(1.-sn))*mix(.35,1.,rk);xBk=xNear*step(-4.,vWP.y);
   diffuseColor.rgb=fondMer(vWP,diffuseColor.rgb,rk,xDist,nz);`).replace('void main() {',`float xBump=0.,xBk=0.;
 #if __VERSION__ >= 300
 vec4 tri3(sampler2D m,vec3 p,vec3 b,float s,vec3 gx,vec3 gy){gx*=s;gy*=s;p*=s;vec4 c=vec4(0.);if(b.x>.02)c+=textureGrad(m,p.zy,gx.zy,gy.zy)*b.x;if(b.y>.02)c+=textureGrad(m,p.xz,gx.xz,gy.xz)*b.y;if(b.z>.02)c+=textureGrad(m,p.xy,gx.xy,gy.xy)*b.z;return c;}
