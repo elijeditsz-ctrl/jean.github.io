@@ -294,4 +294,26 @@ PATCHES=[
 # vols commerciaux 3.4 (93n_vol) : guichet par classe, cabine, déroulé du vol
 ("else if(m==='plane')planeUpdate(dt);","else if(m==='plane'){if(typeof XVOL!=='undefined'&&XVOL.S.on)XVOL.maj(dt,f);else planeUpdate(dt)}"),
 ("function openFlightsCom(AP){const D=AIRPORTS","function openFlightsCom(AP){if(typeof XVOL!=='undefined'){XVOL.guichet(AP);return}const D=AIRPORTS"),
+# mer 3.4 (99c_mer) : l'ancienne houle ne calcule plus rien
+("if(rT<=0&&Math.hypot(cx-S.cx,cy-S.cy)>SZ*.12){","if(!S.muet&&rT<=0&&Math.hypot(cx-S.cx,cy-S.cy)>SZ*.12){"),
+# bateaux 3.4 (21c_bateaux, 99d_bateaux) : nouveaux modèles, posés sur les vraies vagues
+("  function buildYacht(){const G=new THREE.Group(),Lh=92,B=17;","  function buildYacht(){if(typeof BOAG!=='undefined')try{return BOAG.yacht()}catch(e){console.error('yacht',e)}const G=new THREE.Group(),Lh=92,B=17;"),
+("    {const t=performance.now()/1000;YA.g.position.set(YA.x,SEA_LEVEL+Math.sin(t*.9)*.18,YA.y);","    if(typeof XBAT==='undefined'||!XBAT.yacht(YA,m,f,dt)){const t=performance.now()/1000;YA.g.position.set(YA.x,SEA_LEVEL+Math.sin(t*.9)*.18,YA.y);"),
+("YV.set(-6,14.3,-1.5);","YV.set(7.4,17.15,0);"),
+("n.ys.position.set(27,6.2-1.95*.94+.1,-5+(k%3)*5);n.ys.rotation.y=Math.PI;k++","n.ys.position.set(-33+k*2.6,10.85,-5.3);n.ys.rotation.y=-Math.PI/2;k++"),
+("  function sailboat(col,yole){const g=new T.Group();","  function sailboat(col,yole,at){if(typeof BOAG!=='undefined')return BOAG.sail(col,yole,at);const g=new T.Group();"),
+("'#2c6fd6'][k],k%3===0);sb.position.set(","'#2c6fd6'][k],k%3===0,1);sb.position.set("),
+("  function ferry(){const g=new T.Group(),L=150,","  function ferry(){if(typeof BOAG!=='undefined')return BOAG.navette();const g=new T.Group(),L=150,"),
+("  function cargo(){const g=new T.Group(),L=420,","  function cargo(){if(typeof BOAG!=='undefined')return BOAG.cargo();const g=new T.Group(),L=420,"),
+("  function wake(v){const L=v.g.userData.L,","  function wake(v){if(typeof BOAG!=='undefined')return;const L=v.g.userData.L,"),
+("navette:[['🪑 Pont supérieur',-10,29.4,0],['⛵ Proue',55,12.4,0]]","navette:[['🪑 Pont supérieur',-36,17.1,0],['⛵ Proue',62,9.35,0]]"),
+("q.g.position.set(x,SL+Math.sin(now+q.a)*.3,y);q.g.rotation.set(Math.sign(q.w)*.18,-h,0)}","q.x=x;q.y=y;q.hd=h;q.v=Math.hypot(Math.sin(q.a)*q.rx,Math.cos(q.a)*q.ry)*Math.abs(q.w);if(typeof XBAT==='undefined'||q.g.position.lengthSq()<1){q.g.position.set(x,SL+Math.sin(now+q.a)*.3,y);q.g.rotation.set(Math.sign(q.w)*.18,-h,0)}}"),
+("  return{S,PORTS,V,SHIPS,TAR,LIV,","  return{S,PORTS,V,SMALL,MOORED,BUOYS,SHIPS,TAR,LIV,"),
+("if(W2){PL.swimS=W2.surf;h=W2.surf-W2.bot>2.4?W2.surf-1.2-(PL.dive||0)+(PL.bob||0):W2.bot}","if(W2){const sf=W2.pool||typeof XMER==='undefined'||W2.surf>SEA_LEVEL+.5?W2.surf:XMER.h(PL.x,PL.y);PL.swimS=sf;h=W2.surf-W2.bot>2.4?sf-1.2-(PL.dive||0)+(PL.bob||0):W2.bot}"),
+# paquebots 3.4 : coque lissée, balcons en relief, canots de sauvetage
+("  function hullGeo(L,B,D,dr,sheer,o){o=o||{};const NX=72,","  function hullGeo(L,B,D,dr,sheer,o){if(typeof BOAG!=='undefined')return BOAG.coquePaq(L,B,D,dr,sheer,o);o=o||{};const NX=72,"),
+("        g.fillStyle='rgba(225,235,242,.55)';g.fillRect(x+3,y+33,58,20);g.fillStyle='#ffffff';g.fillRect(x+2,y+31,60,3);","        if(typeof BOAG!=='undefined'&&!BOAG.LO){g.fillStyle='#eef2f5';g.fillRect(x+30,y+6,3,46);g.fillStyle='rgba(240,236,226,.5)';g.fillRect(x+7,y+7,7,44);g.fillRect(x+50,y+7,7,44)}else{g.fillStyle='rgba(225,235,242,.55)';g.fillRect(x+3,y+33,58,20);g.fillStyle='#ffffff';g.fillRect(x+2,y+31,60,3)}"),
+("const cg=new T.SphereGeometry(1,14,8);cg.scale(5.2,1.55,1.75);const top=new T.BoxGeometry(6.2,.5,2.2);top.translate(0,1.45,0);","const BG=typeof BOAG!=='undefined',cg=BG?BOAG.canotS('coque'):new T.SphereGeometry(1,14,8);if(!BG)cg.scale(5.2,1.55,1.75);const top=BG?BOAG.canotS('toit'):new T.BoxGeometry(6.2,.5,2.2);if(!BG)top.translate(0,1.45,0);"),
+# plafond au-dessus des canots de sauvetage (on voyait le ciel à travers le navire)
+("const tp=new T.Mesh(capGeo(P,b,0),topM);tp.receiveShadow=true;g.add(tp);sup.push(","const tp=new T.Mesh(capGeo(P,b,0),topM);tp.receiveShadow=true;g.add(tp);if(a===yP){const q=new T.Mesh(capGeo(P,a+.03,0),M('dessousP','#f6f4ee',{roughness:.6,side:T.BackSide}));g.add(q)}sup.push("),
 ]

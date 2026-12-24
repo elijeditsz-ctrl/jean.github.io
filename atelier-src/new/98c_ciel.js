@@ -33,7 +33,7 @@ const XCIEL=(()=>{const T=THREE;if(typeof sky==='undefined'||!sky)return{on:fals
         c=mix(c,mix(vec3(.10,.12,.18),mix(vec3(.97,.98,1.),vec3(1.,.66,.55),uDusk*.9),uDay),ci*.75);
         // cumulus : ${HV?'plusieurs couches superposées pour l’épaisseur':'une couche'}
         float di=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float cov=mix(.60,.33,clamp(uCl*1.05+uRn*.25,0.,1.)),T=1.,L=0.;vec2 w=vec2(uT*.0011,uT*.0004),lp=normalize(s.xz+1e-4)*.022;
-        for(int k=0;k<${HV?6:LOW?1:3};k++){float h=(float(k)+di)/${HV?'6.':LOW?'1.':'3.'};vec2 p=d.xz/(d.y+.075+h*.05*smoothstep(.04,.4,d.y))*.115+w;float n=fb(p)+(texture2D(uN,p*.23+.4).g-.5)*.34;
+        for(int k=0;k<${HV?6:LOW?1:3};k++){float h=(float(k)+.5+(di-.5)*.34)/${HV?'6.':LOW?'1.':'3.'};vec2 p=d.xz/(d.y+.075+h*.05*smoothstep(.04,.4,d.y))*.115+w;float n=fb(p)+(texture2D(uN,p*.23+.4).g-.5)*.34;
           float a=smoothstep(cov+h*.1,cov+.17+h*.1,n);if(a>.003){float n2=fb(p+lp)+(texture2D(uN,(p+lp)*.23+.4).g-.5)*.34;float li=clamp(.62+(n-n2)*4.2+h*.42-smoothstep(cov+.12,cov+.42,n)*.3*(1.-h),0.,1.1);
             float al=a*${HV?'.42':LOW?'.92':'.62'};L+=T*al*li;T*=1.-al;}}
         clA=(1.-T)*smoothstep(.02,.24,d.y);float li=clA>.001?L/max(1.-T,.001):0.;

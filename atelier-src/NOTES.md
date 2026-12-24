@@ -42,6 +42,8 @@ Repère de la cabine : plancher y=1, avant +x, porte du poste à x=34, salon du 
 Essais sans le jeu : `tests/hum/cab.py sortie.jpg @code.js 960 540 ['hi=0']` avec `PLUS=new/93m_repas.js,new/93o_poste.js,new/93p_jet.js`. Dans le jeu : `VL('eco'|'aff'|'pre',{s:.45,t})`, `AVV(n)`, `tests/live/jet.js`, `TRI()` (charge d'une image), `NOIR(x,y)` (quel objet peint ce point ; attention, un fond vide donne un objet au hasard). Essai complet : `T=one9`.
 `python3 charge.py chromebook` charge une édition et tous les outils d'un coup (40 à 55 s).
 Le ciel et les étoiles sont dessinés tout au fond (z = w) : la distance de vue peut être courte sans trou noir. `volLoin(altitude)` allonge la vue en avion.
+3.4, étape 9 (mer et bateaux) : 11a_mern (early, `MERN` : texture des vagues, fond marin `fondMer`), override/11_r_terrain, 99c_mer (`XMER` : maillage rond, 6 vagues `WV`, rouleaux, hauteur `h(x,y)`, `BAT` = bateaux qui poussent l'eau), 21c_bateaux (early, `BOAG` : tous les modèles ; `mat(1)` pour les objets répétés, toujours avec leurs couleurs), 82y_paquebots (early : balcons en relief), 99d_bateaux (`XBAT` : pose sur les vagues, sillage, nappes d'étrave `MOU`, gouttes, équipages). Essais : `tests/hum/mer.py`, `MER('yacht'|'navette'|'cargo'|'reine'|'symphor'|'voilier'|'yole'|[x,y],{a,d,h,lh,t})`, `VOG(vitesse,{a,d,h,lh,t,x,y,hd})` (yacht lancé).
+Piège r128 : une même matière partagée entre une série avec `instanceColor` et une série sans plante l'affichage (« isInterleavedBufferAttribute »).
 En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
 
 ## Demandes à garder
@@ -50,4 +52,4 @@ En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
 - Dessins originaux : pas de copie d'une marque réelle.
 
 ## Reste à faire
-Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. En cours : la Céleste (`XAUTO.CAT.ia` dans 10d_autos, habitacle 46, garage 47, pilote 81_ia), puis les avions (`attente/21b_avions@22_r_air.js`), puis les bateaux.
+Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. En cours : fonds marins, se baigner, puis le lit et son drap.

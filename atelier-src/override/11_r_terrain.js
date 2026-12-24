@@ -65,9 +65,9 @@ function GAZON(m){m.map=pelTex;const p=m.onBeforeCompile,ck=m.customProgramCache
 // ouvertures dans le sol pour les deux grottes les plus proches (rempli par 99a_grottes)
 const CAVU={p:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)],d:[new THREE.Vector2(1,0),new THREE.Vector2(1,0)]};
 const terrMat=std(null,{map:macroTex,roughness:1});
-terrMat.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:detailTex};sh.uniforms.rockMap={value:rockLin};sh.uniforms.gndMap={value:gndTex};sh.uniforms.uPool={value:new THREE.Vector4(ESTATE.x,ESTATE.y,ESTATE.c,ESTATE.s)};sh.uniforms.uSnow={value:window.__snowU||(window.__snowU=new THREE.Vector4(0,0,1,0))};sh.uniforms.uCav={value:CAVU.p};sh.uniforms.uCavD={value:CAVU.d};
+terrMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,MERN.U);sh.uniforms.detailMap={value:detailTex};sh.uniforms.rockMap={value:rockLin};sh.uniforms.gndMap={value:gndTex};sh.uniforms.uPool={value:new THREE.Vector4(ESTATE.x,ESTATE.y,ESTATE.c,ESTATE.s)};sh.uniforms.uSnow={value:window.__snowU||(window.__snowU=new THREE.Vector4(0,0,1,0))};sh.uniforms.uCav={value:CAVU.p};sh.uniforms.uCavD={value:CAVU.d};
   sh.vertexShader='varying vec3 vWP;varying vec3 vWN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=position;vWN=normal;');
-  sh.fragmentShader='varying vec3 vWP;varying vec3 vWN;uniform sampler2D detailMap;uniform sampler2D rockMap;uniform sampler2D gndMap;uniform vec4 uPool;uniform vec4 uSnow;uniform vec4 uCav[2];uniform vec2 uCavD[2];\n'+sh.fragmentShader.replace('#include <map_fragment>',`{vec2 pd=vWP.xz-uPool.xy;float pX=pd.x*uPool.z+pd.y*uPool.w,pZ=-pd.x*uPool.w+pd.y*uPool.z;if(pX>60.1&&pX<115.9&&pZ>-69.9&&pZ<25.9&&abs(vWP.y-${ESTATE.H.toFixed(2)})<6.)discard;}
+  sh.fragmentShader='varying vec3 vWP;varying vec3 vWN;uniform sampler2D detailMap;uniform sampler2D rockMap;uniform sampler2D gndMap;uniform vec4 uPool;uniform vec4 uSnow;uniform vec4 uCav[2];uniform vec2 uCavD[2];\n'+MERN.FOND+sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.45,xWet);').replace('#include <map_fragment>',`{vec2 pd=vWP.xz-uPool.xy;float pX=pd.x*uPool.z+pd.y*uPool.w,pZ=-pd.x*uPool.w+pd.y*uPool.z;if(pX>60.1&&pX<115.9&&pZ>-69.9&&pZ<25.9&&abs(vWP.y-${ESTATE.H.toFixed(2)})<6.)discard;}
   for(int ci=0;ci<2;ci++){vec3 cq=vWP-uCav[ci].xyz;float cu=dot(cq.xz,uCavD[ci]),cv=dot(cq.xz,vec2(-uCavD[ci].y,uCavD[ci].x));if(uCav[ci].w>.5&&cu>-40.&&cu<16.&&cq.y>.4&&(cv*cv)/92.+(cq.y*cq.y)/210.<1.)discard;}
   #include <map_fragment>
   float xDist=length(vViewPosition),xNear=1.-smoothstep(110.,620.,xDist);vec4 gA=texture2D(gndMap,vWP.xz*.057),gB=texture2D(gndMap,vWP.xz*.0117+.31);
@@ -100,7 +100,7 @@ terrMat.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:detailTex};sh.uniforms
   float sn=smoothstep(snl,snl+170.,vWP.y+nz*170.)*(1.-smoothstep(mix(.4,.62,cold),mix(.62,.9,cold),sl));{float sd=length(vWP.xz-uSnow.xy),sa=uSnow.w*(1.-smoothstep(uSnow.z*.55,uSnow.z,sd))*(1.-smoothstep(.45,.75,sl))*smoothstep(-2.,1.,vWP.y)*smoothstep(.15,.6,uSnow.w+nz*.5);sn=max(sn,clamp(sa*1.25,0.,1.));}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.87,.92)*mix(1.,.92+.16*dA.r,cold),sn);
   xBump=mix(mix(mix(gA.a*.75+xRi*.34*xSa,gA.r*.34+gB.a*.3,xGr),.4,sn),kA.a*1.5+kB.a*.55,rk*(1.-sn))*mix(.35,1.,rk);xBk=xNear*step(-4.,vWP.y);
-  float uw=smoothstep(-1.5,-8.,vWP.y);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.48,.4),uw*.85);`).replace('void main() {',`float xBump=0.,xBk=0.;
+  diffuseColor.rgb=fondMer(vWP,diffuseColor.rgb,rk,xDist,nz);`).replace('void main() {',`float xBump=0.,xBk=0.;
 #if __VERSION__ >= 300
 vec4 tri3(sampler2D m,vec3 p,vec3 b,float s,vec3 gx,vec3 gy){gx*=s;gy*=s;p*=s;vec4 c=vec4(0.);if(b.x>.02)c+=textureGrad(m,p.zy,gx.zy,gy.zy)*b.x;if(b.y>.02)c+=textureGrad(m,p.xz,gx.xz,gy.xz)*b.y;if(b.z>.02)c+=textureGrad(m,p.xy,gx.xy,gy.xy)*b.z;return c;}
 #endif
