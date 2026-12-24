@@ -2,9 +2,9 @@
 import os,shutil,subprocess,sys,re,hashlib
 R='/home/claude/jean.github.io/';U='/home/claude/atelier/ultimate/';N='TGV M Le Monde ULTIMATE 3.4';D=U+N+'/'
 shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
-S=D+'1 - TGVM STUDIO (jeux, Forge, CR7)/'
+S=D+'1 - TGVM STUDIO/'
 shutil.copytree(R,S,ignore=lambda d,F:[f for f in F if f in('.git','atelier-src','.nojekyll','README.md','video') and (f!='video' or d.rstrip('/').endswith('galerie'))])
-V=D+'3 - VIDEOS/';shutil.copytree(R+'galerie/video',V)
+V=D+'3 - VIDEOS/';shutil.copytree(R+'galerie/video',V);shutil.copy(U+'TITRES-YOUTUBE.txt',V)
 p=S+'galerie/index.html';s=open(p,encoding='utf-8').read();n=len(re.findall(r'(["\'(])video/',s));s=re.sub(r'(["\'(])video/',r'\1../../3 - VIDEOS/',s);open(p,'w',encoding='utf-8').write(s)
 shutil.copytree(U+'ext',D+'2 - EXTENSIONS CHROME')
 os.makedirs(D+'4 - DOSSIER RESTE A FAIRE');shutil.copy('/home/claude/atelier/dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf',D+'4 - DOSSIER RESTE A FAIRE/')
