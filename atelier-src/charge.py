@@ -3,7 +3,7 @@ import sys,time
 sys.path.insert(0,'/home/claude/atelier')
 from lv import call
 ed=sys.argv[1] if len(sys.argv)>1 else 'chromebook';t=time.time()
-q=dict(c='load',ed=ed,w=960,h=540)
+a=sys.argv[2:];q=dict(c='load',ed=ed,w=int(a[0]) if a else 960,h=int(a[1]) if len(a)>1 else 540,d=float(a[2]) if len(a)>2 else 1)
 if ed=='mobile': q.update(w=844,h=390,mobile=True)
 print(call(**q))
 J=open('tests/lv_helpers.js',encoding='utf-8').read()+'\n;'

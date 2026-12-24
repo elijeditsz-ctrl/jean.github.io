@@ -3,12 +3,12 @@ import asyncio,json,sys,os,time
 from playwright.async_api import async_playwright
 ARGS=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding','--js-flags=--max-old-space-size=4096']
 PORT=int(os.environ.get('LVPORT','8790'));S={'logs':[],'pg':None,'b':None,'ctx':None,'p':None}
-async def load(ed,w=1280,h=720,mobile=False,url=None,extra=''):
+async def load(ed,w=1280,h=720,mobile=False,url=None,extra='',d=1):
     if S['b']:
         try: await S['b'].close()
         except Exception: pass
     S['logs']=[];b=await S['p'].chromium.launch(headless=True,args=ARGS,executable_path='/usr/bin/google-chrome');S['b']=b
-    ctx=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=1,has_touch=mobile,is_mobile=mobile);S['ctx']=ctx
+    ctx=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=d,has_touch=mobile,is_mobile=mobile);S['ctx']=ctx
     init="window.__TEST=1;"+extra;cf='/home/claude/atelier/secret/crea.txt'
     if os.path.exists(cf): init+="try{localStorage.setItem('tgvm_crea',%s)}catch(e){};"%json.dumps(open(cf).read().strip())
     await ctx.add_init_script(init);pg=await ctx.new_page();S['pg']=pg
@@ -37,7 +37,7 @@ async def handle(r,w):
             if l.lower().startswith('content-length:'): n=int(l.split(':')[1])
         q=json.loads((await r.readexactly(n)).decode());c=q['c'];pg=S['pg']
         try:
-            if c=='load': o=await load(q.get('ed'),q.get('w',1280),q.get('h',720),q.get('mobile',False),q.get('url'),q.get('extra',''))
+            if c=='load': o=await load(q.get('ed'),q.get('w',1280),q.get('h',720),q.get('mobile',False),q.get('url'),q.get('extra',''),q.get('d',1))
             elif c=='js': o=await pg.evaluate(q['code'])
             elif c=='ev': o=await pg.evaluate("async c=>{const r=await __tg.ev(c);try{JSON.stringify(r);return r===undefined?null:r}catch(e){return String(r)}}",q['code'])
             elif c=='shot': o=await shot(q['path'])
@@ -61,6 +61,26 @@ async def handle(r,w):
                         if x not in par: break
                         x=par[x]
                 o={'r':r1,'s':round(T,2),'propre':sorted(((round(v,1),k) for k,v in A.items()),reverse=True)[:45],'total':sorted(((round(v,1),k) for k,v in B.items()),reverse=True)[:70]}
+            elif c=='film': # n images : q['code'] rend une image JPEG (base64) pour l'indice i ; page=1 : photo de la page entière
+                import base64;t0=time.time();os.makedirs(q['dir'],exist_ok=True);cdp=await S['ctx'].new_cdp_session(pg) if q.get('page') else None
+                await pg.evaluate("async c=>{await __tg.ev('window.__fr='+c+';1')}",q['code']);k=0
+                for i in range(q.get('i0',0),q['n']):
+                    f=os.path.join(q['dir'],q.get('nom','f')+'%05d.jpg'%i)
+                    if q.get('page'):
+                        await pg.evaluate("async i=>{await window.__fr(i);await new Promise(r=>(window.__raf0||requestAnimationFrame)(()=>(window.__raf0||requestAnimationFrame)(r)))}",i);b=(await cdp.send('Page.captureScreenshot',{'format':'jpeg','quality':q.get('q',92),'fromSurface':True,'captureBeyondViewport':False}))['data']
+                    else: b=await pg.evaluate("i=>window.__fr(i)",i)
+                    open(f,'wb').write(base64.b64decode(b));k+=1
+                if cdp: await cdp.detach()
+                o={'n':k,'s':round(time.time()-t0,1)}
+            elif c=='couche': # photo de l'interface seule, fond transparent (PNG)
+                import base64
+                if S.get('cdpg') is not pg: S['cdp']=await S['ctx'].new_cdp_session(pg);S['cdpg']=pg
+                await S['cdp'].send('Emulation.setDefaultBackgroundColorOverride',{'color':{'r':0,'g':0,'b':0,'a':0}});await pg.evaluate("()=>REG.couche(1)")
+                await pg.evaluate("()=>new Promise(r=>(window.__raf0||requestAnimationFrame)(()=>(window.__raf0||requestAnimationFrame)(r)))")
+                b=(await S['cdp'].send('Page.captureScreenshot',{'format':'png','fromSurface':True,'captureBeyondViewport':False,'optimizeForSpeed':True}))['data'];await pg.evaluate("()=>REG.couche(0)");await S['cdp'].send('Emulation.setDefaultBackgroundColorOverride',{})
+                os.makedirs(os.path.dirname(q['path']),exist_ok=True);open(q['path'],'wb').write(base64.b64decode(b));o=q['path']
+            elif c=='dpr':
+                cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('Emulation.setDeviceMetricsOverride',{'width':q['w'],'height':q['h'],'deviceScaleFactor':q['d'],'mobile':False});await cdp.detach();o='ok'
             elif c=='quit': o='bye'
             else: o='?'
         except Exception as e: o={'erreur':str(e)[:1500]}

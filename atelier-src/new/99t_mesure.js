@@ -24,3 +24,5 @@ const XVIT=(()=>{const D=ME._d,PL=ME.PL,K='tgvm_vitesse_'+XED.k,LS='tgvm_regl_'+
   XT.phoneExtra=(XT.phoneExtra||[]).concat([['📏','Vitesse','vitesse']]);XT.phoneApps=XT.phoneApps||{};XT.phoneApps.vitesse=ecran;
   XT.ready.push(()=>{const m=document.getElementById('more');if(m&&!m.querySelector('[data-vit]')){const b=document.createElement('button');b.className='btn';b.dataset.vit=1;b.textContent='📏 Vitesse du jeu';b.onclick=ecran;m.appendChild(b)}});
   return{bilan,texte,ecran,R}})();
+/* mise en page : lignes « nom — valeur » des fenêtres, et rien par-dessus le tableau de bord */
+(()=>{const s=document.createElement('style');s.textContent='#dlg .row2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:3px 0}#dlg .row2>:last-child{flex:none;text-align:right}#dlg .row2>:first-child{min-width:0}body:has(#dash.on) #tgvmHome,body:has(#dash.on) #licBadge{display:none!important}';document.head.appendChild(s)})();
