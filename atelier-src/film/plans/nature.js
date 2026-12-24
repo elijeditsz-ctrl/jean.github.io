@@ -1,0 +1,9 @@
+(()=>{const S=[],F=POIS.filter(p=>p.fall).sort((a,b)=>(b.fall.L0-b.fall.L1)-(a.fall.L0-a.fall.L1)),g=(x,y,h)=>[x,Math.max(gH(x,y),SEA_LEVEL)+h,y];
+const orb=(p,y,pi,d)=>[p.x+Math.cos(y)*Math.cos(pi)*d,p.h+Math.sin(pi)*d,p.y+Math.sin(y)*Math.cos(pi)*d],safe=c=>[c[0],Math.max(c[1],gH(c[0],c[2])+6),c[2]];
+{const p=F[0];S.push({k:'n1',s:6,h:10.4,p0:safe(orb(p,p.yaw-.16,p.pitch,p.dist*1.05)),p1:safe(orb(p,p.yaw+.12,p.pitch+.03,p.dist*.86)),t0:[p.x,p.h,p.y],t1:[p.x,p.h+2,p.y],fov:46,cs:260,n:30})}
+{/* montagne boisée */let b=null,bs=0,sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<9000;i++){const x=-57000+(R()-.5)*44000,y=-41000+(R()-.5)*22000,h=gH(x,y);if(h>520||h<120)continue;const s=Math.hypot(gH(x+60,y)-h,gH(x,y+60)-h)/60,f=forestAt(x,y),q=f*Math.min(s,.9);if(q>bs){bs=q;b=[x,y,h]}}
+ const gx=gH(b[0]+80,b[1])-gH(b[0]-80,b[1]),gy=gH(b[0],b[1]+80)-gH(b[0],b[1]-80),l=Math.hypot(gx,gy),dx=-gx/l,dy=-gy/l,c=(d,q)=>{const x=b[0]+dx*d-dy*q,y=b[1]+dy*d+dx*q;return[x,Math.max(gH(x,y)+70,b[2]*.9),y]};S.push({k:'n2',s:6,h:9.4,p0:c(2300,-160),p1:c(2050,160),t0:[b[0],b[2]+90,b[1]],t1:[b[0],b[2]+90,b[1]],fov:40,cs:1500,n:16})}
+{const p=F[3]||F[1];S.push({k:'n3',s:5.5,h:15.4,p0:safe(orb(p,p.yaw+.18,p.pitch+.02,p.dist*1.1)),p1:safe(orb(p,p.yaw-.10,p.pitch,p.dist*.92)),t0:[p.x,p.h,p.y],t1:[p.x,p.h,p.y],fov:46,cs:260,n:30})}
+{/* dunes au soir */const E=XDUNE.E,x=E.x,y=E.y,a=Math.atan2(-.87,-.49)+.5,ux=Math.cos(a),uy=Math.sin(a);S.push({k:'n4',s:5.5,h:18.6,p0:g(x-ux*20,y-uy*20,34),p1:g(x+ux*60+uy*40,y+uy*60-ux*40,30),t0:[x+ux*900,gH(x,y)+10,y+uy*900],t1:[x+ux*980+uy*60,gH(x,y)+10,y+uy*980-ux*60],fov:46,cs:400,nu:.2,n:14})}
+{/* plage au couchant */const x=38158,y=9882,ux=-.43,uy=-.9;S.push({k:'n5',s:7,h:19.55,p0:g(x-ux*4+uy*-16,y-uy*4+ux*16,9),p1:g(x-ux*4+uy*18,y-uy*4-ux*18,9),t0:[x+ux*400,34,y+uy*400],t1:[x+ux*400+uy*30,34,y+uy*400-ux*30],fov:54,cs:120,nu:.28,n:14})}
+return JSON.stringify(S)})()

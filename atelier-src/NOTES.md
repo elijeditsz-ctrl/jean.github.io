@@ -74,3 +74,20 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - `99r_boutique_vivante.js` : XT.bizIn(BIZI) (à l'entrée), XT.bizZ(b) (recule les meubles pour laisser la place au décor), XVIV.suit conduit les clients de 66_bizvie (allées, choix, caisse, sac) ; les murs de dehors (b.g) sont cachés quand on est dedans ; le joueur ne traverse plus les meubles.
 - `99s_secours.js` : si la carte graphique décroche (webglcontextlost), la partie est gardée et la page se relance ; au 2e coup en 15 min, l'image est allégée (tgvm_regl_<édition>).
 - `99l_habitants.js` : XVOIX (une voix par personnage) ; IA libre WebGPU (bouton dans Mes contacts), à essayer sur un vrai ordinateur.
+
+## Étape 23 (24 décembre, cache 3.4q) — vue de départ, tenue, enseignes, danseurs
+- `99s_secours.js` : la caméra reste devant la villa (elle passait au-dessus du balcon). Point de départ : EWP(33,-12).
+- `99h_coiffes.js` : `ourlet()` (bas du t-shirt et cou). `99i_lieux.js` : l'enseigne d'une tour suit sa façade. `99o_quartier.js` : danseurs à côté de la fontaine.
+
+## Étape 24 (24 décembre, cache 3.4r) — chargement plus court, forêts, soleil couchant
+- Grilles rapides : `SHash`/`PHash` en tableaux à trois étages, grilles pour `seaD0`, `isleD`, `massifH` (mêmes hauteurs au centimètre). Chargement au banc : 52 s → 32 à 40 s.
+- `FOREST` : pas de 200 sur la grille de 200 (avant, les arbres ne tombaient pas sur les forêts peintes). Arbres lointains : bosquets en volume qui suivent la pente (type rangé dans la 3e colonne de instanceMatrix).
+- Ombres à pied : E = 172, centre 104 u devant la caméra, calées sur la grille ; décalages réglés sur la finesse réelle de la carte (`normalBias` = 2,4 texels, `bias` = -0,00002) pour que l'ombre parte des pieds.
+- `98c_ciel.js` + `99c_mer.js` : la même lueur du soir dans le ciel et dans l'eau (garder les deux pareils) ; lumière chaude par `gradePass.uTint`, `sun.color`, `hemi.color`.
+- `override/11_r_terrain.js` : rides du sable plus fines (elles faisaient des rayures de zèbre quand le soleil est bas).
+- `99t_mesure.js` (`XVIT`) : temps de démarrage et images par seconde, endroit par endroit ; Réglages › 📏 Vitesse du jeu, bouton « Copier le résultat ».
+
+## Vidéos et dossier ULTIMATE
+- `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
+- `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).
+- Banc : 6 Go de mémoire d'échange (`/swapf`) évitent les coupures en ville.

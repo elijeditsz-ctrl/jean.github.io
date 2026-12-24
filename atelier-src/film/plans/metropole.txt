@@ -1,0 +1,1 @@
+{"a1": "", "a2": "Les avenues", "a3": "La mairie", "a4": "Les boutiques", "a5": "Au pied des tours", "a6": "Vue depuis les hauteurs", "a8": "Le coucher du soleil", "a9": "La ville s’allume", "b1": "Les rues, la nuit", "b2": "La mairie, la nuit"}

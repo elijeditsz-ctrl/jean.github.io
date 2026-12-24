@@ -1,0 +1,23 @@
+TGV M — LE MONDE · DOSSIER ULTIMATE · version 3.4 (24 décembre 2026)
+
+LE PLUS SIMPLE
+Ouvre TGVM Studio sur ton Chromebook : https://elijeditsz-ctrl.github.io/jean.github.io/
+Tout y est déjà : les huit éditions, Forge, CR7, les vidéos et les captures.
+Ce dossier est ta copie de secours, pour jouer aussi sans Internet.
+
+CE QU'IL Y A DEDANS
+1 - TGVM STUDIO : ouvre « index.html ». Les huit éditions du jeu, Forge, le jeu CR7 et la galerie.
+2 - EXTENSIONS CHROME : trois extensions (Chromebook, ULTIME, Forge Libre).
+3 - VIDEOS : les vidéos du jeu.
+4 - DOSSIER RESTE A FAIRE : le PDF à jour.
+
+CHARGER UNE EXTENSION
+1. Décompresse d'abord le zip (clic droit, « Tout extraire »).
+2. Va sur chrome://extensions et active « Mode développeur » en haut à droite.
+3. Clique « Charger l'extension non empaquetée » et choisis un des trois dossiers de « 2 - EXTENSIONS CHROME ».
+4. Clique sur l'icône de l'extension : le jeu s'ouvre dans sa propre fenêtre.
+
+BON À SAVOIR
+- Le jeu en ligne a besoin d'Internet.
+- Chaque façon d'ouvrir le jeu garde sa propre partie : celle de TGVM Studio et celle de l'extension sont séparées. Pour déplacer ta partie, utilise l'export et l'import de sauvegarde dans le jeu.
+- L'appli Android (APK) n'est pas dans ce dossier.

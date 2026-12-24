@@ -12,3 +12,9 @@ const XSOS=(()=>{const K='tgvm_sos',LS='tgvm_regl_'+XED.k;let fait=0;
   return{lire,alleger}})();
 /* devant la villa, la caméra se retrouvait au-dessus du balcon : une dalle blanche cachait la moitié de l'écran. Elle reste devant. */
 XT.camLate=(()=>{const prev=XT.camLate,PL=ME.PL,B=12.9;return()=>{if(prev&&prev())return true;if(PL.mode!=='walk'||PL.fp||PL.h==null)return false;const[X,Z]=ELOC(PL.x,PL.y);if(X<B+1.5||X>45||Z<-52||Z>82)return false;const c=camera.position,cX=ELOC(c.x,c.z)[0];if(cX>=B||c.y-PL.h<7.5)return false;const k=Math.max(.16,(X-B)/(X-cX)),t=PL.h+3.4;c.x=PL.x+(c.x-PL.x)*k;c.z=PL.y+(c.z-PL.y)*k;c.y=t+(c.y-t)*k;return false}})();
+/* deux séries d'objets qui partagent la même matière, l'une avec des couleurs et l'autre sans (la neige des toits de Valneige), figeaient l'image :
+   on donne du blanc à celles qui n'ont pas de couleur. Fait au départ, puis aussitôt si le cas se présente. */
+const XSERIE=(()=>{function repare(){const C=new Set(),N=[];let n=0;scene.traverse(o=>{if(!o.isInstancedMesh)return;const L=Array.isArray(o.material)?o.material:[o.material];if(o.instanceColor)for(const m of L)C.add(m);else N.push([o,L])});
+    for(const[o,L]of N)if(L.some(m=>C.has(m))){o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(o.instanceMatrix.count*3).fill(1),3);n++}return n}
+  XT.ready.push(()=>{try{repare()}catch(e){XERR('séries',e)}setTimeout(()=>{try{repare()}catch(e){}},8000)});
+  return{repare}})();

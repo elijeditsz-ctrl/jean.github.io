@@ -48,6 +48,19 @@ async def handle(r,w):
                 cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.collectGarbage');chunks=[];cdp.on('HeapProfiler.addHeapSnapshotChunk',lambda e:chunks.append(e['chunk']));await cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False});open(q['path'],'w').write(''.join(chunks));await cdp.detach();o=q['path']
             elif c=='key': await pg.keyboard.press(q['k']);o='ok'
             elif c=='logs': o=[l for l in S['logs'] if 'ERR_TUNNEL' not in l and 'net::' not in l and 'GPU stall' not in l][-q.get('n',30):]
+            elif c=='prof':
+                cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{'interval':400});await cdp.send('Profiler.start');t0=time.time();r1=await pg.evaluate("async c=>{const r=await __tg.ev(c);return r===undefined?null:String(r)}",q['code']);T=time.time()-t0;P=(await cdp.send('Profiler.stop'))['profile'];await cdp.detach()
+                N={n['id']:n for n in P['nodes']};par={k:n['id'] for n in P['nodes'] for k in n.get('children',[])};se={}
+                for i,d in zip(P['samples'],P['timeDeltas']): se[i]=se.get(i,0)+d/1000
+                nom=lambda n:(n['callFrame']['functionName'] or '(anonyme)')+':'+str(n['callFrame']['lineNumber']+1);A={};B={}
+                for i,t in se.items():
+                    A[nom(N[i])]=A.get(nom(N[i]),0)+t;vu=set();x=i
+                    while x in N:
+                        k=nom(N[x])
+                        if k not in vu: B[k]=B.get(k,0)+t;vu.add(k)
+                        if x not in par: break
+                        x=par[x]
+                o={'r':r1,'s':round(T,2),'propre':sorted(((round(v,1),k) for k,v in A.items()),reverse=True)[:45],'total':sorted(((round(v,1),k) for k,v in B.items()),reverse=True)[:70]}
             elif c=='quit': o='bye'
             else: o='?'
         except Exception as e: o={'erreur':str(e)[:1500]}

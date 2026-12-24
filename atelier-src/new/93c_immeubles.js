@@ -33,7 +33,7 @@ const XIMM=(()=>{const T=THREE,TAU=Math.PI*2,PL=ME.PL;const LOW=(MOBILE||XED.k==
     st=>{const A=Kit(),C=['#e2453a','#f2a51e','#f6d32a','#4fae4a','#2f8fd0','#7a52b8'];A.bx(px(st,16),px(st,240),py(36),py(28),0,1.2,'#ffffff');A.bx(px(st,18),px(st,238),py(184),py(177),0,.36,'#ffffff');for(let k=0;k<4;k++){const x=px(st,20+k*70);A.bx(x,x+.16,py(177),py(34),0,.8,C[(k*2+1)%6])}return[A]}];
   const kmat=nightGlow(std(null,{vertexColors:true,roughness:.82})),M={};
   const mk=(g,cap,mat,cast)=>{const m=new T.InstancedMesh(g,mat||kmat,cap);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3);m.count=0;m.frustumCulled=false;m.castShadow=cast==null?HV:cast;m.receiveShadow=true;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);return m};
-  const kit=st=>M[st]||(M[st]=KITS[st](st).map(k=>mk(k.geo(),CAP)));
+  const kit=st=>M[st]||(M[st]=(KITS[st]?KITS[st](st):[]).map(k=>mk(k.geo(),CAP)));/* un bâtiment public peut avoir un style sans pièces en relief : les autres façades du quartier gardent les leurs */
   /* ---------- pièces à l'échelle de l'immeuble ---------- */
   const X={};const box=()=>X.box||(X.box=mk((()=>{const k=Kit();k.bx(-.5,.5,0,1,-.5,.5,'#ffffff');return k.geo()})(),CAP));
   const pipe=()=>X.pipe||(X.pipe=mk((()=>{const k=Kit();k.cy(0,0,1,0,1,'#ffffff',HV?10:6);return k.geo()})(),CAP>>1));

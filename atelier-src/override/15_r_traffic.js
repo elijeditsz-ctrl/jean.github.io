@@ -30,7 +30,7 @@ const VE=new THREE.Euler(0,0,0,'YZX'),VQ=new THREE.Quaternion(),VPOS=[0,0,0,0,0]
 function blockedAhead(c,e){const n=e.b;if(n.sig){const st=sigState(n,e.axis);if(st==='R')return true;if(st==='Y'){const d=e.len-c.s;return d>c.v*c.v/90+2}return false}
   if(n.ring&&!e.ringE){for(const f of n.ins)if(f.ringE){for(const o of f.cars)if(o.s>f.len-26)return true}for(const f of n.outs)if(f.ringE){for(const o of f.cars)if(o.s<9)return true}}return false}
 function moveV(c,dt,bike){const e=c.e;let gap=1e9;
-  if(!bike){const L=e.cars,i=L.indexOf(c);if(i>0){const l=L[i-1];gap=l.s-c.s-(l.len+c.len)/2}
+  if(!bike){const L=e.cars;let i=L.indexOf(c);while(i>0&&L[i-1].s<c.s){L[i]=L[i-1];L[--i]=c}/* la file reste rangée sans tout retrier */if(i>0){const l=L[i-1];gap=l.s-c.s-(l.len+c.len)/2}
     else if(c.nx){const t=trans(e,c.nx),last=c.nx.cars[c.nx.cars.length-1];if(last)gap=(e.len-c.s)+t.len+last.s-(last.len+c.len)/2}}
   if(c.s>=0){const stopD=e.len-c.s-c.len/2-1;if(stopD>-.3&&stopD<70&&blockedAhead(c,e))gap=Math.min(gap,Math.max(0,stopD))}
   // le joueur (à pied ou en voiture) devant le véhicule : il freine et klaxonne
@@ -45,12 +45,14 @@ function feux(v,dt){const pv=v.pv==null?v.v:v.pv,ac=dt>0?(v.v-pv)/dt:0;v.pv=v.v;
   let t=0;if(v.type!=='bike'){if(v.s<0&&v.tr)t=v.tu||0;else if(v.nx&&v.e.len-v.s<44){const d=wrapA(v.nx.hStart-v.e.hEnd);t=d>.45?1:d<-.45?-1:0;v.tu=t}else v.tu=0}v.cl=t}
 const feuxI=(a,n,v)=>{const o=n*4;a[o]=v.br||0;a[o+1]=v.cl<0?1:0;a[o+2]=v.cl>0?1:0;a[o+3]=v.type==='police'?1:0};
 function poseV(v,x,y,z,a,p,cnt){const vk=v.vk||(v.vk=VKV(v)),m=VM[vk]||VM.sedan,n=cnt[vk]++;if(n>=m.instanceMatrix.count)return;VE.set(0,-a,Math.atan(p));VQ.setFromEuler(VE);VP.set(x,y,z);VS.set(1,1,1);M4.compose(VP,VQ,VS);m.setMatrixAt(n,M4);m.setColorAt(n,LC(v.type==='bike'?v.bc:v.type==='bus'?BUSC[v.ci||0]:v.col));if(m.userData.iL)feuxI(m.userData.iL.array,n,v)}
+let TFN=0;const TAC=new Float32Array(8);
 function updateTraffic(dt){simClock+=dt;if(XCARN)XCARN.begin(dt);
-  for(const e of TE)if(e.cars.length>1)e.cars.sort((a,b)=>b.s-a.s);
-  for(const v of vehicles)moveV(v,dt,v.type==='bike');
-  const far=cs.dist>6500,R=Math.max(1500,cs.dist*3.2),R2=R*R,cnt={};for(const k in VM)cnt[k]=0;
-  if(!far)for(const v of vehicles){const P=v.s<0&&v.tr?transPt(v.tr,Math.max(0,Math.min(1,(v.s+v.tr.len)/v.tr.len)),VPOS):edgePt(v.e,v.s,v,VPOS);let x=P[0],z=P[1];const a=P[3];
-    if(v.type==='bike'){x+=-Math.sin(a)*2.3;z+=Math.cos(a)*2.3}v.wx=x;v.wz=z;v.wy=P[2];v.wa=a;if((x-cs.tx)**2+(z-cs.ty)**2>R2){v.vis=false;continue}v.vis=true;if(v===window.__rideHide)continue;
+  /* loin de toi (autres villes, autres routes), un véhicule avance une image sur huit, d'un pas huit fois plus long : même circulation, huit fois moins de calcul */
+  TFN=(TFN+1)&7;for(let k=0;k<8;k++)TAC[k]+=dt;const dtL=Math.min(.5,TAC[TFN]);TAC[TFN]=0;
+  for(let i=0,n=vehicles.length;i<n;i++){const v=vehicles[i];if(v.pr)moveV(v,dt,v.type==='bike');else if((i&7)===TFN)moveV(v,dtL,v.type==='bike')}
+  const far=cs.dist>6500,R=Math.max(1500,cs.dist*3.2),R2=R*R,NR2=(R+320)**2,cnt={};for(const k in VM)cnt[k]=0;
+  if(!far)for(let i=0,n=vehicles.length;i<n;i++){const v=vehicles[i];if(!v.pr&&(i&7)!==TFN)continue;const P=v.s<0&&v.tr?transPt(v.tr,Math.max(0,Math.min(1,(v.s+v.tr.len)/v.tr.len)),VPOS):edgePt(v.e,v.s,v,VPOS);let x=P[0],z=P[1];const a=P[3];
+    if(v.type==='bike'){x+=-Math.sin(a)*2.3;z+=Math.cos(a)*2.3}v.wx=x;v.wz=z;v.wy=P[2];v.wa=a;const q=(x-cs.tx)**2+(z-cs.ty)**2;v.pr=q<NR2;if(q>R2){v.vis=false;continue}v.vis=true;if(v===window.__rideHide)continue;
     feux(v,dt);if(XCARN&&XCARN.put(v,x,P[2]+.34,z,a,P[4]||0,dt))continue;poseV(v,x,P[2]+.34,z,a,P[4]||0,cnt)}
   if(XCARN)XCARN.end(cnt,poseV);
   for(const k in VM){VM[k].count=cnt[k];VM[k].instanceMatrix.needsUpdate=true;if(VM[k].instanceColor)VM[k].instanceColor.needsUpdate=true;if(VM[k].userData.iL)VM[k].userData.iL.needsUpdate=true}updateLights()}

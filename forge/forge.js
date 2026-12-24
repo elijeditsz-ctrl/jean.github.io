@@ -248,7 +248,7 @@ function loadPreview(html) {
 }
 
 // l'aperçu signale ses erreurs JavaScript à Forge, qui propose de les corriger
-const ERR_HOOK = `<script>(function(){function s(m){try{parent.postMessage({forgeErr:String(m).slice(0,500)},'*')}catch(e){}}addEventListener('error',function(e){s((e.message||'erreur')+(e.lineno?' (ligne '+e.lineno+')':''))});addEventListener('unhandledrejection',function(e){s('promesse rejetée : '+((e.reason&&e.reason.message)||e.reason))});})();<\/script>`;
+const ERR_HOOK = `<script>(function(){try{var P=HTMLCanvasElement.prototype,G=P.getContext;P.getContext=function(k){if(!this.__k)this.__k=k;return G.apply(this,arguments)}}catch(e){}function s(m){try{parent.postMessage({forgeErr:String(m).slice(0,500)},'*')}catch(e){}}addEventListener('error',function(e){s((e.message||'erreur')+(e.lineno?' (ligne '+e.lineno+')':''))});addEventListener('unhandledrejection',function(e){s('promesse rejetée : '+((e.reason&&e.reason.message)||e.reason))});setTimeout(function(){requestAnimationFrame(function(){try{var b=document.body,c=document.querySelectorAll('canvas'),t=((b&&b.innerText)||'').trim();if(!c.length&&!t&&!document.querySelector('svg,img,button,input,video'))return s('la page reste vide : rien ne s’affiche');if(c.length===1&&!t){if(c[0].__k!=='2d'||!c[0].width)return;var q=document.createElement('canvas');q.width=q.height=24;var g=q.getContext('2d');g.drawImage(c[0],0,0,24,24);var d=g.getImageData(0,0,24,24).data;for(var i=4;i<d.length;i+=4)if(Math.abs(d[i]-d[0])+Math.abs(d[i+1]-d[1])+Math.abs(d[i+2]-d[2])+Math.abs(d[i+3]-d[3])>9)return;s('l’écran reste vide : le canvas n’a qu’une seule couleur, le jeu ne dessine rien')}}catch(e){}})},3800);})();<\/script>`;
 function withHook(h) { return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + ERR_HOOK) : ERR_HOOK + h; }
 function showFix(msg) {
   const old = document.getElementById('fixBar'); if (old) old.remove();
@@ -266,7 +266,7 @@ let autoFixN = 0, autoFixFor = '';
 window.addEventListener('message', e => {
   const d = e.data; if (!d || typeof d.forgeErr !== 'string') return;
   const f = $('stage').querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
-  if (store.get('autofix', true) && !busy && autoFixN < 2 && autoFixFor !== lastHtml) {
+  if (store.get('autofix', true) && !busy && autoFixN < 3 && autoFixFor !== lastHtml) {
     autoFixN++; autoFixFor = lastHtml;
     $('inp').value = "Le jeu affiche cette erreur JavaScript : " + d.forgeErr + "\nCorrige-la et renvoie le fichier HTML COMPLET."; send(true); return;
   }
@@ -296,19 +296,30 @@ function buildInput(ts) {
 }
 const b64 = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
 let wl = null, engine = null, engineId = '', onLoad = null, engKind = '';
-async function hasGpu() { if (gpuOk !== null) return gpuOk; try { gpuOk = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) { gpuOk = false; } return gpuOk; }
-async function pickKind() { const p = store.get('eng', 'auto'); if (p === 'cpu') return 'cpu'; if (p === 'gpu') return 'gpu'; return (await hasGpu()) ? 'gpu' : 'cpu'; }
+// beaucoup de Chromebooks n'ont pas les calculs « courts » (shader-f16) : on prend alors la version du modèle faite pour eux
+let f16Ok = true, engSz = '';
+async function hasGpu() { if (gpuOk !== null) return gpuOk; try { const ad = navigator.gpu ? await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }) : null; gpuOk = !!ad; f16Ok = !!ad && ad.features.has('shader-f16'); } catch (e) { gpuOk = false; } return gpuOk; }
+const gpuId = sz => f16Ok ? LOCAL_M[sz].id : LOCAL_M[sz].id.replace('q4f16_1', 'q4f32_1');
+async function pickKind() { const p = store.get('eng', 'auto'); if (p === 'cpu') return 'cpu'; if (p === 'gpu') { await hasGpu(); return 'gpu'; } return (await hasGpu()) ? 'gpu' : 'cpu'; }
 let engLock = Promise.resolve();
 function localEngine(sz) { const p = engLock.then(() => _localEngine(sz)); engLock = p.catch(() => { }); return p; }
 async function _localEngine(sz) {
-  const kind = await pickKind(), key = kind + ':' + sz;
+  let kind = await pickKind(); const key = kind + ':' + sz; engSz = sz;
   if (engine && engineId === key) return engine;
   if (engine) { try { await engine.unload(); } catch (e) { } engine = null; engineId = ''; }
   if (kind === 'gpu') {
     if (!navigator.gpu) throw { code: 'no_gpu' };
     if (!wl) wl = await import('./lib/web-llm.js');
-    engine = await wl.CreateMLCEngine(LOCAL_M[sz].id, { initProgressCallback: r => onLoad && onLoad(r) }, { context_window_size: 8192 });
-  } else {
+    // si la puce graphique manque de mémoire : taille en dessous, puis le processeur
+    let raison = null;
+    for (const q of sz === 'fort' ? ['fort', 'moyen', 'petit'] : sz === 'moyen' ? ['moyen', 'petit'] : ['petit']) {
+      try { engine = await wl.CreateMLCEngine(gpuId(q), { initProgressCallback: r => onLoad && onLoad(r) }, { context_window_size: 8192 }); engSz = q; break; }
+      catch (e) { raison = e; engine = null; if (/fetch|network|load failed/i.test(String(e && e.message || e))) break; if (onLoad) onLoad({ progress: 0, text: 'Ce modèle ne tient pas dans ta puce graphique, j’essaie plus petit…' }); }
+    }
+    if (engine && engSz !== sz) toast('Ta puce graphique est un peu juste : Forge utilise ' + LOCAL_M[engSz].n + '.');
+    if (!engine) { if (store.get('eng', 'auto') === 'gpu' || /fetch|network|load failed/i.test(String(raison && raison.message || raison))) throw raison; kind = 'cpu'; engSz = sz; }
+  }
+  if (kind === 'cpu') {
     const { Wllama } = await import('./' + WL_BASE + 'index.js');
     const w = new Wllama({ default: new URL(WL_BASE + 'wllama.wasm', location.href).href }, { suppressNativeLog: true });
     const th = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1));
@@ -320,7 +331,7 @@ async function _localEngine(sz) {
   }
   engKind = kind; engineId = key; store.set('warm', key); return engine;
 }
-function modelName(sz) { return engKind === 'cpu' ? CPU_M[sz].n : LOCAL_M[sz].n; }
+function modelName(sz) { return engKind === 'cpu' ? CPU_M[engSz || sz].n : LOCAL_M[engSz || sz].n; }
 const LOCAL_RULES = `Tu es Forge, un assistant de programmation. Réponds en français, clair et court.
 Pour un jeu ou une page : écris UN SEUL fichier HTML complet dans un bloc \`\`\`html, avec le CSS et le JavaScript dedans, un <canvas>, et aucune ressource externe. Part de ce squelette et remplis-le pour le jeu demandé :
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nom du jeu</title>
@@ -383,14 +394,15 @@ async function callModel(input, images, onText, signal, cid) {
     const used = Math.ceil((sys.length + msgs.reduce((n, m) => n + m.content.length, 0)) / 3.2);
     const maxTok = game ? Math.max(800, 8000 - used) : Math.max(400, Math.min(2000, 6000 - used));
     const stream = await eng.chat.completions.create({ messages: [{ role: 'system', content: sys }, ...msgs], stream: true, temperature: .3, max_tokens: maxTok });
-    let text = '', truncated = false;
+    let text = '', truncated = false, t0 = 0;
     for await (const ch of stream) {
       if (signal.aborted) { try { eng.interruptGenerate(); } catch (e) { } throw { code: 'cancelled', text }; }
       if (!ch || !ch.choices) continue;
-      const d = ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (d) { text += d; onText(text); }
+      const d = ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content; if (d) { if (!t0) t0 = performance.now(); text += d; onText(text); }
       if (ch.choices[0] && ch.choices[0].finish_reason === 'length') truncated = true;
     }
-    return { text, truncated, by: modelName(speed) + ' (sur ton ordinateur)' };
+    const sec = t0 ? (performance.now() - t0) / 1000 : 0, vit = sec > 1 ? text.length / 6 / sec : 0;
+    return { text, truncated, by: modelName(speed) + ' (sur ton ordinateur' + (vit ? ', ' + (vit < 10 ? vit.toFixed(1).replace('.', ',') : Math.round(vit)) + ' mots par seconde' : '') + ')' };
   }
   if (mode === 'claude') {
     const opt = { modelTier: TIER(speed), model: API_MODEL[speed], cache: false, signal, onText: ({ text }) => onText(text) };
