@@ -2,6 +2,7 @@
 import asyncio,json,sys,os,time
 from playwright.async_api import async_playwright
 ARGS=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding','--js-flags=--max-old-space-size=4096']
+os.environ.setdefault('CHROMIUM_LAVAPIPE_THREADS','2')  # les deux cœurs pour le dessin
 PORT=int(os.environ.get('LVPORT','8790'));S={'logs':[],'pg':None,'b':None,'ctx':None,'p':None}
 async def load(ed,w=1280,h=720,mobile=False,url=None,extra='',d=1):
     if S['b']:
