@@ -426,4 +426,5 @@ PATCHES=[
 ("z0=-id/2+2.5,z1=id/2-2.5,stp=K==='desks'?5:6;","z0=-id/2+(XT.bizZ?XT.bizZ(b):2.5),z1=id/2-2.5,stp=K==='desks'?5:6;"),
 ("const w=S.walk[i],g=w.g,tgt=w.st==='out'?w.door:w.to;","const w=S.walk[i],g=w.g;if(XVIV.suit(B,w,dt,sale,S.walk,i))continue;const tgt=w.st==='out'?w.door:w.to;"),
 ("function updateGrass(){if(cs.dist>1000){","function updateGrass(){if(cs.dist>1000||typeof ME!=='undefined'&&ME.PL&&ME.PL.mode==='bizIn'){"),
+("{const[x,y]=EWP(28,-12);PL.x=x;PL.y=y}","{const[x,y]=EWP(33,-12);PL.x=x;PL.y=y}"),
 ]
