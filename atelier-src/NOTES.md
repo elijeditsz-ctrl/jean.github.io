@@ -69,3 +69,8 @@ En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
 
 ## Reste à faire
 Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (14), les voix (9), les vidéos (29), l'APK (31) et l'essai en ligne (28).
+
+## Étape 22 (24 décembre) — boutiques vivantes, voix, IA libre, secours
+- `99r_boutique_vivante.js` : XT.bizIn(BIZI) (à l'entrée), XT.bizZ(b) (recule les meubles pour laisser la place au décor), XVIV.suit conduit les clients de 66_bizvie (allées, choix, caisse, sac) ; les murs de dehors (b.g) sont cachés quand on est dedans ; le joueur ne traverse plus les meubles.
+- `99s_secours.js` : si la carte graphique décroche (webglcontextlost), la partie est gardée et la page se relance ; au 2e coup en 15 min, l'image est allégée (tgvm_regl_<édition>).
+- `99l_habitants.js` : XVOIX (une voix par personnage) ; IA libre WebGPU (bouton dans Mes contacts), à essayer sur un vrai ordinateur.

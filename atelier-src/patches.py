@@ -420,5 +420,10 @@ PATCHES=[
 ("{const am=std(null,{map:asphaltTex,roughness:.92}),hm=std(null,{map:hwTex,roughness:.9}),","{const am=FINR(std(null,{map:asphaltTex,roughness:.92})),hm=FINR(std(null,{map:hwTex,roughness:.9})),"),
 # boutique vivante
 ("transport:'desks',voyage:'desks',yacht:'desks'};","transport:'desks',voyage:'desks',yacht:'desks',elevage:'shelves',peche:'shelves',banque:'lobby',parc:'lobby',zoo:'lobby',centrecom:'racks',camping:'racks',recyclage:'shelves'};"),
-("    Object.assign(BIZI,{g:G,b,y0,hh,iw,id});PL.x=b.x+iw/2-2.2;","    Object.assign(BIZI,{g:G,b,y0,hh,iw,id});if(XT.bizIn)try{XT.bizIn(BIZI)}catch(e){XERR('boutique',e)}PL.x=b.x+iw/2-2.2;"),
+("    Object.assign(BIZI,{g:G,b,y0,hh,iw,id});PL.x=b.x+iw/2-2.2;","    Object.assign(BIZI,{g:G,b,y0,hh,iw,id,K,al:null});if(XT.bizIn)try{XT.bizIn(BIZI)}catch(e){XERR('boutique',e)}PL.x=b.x+iw/2-2.2;"),
+("cp.y=clamp(cp.y,BIZI.y0+1.2,BIZI.y0+BIZI.hh-.4);TV.set(PL.x,BIZI.y0+2.2,PL.y);","{const dh=Math.hypot(cp.x-PL.x,cp.z-PL.y),k=Math.max(0,1-dh/9)*6;cp.y=clamp(cp.y,BIZI.y0+1.2,BIZI.y0+Math.min(BIZI.hh-.4,4.3+dh*.22));TV.set(PL.x+Math.cos(PL.hd)*k,BIZI.y0+2.9,PL.y+Math.sin(PL.hd)*k)}"),
+("PL.x=b.x+iw/2-2.2;PL.y=b.y;PL.hd=Math.PI;setMode('bizIn')","PL.x=b.x+iw/2-Math.min(6,iw*.38);PL.y=b.y;PL.hd=Math.PI;setMode('bizIn')"),
+("z0=-id/2+2.5,z1=id/2-2.5,stp=K==='desks'?5:6;","z0=-id/2+(XT.bizZ?XT.bizZ(b):2.5),z1=id/2-2.5,stp=K==='desks'?5:6;"),
+("const w=S.walk[i],g=w.g,tgt=w.st==='out'?w.door:w.to;","const w=S.walk[i],g=w.g;if(XVIV.suit(B,w,dt,sale,S.walk,i))continue;const tgt=w.st==='out'?w.door:w.to;"),
+("function updateGrass(){if(cs.dist>1000){","function updateGrass(){if(cs.dist>1000||typeof ME!=='undefined'&&ME.PL&&ME.PL.mode==='bizIn'){"),
 ]

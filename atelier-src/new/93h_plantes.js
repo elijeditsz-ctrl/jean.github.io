@@ -325,7 +325,7 @@ const XPLA=(()=>{const T=THREE,PL=typeof ME!=='undefined'?ME.PL:{},TAU=Math.PI*2
   let lx=1e9,ly=1e9,la=0,acc=0,on=true,suite=false,ns=0;
   XPLAH={on:true};try{for(const k in FLORA.IM){FLORA.IM[k].visible=false;FLORA.IM[k].count=0}}catch(e){}
   XT.frame.push(dt=>{acc+=dt;const m=PL.mode||'',up=PLG.UPL.uPl.value;if(PL.ctrl&&(m==='walk'||m==='swim'))up.set(PL.x,PL.h==null?0:PL.h,PL.y,2.3);else up.y=-9999;if(acc<(suite?.03:.16))return;acc=0;try{
-      const cp=camera.position,gy=gHm(cp.x,cp.z),alt=cp.y-gy,vis=alt<620&&!(typeof UNDER!=='undefined'&&UNDER)&&!['plane','jet','metro'].includes(m);
+      const cp=camera.position,gy=gHm(cp.x,cp.z),alt=cp.y-gy,vis=alt<620&&!(typeof UNDER!=='undefined'&&UNDER)&&!['plane','jet','metro','bizIn'].includes(m);
       if(vis!==on){on=vis;if(!vis){for(const l of LOT.values())l.im.visible=false}else lx=1e9}if(!vis)return;
       const fx=alt<60?cp.x:cs.tx,fy=alt<60?cp.z:cs.ty;if(!suite&&PLSTAT.length===ns&&Math.hypot(fx-lx,fy-ly)<(HV?4:5)&&(alt>110)===(la>110))return;lx=fx;ly=fy;la=alt;ns=PLSTAT.length;suite=refresh(fx,fy,alt)}catch(e){st.err=String(e&&e.stack||e).slice(0,300);if(typeof XERR==='function')XERR('plantes',e);acc=-4}});
   /* savane et désert : mêmes modèles jusqu'à l'horizon ; le cactus tout proche reçoit ses côtes et ses épines */
