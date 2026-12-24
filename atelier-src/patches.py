@@ -169,7 +169,7 @@ PATCHES=[
 # intérieurs 3.4 (97b_interieurs)
 ('    const B={p,G,cols,acts,seats,hums,dyn,\n','    const B={p,G,cols,acts,seats,hums,dyn,put(k,g){put(k,g.index?g.toNonIndexed():g);return B},\n'),
 ("        else if(f==='metal')m=std(col,{roughness:.3,metalness:.75});else if(f==='gold')","        else if(XINM&&(m=XINM(col,f))){}else if(f==='metal')m=std(col,{roughness:.3,metalness:.75});else if(f==='gold')"),
-('byKind:k=>PLACES.filter(p=>p.kind===k),toW,toL,KINDS,BANK,IMMO,SKILL,place:()=>S.cur,buildInterior,disposeInterior}})();','byKind:k=>PLACES.filter(p=>p.kind===k),toW,toL,KINDS,BANK,IMMO,SKILL,place:()=>S.cur,buildInterior,disposeInterior,LAY,FU:F,room,LUXC,LUXN,lvY,goLevel,buyApt,STAFF,txtTex,hdL,order}})();'),
+('byKind:k=>PLACES.filter(p=>p.kind===k),toW,toL,KINDS,BANK,IMMO,SKILL,place:()=>S.cur,buildInterior,disposeInterior}})();','byKind:k=>PLACES.filter(p=>p.kind===k),toW,toL,KINDS,BANK,IMMO,SKILL,place:()=>S.cur,buildInterior,disposeInterior,buyTower,LAY,FU:F,room,LUXC,LUXN,lvY,goLevel,buyApt,STAFF,txtTex,hdL,order}})();'),
 # feuilles qui tombent : vraie forme de feuille
 ('LG=new THREE.PlaneGeometry(.3,.22),LM=','LG=(()=>{const s=new THREE.Shape();s.moveTo(-.2,0);s.lineTo(-.12,.006);s.quadraticCurveTo(-.06,.085,.03,.075);s.quadraticCurveTo(.1,.06,.17,0);s.quadraticCurveTo(.1,-.06,.03,-.075);s.quadraticCurveTo(-.06,-.085,-.12,-.006);const g=new THREE.ShapeGeometry(s,3),P=g.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,Math.abs(P.getY(i))*.35-P.getX(i)*P.getX(i)*.6);return g})(),LM='),
 # équipements publics 3.4 (15b_public)
@@ -473,4 +473,16 @@ PATCHES=[
 # 3.4v : peinture nacrée plus profonde (vernis lisse, reflets du ciel et de la ville) pour la SYMPHOR et le TGV M
 ("clearcoat:.8,clearcoatRoughness:.09,envMapIntensity:1.12","clearcoat:lead?1:.8,clearcoatRoughness:lead?.025:.09,envMapIntensity:lead?1.24:1.12"),
 ("WH=pick(SYM?FIN.body:'#f5f4f1','rgb(0,60,30)','#000','#808080')","WH=pick(SYM?FIN.body:'#f5f4f1','rgb(0,46,44)','#000','#808080')"),
+# 3.4w : maisons à construire refaites (voir new/99u_maisons.js) ; carrelage de piscine turquoise (il était blanc en plein soleil)
+("if(h.k==='case'){const r1=new THREE.Mesh(new THREE.CylinderGeometry(.1,W*.62,3.2,4,1),rm);","if(typeof XMAI!=='undefined'){try{XMAI.decor(h,g,{W,D,H,box,wm,rm,gl,y0})}catch(e){XERR('maison',e)}}else if(h.k==='case'){const r1=new THREE.Mesh(new THREE.CylinderGeometry(.1,W*.62,3.2,4,1),rm);"),
+("for(const s of [-1,1])box(.15,.9,D+6,s*(W/2+3),.45,0,std('#ffffff',{roughness:.6}))}","if(typeof XMAI==='undefined')for(const s of [-1,1])box(.15,.9,D+6,s*(W/2+3),.45,0,std('#ffffff',{roughness:.6}))}"),
+# 3.4w : la neige au sol fond vite dès qu'on quitte le froid (elle suivait le joueur jusque sous les tropiques) ; neige moins brûlée ; bassin de la villa turquoise en plein soleil
+("snowAmt+=((k>.05?Math.min(1,k*1.8):0)-snowAmt)*Math.min(1,dt*(k>.05?.04:.015));","{const d0=XFUS_P?Math.hypot(XFUS_P[0]-P[0],XFUS_P[1]-P[1]):0;XFUS_P=P;if(d0>1500)snowAmt=k>.05?Math.min(1,k*1.8):0;else snowAmt+=((k>.05?Math.min(1,k*1.8):0)-snowAmt)*Math.min(1,dt*(k>.05?.04:coldAt(P[1])<.05?.6:.02))}"),
+("let snowAmt=0;","let snowAmt=0,XFUS_P=null;"),
+("diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.87,.92)*mix(1.,.92+.16*dA.r,cold),sn);","diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.655,.74)*(.80+.24*dA.r+.20*dB.g)*mix(1.,.90+.2*gA.b,xNear),sn);"),
+("xGr),.4,sn),kA.a*1.5+kB.a*.55,","xGr),.34+gA.a*.30+gB.b*.35,sn),kA.a*1.5+kB.a*.55,"),
+("const tileM=std(null,{map:tileT,roughness:.35,emissive:'#33c8e6',emissiveIntensity:0});","const tileM=std('#6fa9ba',{map:tileT,roughness:.35,emissive:'#33c8e6',emissiveIntensity:0});"),
+("const pw=std('#6fd8ec',{transparent:true,opacity:.42,","const pw=std('#2f9fbd',{transparent:true,opacity:.46,"),
+# pelouse un peu plus profonde en plein soleil
+("mix(vec3(.50,.58,.42),vec3(1.24,1.18,.92),gl)","mix(vec3(.40,.49,.33),vec3(1.10,1.07,.80),gl)"),
 ]

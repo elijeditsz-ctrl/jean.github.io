@@ -13,7 +13,7 @@ async def load(ed,w=1280,h=720,mobile=False,url=None,extra='',d=1):
     if os.path.exists(cf): init+="try{localStorage.setItem('tgvm_crea',%s)}catch(e){};"%json.dumps(open(cf).read().strip())
     await ctx.add_init_script(init);pg=await ctx.new_page();S['pg']=pg
     pg.on('console',lambda m:S['logs'].append(f'[{m.type}] {m.text}'[:600]));pg.on('pageerror',lambda e:S['logs'].append('PAGEERROR '+str(e)[:900]))
-    t0=time.time();await pg.goto(url or f'http://localhost:8772/{ed}/index.html',wait_until='load',timeout=600000)
+    t0=time.time();await pg.goto(url or f'http://localhost:{os.environ.get("SITEPORT","8772")}/{ed}/index.html',wait_until='load',timeout=600000)
     while time.time()-t0<600:
         if await pg.evaluate("()=>window.__err||null"): return 'INIT '+await pg.evaluate("()=>window.__err")
         if await pg.evaluate("()=>{const l=document.getElementById('loading');return !l||l.classList.contains('off')||!!window.__tgReady}"): break
