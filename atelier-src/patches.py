@@ -355,4 +355,22 @@ PATCHES=[
 # pas de tigre ni d'hippopotame dans le jardin de la villa
 ("const okLand=(x,y)=>{try{return !isWater(x,y)&&","const okLand=(x,y)=>{try{const vz=ME._d.EWP_?ME._d.EWP_(-40,0):[1e9,0];return Math.hypot(x-vz[0],y-vz[1])>380&&!isWater(x,y)&&"),
 ("if(okLand(nx,ny)||d[0]==='hippopotame'){a.x=nx;a.y=ny}","if(okLand(nx,ny)||d[0]==='hippopotame'&&isWater(nx,ny)&&nx<59000){a.x=nx;a.y=ny}"),
+# étape 13 : visage détaillé dans toutes les éditions, tête refaite, coiffures (99h_coiffes)
+("    if(ULT()){try{let HJ=null;","    if(ULT()||typeof XCOI!=='undefined'){try{let HJ=null;"),
+("if(ULT()&&FX){try{img=ultPaint(img,geo,FX)}","if(FX){try{img=ultPaint(img,geo,FX)}"),
+("const mats=FX?[materialU(false,null,FX)","if(FX&&typeof XCOI!=='undefined')try{XCOI.refaire(geo,FX,J.skins[0].joints,J.nodes)}catch(e){XERR('tête',e)}\n    const mats=FX?[materialU(false,null,FX)"),
+("uH:{value:new THREE.Vector4(FX.hairTop,1,FX.hairFront,0)},uSkin:UNI.uSkin,uHair:UNI.uHair};","uH:{value:new THREE.Vector4(FX.hairTop,1,FX.hairFront,0)},uSkin:UNI.uSkin,uHair:UNI.uHair};if(typeof XCOI!=='undefined')Object.assign(U,XCOI.UC);"),
+("uniform vec3 uE,uS,uF,uHC,uNz,uSkin,uHair;uniform vec4 uP,uH;","uniform vec3 uE,uS,uF,uHC,uNz,uSkin,uHair;uniform vec4 uP,uH;uniform sampler2D uCuir;uniform vec3 uC0;uniform float uCuK;"),
+(" float hz2=mHr*(1.0-fadeZ);\n if(hz2>0.001){"," /* cuir chevelu : racines, dégradé et repousse, dessinés sur une carte vue du dessus */\n if(uCuK>0.5&&vMk.x>0.5&&vert>-0.08){vec3 hq=vec3(dot(dE,uS),dE.y,dot(dE,uF))-uC0;float ps=acos(clamp(hq.y/length(hq),-1.0,1.0));vec4 cu=texture2D(uCuir,0.5+0.5*normalize(hq.xz)*(ps/2.25));float cc=cu.r*(1.0-tgA)*(1.0-smoothstep(2.05,2.2,ps));diffuseColor.rgb=mix(diffuseColor.rgb,uHair*1.25+vec3(0.002),cc);roughnessFactor=mix(roughnessFactor,0.72,cc);tgBump+=0.00006*cc*lod;tgGlow*=1.0-cc;}\n float hz2=0.0;\n #ifdef TG_BOUCLES\n hz2=mHr*(1.0-fadeZ);\n if(hz2>0.001){"),
+("  tgBump+=hz2*lod*(0.0017*coil*dome+0.00045*strand*coil-0.001*gap+0.00035*sm*gap);\n }","  tgBump+=hz2*lod*(0.0017*coil*dome+0.00045*strand*coil-0.001*gap+0.00035*sm*gap);\n }\n #endif"),
+(" float fadeZ=sideK*inHead*clamp(vMk.x+vMk.y*below,0.0,1.0);"," float fadeZ=uCuK>0.5?0.0:sideK*inHead*clamp(vMk.x+vMk.y*below,0.0,1.0);"),
+(" float hlF=frontK*vMk.x*(1.0-tgA)*smoothstep(hF-0.009,hF-0.001,vert);"," float hlF=uCuK>0.5?0.0:frontK*vMk.x*(1.0-tgA)*smoothstep(hF-0.009,hF-0.001,vert);"),
+("const ic=map(.6,-.25),R=px*5.6;let g=c.createRadialGradient(ic[0],ic[1],0,ic[0],ic[1],R);","const ic=map(.6,-.25),R=px*5.6;if(typeof XCOI!=='undefined'){const k=XCOI.K;(k.iris||(k.iris=[])).push([ic[0],ic[1],Math.abs(R)]);k.toile=cv}let g=c.createRadialGradient(ic[0],ic[1],0,ic[0],ic[1],R);"),
+("diffuseColor.rgb=mix(diffuseColor.rgb,txc.rgb,txc.a);tgA=txc.a;}","txc.a*=1.0-uUni*vMk2.x;diffuseColor.rgb=mix(diffuseColor.rgb,txc.rgb,txc.a);tgA=txc.a;}"),
+("uniform float uCuK;","uniform float uCuK,uUni;"),
+# créateur : tout se voit sur le modèle détaillé, avec le visage en gros plan
+("const SEE_ONLY_CLASSIC=['hair','beard','glasses','eyes','female','top','shorts','earrings','chain','watch'];","const SEE_ONLY_CLASSIC=[];"),
+("${tog('beard','Barbe')} ${tog('glasses','Lunettes')} ${tog('earrings'","</div><p style=\"margin:8px 0 2px\"><b>🧔🏾 Barbe</b></p><div>${opt('beard',typeof XCOI!=='undefined'?XCOI.BARBES:[['','Aucune'],['courte','Courte']])}</div><p style=\"margin:8px 0 2px\"><b>👓 Lunettes</b></p><div>${opt('glasses',typeof XCOI!=='undefined'?XCOI.LUNES:[['','Aucune'],['rondes','Rondes']])}</div><div style=\"margin-top:8px\">${tog('earrings'"),
+("bottom:P(CLOTH),shoes:P(CLOTH),beard:Math.random()<.3?1:0,glasses:Math.random()<.25?1:0}","bottom:P(CLOTH),shoes:P(CLOTH),beard:Math.random()<.4?P(['jours','mousta','bouc','courte','pleine']):0,glasses:Math.random()<.35?P(['rondes','rect','aviateur','soleil','sport']):0,earrings:Math.random()<.3?1:0}"),
+("  async function prepare(){","  async function prepare(){for(let i=0;i<500;i++){try{if(XCOI)break}catch(e){}await new Promise(r=>setTimeout(r,30))}/* attendre le module des coiffures */"),
 ]
