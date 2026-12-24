@@ -7,6 +7,6 @@ q=dict(c='load',ed=ed,w=960,h=540)
 if ed=='mobile': q.update(w=844,h=390,mobile=True)
 print(call(**q))
 J=open('tests/lv_helpers.js',encoding='utf-8').read()+'\n;'
-for f in 'camall pose feats quart dbg uni shad struct inn vill gens rang por bet flo aut cel avi road boi bon vol mer tri noir fond'.split(): J+=open('tests/live/%s.js'%f,encoding='utf-8').read()+'\n;'
+for f in 'camall pose feats quart dbg uni shad struct inn vill gens rang por bet flo aut cel avi road boi bon vol mer tri noir fond bain'.split(): J+=open('tests/live/%s.js'%f,encoding='utf-8').read()+'\n;'
 J+="""(()=>{__tg.take();const k=[...document.querySelectorAll('button')].find(b=>/Passer le tutoriel/.test(b.textContent));if(k)k.click();__tg.D.closeDlgIf();HUI();__tg.PL.money=5e9;WEATHER.clouds=WEATHER.tc=.25;WEATHER.next=99;return __tg.PL.mode+' '+JSON.stringify(XT.errs.map(e=>e.m+' '+(e.w||'')).slice(-5))})()"""
 print(call(c='ev',code=J),round(time.time()-t),'s')
