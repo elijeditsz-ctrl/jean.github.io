@@ -4,7 +4,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const IS_EXT = !!(window.chrome && chrome.runtime && chrome.runtime.id);
 const LOCAL = !!window.FORGE_LOCAL;   // Forge Libre : modèle libre sur l'ordinateur, sans Claude
 const INSTANT = [['tgv', /\b(tgv|trains?|métro|rails?)\b/i, 'TGV Express'], ['snake', /\b(snake|serpent)\b/i, 'Snake'], ['pong', /\bpong\b/i, 'Pong'],
-  ['casse', /(casse.?briques?|breakout|arkanoid)/i, 'Casse-briques'], ['plateforme', /(plate.?formes?|platformer|mario)/i, 'Plateforme'], ['tir', /(tir spatial|shoot.?em|space invaders?|vaisseau|shmup)/i, 'Tir spatial']];
+  ['casse', /(casse.?briques?|breakout|arkanoid)/i, 'Casse-briques'], ['course', /(jeu de course|course de|voitures?|racing|grand prix|formule 1|\bf1\b)/i, 'Grand Prix'], ['foot', /\b(foot|football|soccer)\b/i, 'Foot Express'],
+  ['defense', /(d[ée]fense|tower|d[ée]fendre)/i, 'Défense du Fort'], ['puzzle', /(puzzle|gemmes?|bijoux|bonbons?|match.?3|casse.?t[êe]te)/i, 'Gemmes'],
+  ['monde', /(grande? (jeu de )?plate.?formes?|plate.?formes? (avec|à) (plusieurs|des) (niveaux|mondes)|niveaux|mondes|aventure)/i, 'Les Trois Mondes'], ['plateforme', /(plate.?formes?|platformer|mario)/i, 'Plateforme'], ['tir', /(tir spatial|shoot.?em|space invaders?|vaisseau|shmup)/i, 'Tir spatial']];
 const LOCAL_M = {
   petit: { id: 'Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC', n: 'Qwen2.5-Coder 1,5 B', go: '1 Go', txt: 'Petit : rapide, 4 Go de RAM suffisent, pour les petits jeux' },
   moyen: { id: 'Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC', n: 'Qwen2.5-Coder 3 B', go: '2 Go', txt: 'Moyen : meilleur code, demande environ 8 Go de RAM' },

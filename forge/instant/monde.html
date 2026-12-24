@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Les Trois Mondes</title><style>html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;touch-action:none;font-family:system-ui,sans-serif}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W=0,H=0,S=1;
+function resize(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.min(W,H)/600}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault();onKey&&onKey(e.key)});addEventListener('keyup',e=>{keys[e.key]=false});
+let state='titre',score=0,best=0,last=performance.now(),tt=0;try{best=+localStorage.getItem('best_'+document.title)||0}catch(e){}
+function saveBest(){if(score>best){best=score;try{localStorage.setItem('best_'+document.title,best)}catch(e){}}}
+function txt(t,x,y,sz,c,al){ctx.fillStyle=c||'#fff';ctx.font='700 '+Math.round(sz*S)+'px system-ui,sans-serif';ctx.textAlign=al||'center';ctx.fillText(t,x,y)}
+function screen(title,sub,hint){ctx.fillStyle='rgba(5,8,20,.72)';ctx.fillRect(0,0,W,H);txt(title,W/2,H/2-40*S,54,'#ffd23f');txt(sub,W/2,H/2+10*S,22,'#fff');txt(hint,W/2,H/2+50*S,16,'#9fb0c8')}
+const parts=[];function boom(x,y,c,n){for(let i=0;i<(n||16);i++){const a=Math.random()*6.28,v=(60+Math.random()*220)*S;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+Math.random()*.4,c})}}
+function drawParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*S*dt;p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=Math.min(1,p.l*2);ctx.fillStyle=p.c;ctx.fillRect(p.x-3*S,p.y-3*S,6*S,6*S)}ctx.globalAlpha=1}
+let onKey=null;
+// Les Trois Mondes : plage, volcan, nuages ; ennemis, ressorts, clés, points de passage
+const TX=48;let N=0,M=[],P={},en=[],pc=[],cx=0,vies=0,tl=false,tr=false,tj=false,sq=0,cle=0,ck=null,dv=0,pl=[];
+const NIV=[['Plage','#6fd0ff','#e8f8ff','#e2c37a','#3fae4a',[
+'                                                                                                                              ',
+'                                                                                                                              ',
+'                              ooo                                                         ooo                                 ',
+'                             #####                    o o o                              #####              k                 ',
+'            ooo                          ooo         -------             o                         oo      ###                ',
+'           #####        o   ###         #####                    ###    ###   ooo      --     ##  ####                        ',
+'       o               ###          e                 e               e      #####          e          e        s        D    ',
+'   P  ###   e    s          s     ######      s     ######    ##    #####              C  ######    ######     ###       D    ',
+'##################   ########  ###########  ###############  ####  ########   ###^^^################################  ########',
+'##################   ########  ###########  ###############  ####  ########   ################################ #####  ########']],
+['Volcan','#5a1f2a','#ff9a5a','#5a3a34','#8a3a2a',[
+'                                                                                                                              ',
+'                                     ooo                          o                       k                                   ',
+'                       o            -----         ooo            ###          ooo        ###          ooo                     ',
+'                      ###                        #####      o           --   #####                   #####                    ',
+'          ooo                 ###         e                ###                       --        ###            o               ',
+'         #####    o                      ####                      e             e                    e      ###              ',
+'     o           ###    e           s             e              ####     s     ####      s          ####          s     D    ',
+'  P ###   e           #####   ##   ####    ##   #####    C                ###            ###                      ###    D    ',
+'##########  ####^^^########  ####  #####  ####  #####  ######^^^#####  ########^^^####  #####  ####^^^########  ##############',
+'##########  ##############  ####   #####  ####  #####  ############## ################  #####  ##############  ##############']],
+['Nuages','#8f9fff','#ffe8fb','#f4f6ff','#ffffff',[
+'                                                 ooo                                   ooo                                    ',
+'                        ooo                     -----              k                  -----                                   ',
+'                       -----         o                    ooo     ###      ooo                      o                         ',
+'             o                      ###                  -----            -----              --    ###        ooo             ',
+'            ###       --                    --                       --              --                      -----            ',
+'      o                       e                      e                         e                 e                            ',
+'     ###          s          ####          s        ####     s                ####        s     ####      s            D      ',
+'  P         ##         ##          ###                              C    ##         ##                          e      D      ',
+'######     ####  ###  ####  ####  #####   ###   ########   ###    ####  ####  ###  ####  ###  ######   ###   ############     ',
+'######     ####  ###  ####  ####  #####   ###   ########   ###    ####  ####  ###  ####  ###  ######   ###   ############     ']]];
+const Hh=()=>H/11.2/TX,cel=(x,y)=>{const r=M[Math.floor(y/TX)];return r?r[Math.floor(x/TX)]||' ':' '},dur=c=>c==='#';
+function charge(i){N=i;M=NIV[i][5].map(r=>r.split(''));en=[];pc=[];pl=[];cle=0;ck=null;cx=0;M.forEach((r,y)=>r.forEach((c,x)=>{const X=x*TX+TX/2,Y=y*TX+TX/2;if(c==='P'){P={x:X,y:Y,vx:0,vy:0,s:0,f:1};ck=[X,Y];r[x]=' '}else if(c==='e'){en.push({x:X,y:Y+8,v:60+i*22,d:-1});r[x]=' '}else if(c==='o'||c==='k'){pc.push({x:X,y:Y,k:c==='k'});r[x]=' '}}))}
+function reset(){score=0;vies=5;charge(0);state='jeu'}
+const saut=()=>{if(state!=='jeu'){reset();return}sq=.13};onKey=k=>{if(k===' '||k==='ArrowUp'||k==='z'||k==='w')saut();else if((k==='Enter'||k==='r'||k==='R')&&state!=='jeu')reset()};
+const zone=(e,v)=>{const x=e.clientX;if(x<W*.18)tl=v;else if(x<W*.38)tr=v;else{tj=v;if(v)saut()}};addEventListener('pointerdown',e=>zone(e,true));const lev=()=>{tl=tr=tj=false};addEventListener('pointerup',lev);addEventListener('pointercancel',lev);
+function mort(){if(dv>0)return;vies--;boom(W*.4,H*.5,'#ff4d6d',26);if(vies<=0){state='fin';saveBest();return}P.x=ck[0];P.y=ck[1];P.vx=P.vy=0;dv=1.4}
+function update(dt){dv=Math.max(0,dv-dt);const L=keys.ArrowLeft||keys.q||keys.a||tl,R=keys.ArrowRight||keys.d||tr,J=keys[' ']||keys.ArrowUp||keys.z||keys.w||tj;P.vx+=((R?1:0)-(L?1:0))*2300*dt;P.vx*=Math.pow(L||R?.02:.0006,dt);P.vx=Math.max(-330,Math.min(330,P.vx));if(L||R)P.f=R?1:-1;sq-=dt;P.co=(P.co||0)-dt;if(P.s)P.co=.09;if(sq>0&&P.co>0){P.vy=-790;sq=0;P.co=0;P.s=0}P.vy+=(P.vy<0&&!J?3600:2100)*dt;P.vy=Math.min(900,P.vy);
+ const w=15,h=22;let nx=P.x+P.vx*dt;for(const sy of[-h+4,0,h-4]){if(P.vx>0&&dur(cel(nx+w,P.y+sy))){nx=Math.floor((nx+w)/TX)*TX-w-.01;P.vx=0}else if(P.vx<0&&dur(cel(nx-w,P.y+sy))){nx=Math.floor((nx-w)/TX+1)*TX+w+.01;P.vx=0}}P.x=Math.max(w,nx);let ny=P.y+P.vy*dt;P.s=0;for(const sx of[-w+4,w-4]){const c=cel(P.x+sx,ny+h),t=Math.floor((ny+h)/TX)*TX;if(P.vy>=0&&(dur(c)||c==='-'&&P.y+h<=t+3)){ny=t-h-.01;P.vy=0;P.s=1}else if(P.vy<0&&dur(cel(P.x+sx,ny-h))){ny=Math.floor((ny-h)/TX+1)*TX+h+.01;P.vy=0}}P.y=ny;
+ const c=cel(P.x,P.y+h-6);if(c==='^'||cel(P.x,P.y+h+2)==='^'||P.y>M.length*TX+80)mort();else if(c==='s'&&P.vy>=0){P.vy=-1180;boom(P.x*Hh()-cx*Hh(),P.y*Hh(),'#ffd23f',10)}else if(c==='C'){ck=[P.x,P.y-4];const r=M[Math.floor((P.y+h-6)/TX)];r[Math.floor(P.x/TX)]='c'}else if(c==='D'&&cle){score+=300;if(N<2)charge(N+1);else{state='gagne';score+=vies*200;saveBest()}}
+ for(const o of pc)if(!o.g&&Math.hypot(o.x-P.x,o.y-P.y)<36){o.g=1;if(o.k){cle=1;score+=50}else score+=10;boom((o.x-cx)*Hh(),o.y*Hh(),o.k?'#4fe3ff':'#ffd23f',9)}
+ for(const e of en){if(e.m)continue;e.x+=e.v*e.d*dt;if(dur(cel(e.x+e.d*20,e.y))||!dur(cel(e.x+e.d*20,e.y+30))&&cel(e.x+e.d*20,e.y+30)!=='-')e.d*=-1;const dx=e.x-P.x,dy=e.y-P.y;if(Math.abs(dx)<32&&Math.abs(dy)<38){if(P.vy>60&&dy>8){e.m=1;P.vy=-560;score+=25;boom((e.x-cx)*Hh(),e.y*Hh(),'#b57bff',16)}else mort()}}
+ cx+=(Math.max(0,Math.min(M[0].length*TX-W/Hh(),P.x-W/Hh()*.42))-cx)*Math.min(1,dt*7)}
+function draw(dt){const n=NIV[N],k=Hh(),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,n[1]);g.addColorStop(1,n[2]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<7;i++){const x=((i*W*.24-cx*k*.25)%(W*1.7)+W*1.7)%(W*1.7)-W*.3,y=H*(.16+(i%3)*.12);ctx.fillStyle=N===1?'rgba(60,10,16,.45)':'rgba(255,255,255,.75)';if(N===1){ctx.beginPath();ctx.moveTo(x-W*.2,H*.9);ctx.lineTo(x-W*.03,H*.36);ctx.lineTo(x+W*.03,H*.36);ctx.lineTo(x+W*.2,H*.9);ctx.fill();ctx.fillStyle='#ffb03a';ctx.fillRect(x-W*.03,H*.36,W*.06,H*.012)}else{ctx.beginPath();ctx.arc(x,y,H*.05,0,7);ctx.arc(x+H*.06,y-H*.015,H*.065,0,7);ctx.arc(x+H*.13,y,H*.05,0,7);ctx.fill()}}
+ ctx.save();ctx.scale(k,k);ctx.translate(-cx,0);const x0=Math.max(0,Math.floor(cx/TX)-1),x1=x0+Math.ceil(W/k/TX)+3;if(M.length)for(let y=0;y<M.length;y++)for(let x=x0;x<x1;x++){const c=M[y][x],X=x*TX,Y=y*TX;if(c==='#'){ctx.fillStyle=n[3];ctx.fillRect(X,Y,TX+1,TX+1);ctx.fillStyle='rgba(0,0,0,.08)';ctx.fillRect(X+((x*7)%3)*12,Y+16,12,8);if(!dur((M[y-1]||[])[x])){ctx.fillStyle=n[4];ctx.fillRect(X,Y,TX+1,13);ctx.beginPath();for(let q=0;q<3;q++)ctx.arc(X+8+q*16,Y+13,8,0,Math.PI);ctx.fill()}}else if(c==='-'){ctx.fillStyle='#b8763a';ctx.fillRect(X,Y,TX+1,14);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(X,Y,TX+1,4)}else if(c==='^'){ctx.fillStyle='#d8dde4';for(let q=0;q<3;q++){ctx.beginPath();ctx.moveTo(X+q*16,Y+TX);ctx.lineTo(X+q*16+8,Y+18);ctx.lineTo(X+q*16+16,Y+TX);ctx.fill()}}else if(c==='s'){ctx.fillStyle='#e4002b';ctx.fillRect(X+6,Y+22,36,9);ctx.strokeStyle='#8d949c';ctx.lineWidth=4;ctx.beginPath();for(let q=0;q<5;q++)ctx.lineTo(X+(q%2?34:14),Y+31+q*4);ctx.stroke()}else if(c==='C'||c==='c'){ctx.fillStyle='#fff';ctx.fillRect(X+20,Y-20,5,TX+20);ctx.fillStyle=c==='c'?'#58d68d':'#8d949c';ctx.beginPath();ctx.moveTo(X+25,Y-18);ctx.lineTo(X+60,Y-6);ctx.lineTo(X+25,Y+6);ctx.fill()}else if(c==='D'){ctx.fillStyle=cle?'#ffd23f':'#6b4a2b';ctx.fillRect(X+2,Y,TX-4,TX+1);ctx.fillStyle=cle?'#fff7d0':'#3a2412';ctx.fillRect(X+9,Y+4,TX-18,TX-3)}}
+ for(const o of pc)if(!o.g){const y=o.y+Math.sin(tt*4+o.x)*4;if(o.k){ctx.fillStyle='#4fe3ff';ctx.beginPath();ctx.arc(o.x-8,y,10,0,7);ctx.fill();ctx.fillRect(o.x,y-3,20,6);ctx.fillRect(o.x+12,y,4,10)}else{ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(o.x,y,12*Math.abs(Math.cos(tt*4+o.x)),14,0,0,7);ctx.fill()}}
+ for(const e of en)if(!e.m){ctx.fillStyle='#7a3fd0';ctx.beginPath();ctx.arc(e.x,e.y,20,Math.PI,0);ctx.lineTo(e.x+20,e.y+15);ctx.lineTo(e.x-20,e.y+15);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(e.x-12,e.y-8,9,10);ctx.fillRect(e.x+3,e.y-8,9,10);ctx.fillStyle='#111';ctx.fillRect(e.x-9+e.d*2,e.y-4,4,6);ctx.fillRect(e.x+6+e.d*2,e.y-4,4,6);const q=Math.sin(tt*14)*5;ctx.fillStyle='#3a1f6a';ctx.fillRect(e.x-15,e.y+13+Math.max(0,q)*.3,11,8);ctx.fillRect(e.x+4,e.y+13+Math.max(0,-q)*.3,11,8)}
+ if(state!=='titre'&&P.x&&!(dv>0&&Math.floor(tt*12)%2)){ctx.save();ctx.translate(P.x,P.y);ctx.scale(P.f,1);const r=P.s?Math.sin(tt*18)*Math.min(1,Math.abs(P.vx)/200):.7;ctx.fillStyle='#1d3557';ctx.fillRect(-10+r*6,8,9,14);ctx.fillRect(1-r*6,8,9,14);ctx.fillStyle='#e4002b';ctx.beginPath();ctx.ellipse(0,0,14,14,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-14,-1,28,4);ctx.fillStyle='#8d5a3b';ctx.beginPath();ctx.arc(2,-16,12,0,7);ctx.fill();ctx.fillStyle='#17110d';ctx.beginPath();ctx.arc(0,-19,12,Math.PI*.95,Math.PI*1.95);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(5,-19,6,6);ctx.fillStyle='#111';ctx.fillRect(8,-18,3,5);ctx.fillStyle='#8d5a3b';ctx.fillRect(10-r*4,-2,9,6);ctx.restore()}ctx.restore();drawParts(dt);
+ if(state!=='titre'){txt('Score '+score,16*S,36*S,24,'#fff','left');txt('Monde '+(N+1)+' : '+n[0],W/2,36*S,22);txt((cle?'🗝 ':'')+'❤'.repeat(Math.max(0,vies)),W-16*S,36*S,22,'#ff4d6d','right');if(!cle&&cel(P.x+60,P.y)==='D')txt('Il te faut la clé bleue !',W/2,H*.3,26,'#fff');if(matchMedia('(pointer:coarse)').matches){txt('◀',W*.09,H-26*S,30,'rgba(255,255,255,.7)');txt('▶',W*.28,H-26*S,30,'rgba(255,255,255,.7)');txt('SAUT',W*.75,H-26*S,24,'rgba(255,255,255,.7)')}}
+ if(state==='titre'){if(!M.length)charge(0);screen('LES TROIS MONDES','Trouve la clé, puis la porte','← → pour courir · Espace pour sauter')}if(state==='fin')screen('PLUS DE VIES !','Score '+score+' · record '+best,'R, Espace ou touche l’écran pour rejouer');if(state==='gagne')screen('TU AS GAGNÉ !','Score '+score+' · record '+best,'Bravo, champion ! Espace pour rejouer')}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tt+=dt;if(state==='jeu')update(dt);draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>

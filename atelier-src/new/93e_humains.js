@@ -286,11 +286,11 @@ const XHUM=(()=>{const T=THREE,D=ME._d,HI=!!XED.detail,LOW=(MOBILE||XED.k==='mob
     else if(g===4){const q=(tt*.05+s*5)%1;if(q<.12){const k=Math.min(1,Math.sin(q/.12*Math.PI)*1.8);b[1]=2.5*k;b[3]=.16+.4*k+.25*k*Math.sin(tt*9);c[1]=.07+.3*k}}// fait signe
     else if(g===6){b[2]=.5;b[3]=.5;b[0]=-.12;b[1]=-.12}setHip()}
   /* ---------- un passant (appelé par updatePeople3D) ---------- */
-  function draw(o,x,y,z,hd,sw,ride,d2){if(!C.on)return false;const fr=FR*(o._big||1);if(d2>fr*fr)return false;let p=o._h;if(!p){o._l=rnd(o);p=o._h=HUMR.look(o._l);p.seed=rd();o.hs=o._l.scale;if(o._l.topK==='veste')o.col=o._l.top;o.pc=o._l.bottom;o.hc=o._l.hairCol}
+  function draw(o,x,y,z,hd,sw,ride,d2){if(!C.on)return false;const fr=FR*(o._big||1);if(d2>fr*fr)return false;let p=o._h;const PX=typeof XPLUIE!=='undefined'?XPLUIE:null;if(!p){o._l=rnd(o);if(o.jog&&PX)PX.tenueSport(o);p=o._h=HUMR.look(o._l);p.seed=rd();o.hs=o._l.scale;if(o._l.topK==='veste')o.col=o._l.top;o.pc=o._l.bottom;o.hc=o._l.hairCol}if(PX&&!ride)p=PX.tenue(o,p);
     let lod=d2<NR*NR?0:d2<MR*MR?1:2;const s=p.scale,sd=p.seed;A[3][1]=blink(sd);A[3][2]=0;A[3][3]=.12+sd*.45;let by=y;
     if(ride){const hx=x-Math.cos(hd)*.55,hz=z-Math.sin(hd)*.55,hy=y+2.02,le=.5;by=hy-2.16*s;x=hx;z=hz;for(let k=0;k<2;k++){const an=ride.ph+(k?0:Math.PI),px=(.5+Math.cos(an)*.42)/s,py=(y+.92+Math.sin(an)*.42-by)/s+.2,r=ik(px,py-2.16,1,.96);A[0][k]=r[0]+r[1];A[0][k+2]=-r[2]}
       const sy=(p.sx?3.43:3.5)-2.5,shx=-.02+sy*Math.sin(le),shy=2.5+sy*Math.cos(le),r=ik(1.32/s-shx,(1.9+y-by)/s-shy,.98,.92);for(let k=0;k<2;k++){A[1][k]=r[0]-r[1]+le;A[1][k+2]=r[2]}A[2][0]=.02;A[2][1]=-.02;A[2][2]=le;A[2][3]=0;A[3][0]=le*.75}
-    else{if(sw)marche(o.ph,Math.min(.44,.335/Math.max(.55,s)),sd,p.kid);else attente(o,sd);by+=hip*s;if(o.bagK===2){A[1][1]=-.42;A[1][3]=.05;A[2][1]=.02}}
+    else{if(sw){if(o.jog&&PX)PX.court(A,setHip,o.ph*.42);else marche(o.ph,Math.min(.44,.335/Math.max(.55,s)),sd,p.kid)}else attente(o,sd);by+=hip*s;if(PX&&d2<16000)PX.passant(o,p,x,by,z,hd,s,A);if(o.bagK===2){A[1][1]=-.42;A[1][3]=.05;A[2][1]=.02}}
     Q.setFromAxisAngle(Y,-hd);M.compose(P.set(x,by,z),Q,S3.set(s,s,s));if(o.bagK===2&&!p.val){p.val=1;p.x=(p.x||[]).filter(q=>q[0]!=='sacados'&&q[0]!=='sacmain');p.x.push(['valise',LC(o.bagC&&o.bagC!=='#2b2b2e'?o.bagC:pk(['#7a1f2b','#1d3557','#2b2b2e','#3f8f5a','#c9a24a']))]);p.C=null}
     for(let l=lod;l<3;l++)if(R.add(p,M.elements,A,l)){C.n[l]++;return true}
     // une pièce n'est pas encore prête : tenue simple, toujours disponible

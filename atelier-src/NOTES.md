@@ -47,7 +47,18 @@ Le ciel et les étoiles sont dessinés tout au fond (z = w) : la distance de vue
 3.4, étape 11 (se baigner) : 99f_bain (`XBAI`, à ne pas confondre avec `XBAIN` de 87b) : corps nu-torse sculpté sur le squelette du modèle (`corps`, filet sur champ de distance), short, serviette, matériel de plongée, poses des nages (`crawl/brasse/place/planche/plonge/assis`), ronds dans l'eau partagés (`URO/UCO`, `onde(matière)` pour une piscine), `baignoire(L,W,H)`, `tubTrain`. Accroches : `AVATAR.pose` appelle `XBAI.pose` puis `XBAI.apres`, la marche appelle `XBAI.eau`. Essais : `PERSO({a,d,h,lh,f,eau})`, `NAGE(v,{x,y,hd})`, `PAS(n)` (fait avancer le jeu de n images).
 3.4, étape 12 (lits et draps) : 99g_lit (`XLIT`) : `meuble({L,W,top,st,tete,jete,coussins})`, `tissu` (tissu calculé : longueurs gardées, corps en boudins `corps`, matelas, sol, frottement), `couvrir/decouvrir`, `dormeur` (drap calculé une fois pour quelqu'un qui dort). `ou()` dit où tu es couché (villa `PL.sit.lit`, logements `PL.sitI.lit`, trains `S.sit.bed`). `TV` = hauteur du lit à la villa. Entrer vraiment dans la villa au banc : action « Entrer dans la villa » (sinon les étages ne sont pas construits).
 Fonds marins, 2e passe (cache 3.4m) : dans 99e_fonds, carte de relief `TC` (R sillons, G polypes, B fibres, A croûtes) lue par `tri(k)`, relief `xH`, lueur la nuit `xFl` ; formes laitue, pilier, tapis, murene, pieuvre, langouste, hippocampe, lion, crabe ; `nuage` (boule de poissons calculée par la carte graphique) ; `voile` (dégradé de l'eau en plongée). Filets de lumière partagés : `MERN.FILETS`. Les noms r1, r4… sont des macros de three.js : ne pas les utiliser dans un shader. Les grandes coordonnées (60 000) se réduisent avec mod() avant de lire une texture.
-Le chantier des coiffures (pas fini) est à part dans `chantier/` : 99h_coiffes.js et patches13.py, à remettre dans new/ et patches.py quand il sera prêt.
+Étapes 13 à 21 (cache 3.4n puis 3.4o) :
+- 99h_coiffes (`XCOI`) : dix coiffures, barbes, lunettes, boucles d'oreilles, silhouette, portrait dans le créateur.
+- 99i_lieux (`XLIEU` recherche, guidage au sol, favoris, horaires, panneaux ; `XTOUR` gestion d'une tour ; `XPLACES` lieux ajoutés à la main) et 99j_iles (`XILE` quatre villas, hélicoptère, invités, location). `XT.sol(x,y,h)` rend une hauteur de plancher ou null (à chaîner).
+- 99k_affaires (`XAFF`) : seize métiers dans `D.SECT`, façon de jouer de chacun dans `MET`, champ `b.mx` (sauvé grâce à BIZK), recrutement, moral, stock, comptes, franchises, bourse, 28 grands patrons, difficultés, attaques et ripostes, ardoise devant la porte. Recettes : `XT.evMul`.
+- 99r_boutique_vivante (`XVIV`) : décor par métier (`DEC`), clients qui entrent, choisissent, paient ; `XT.bizIn(BIZI)` est appelé à l'entrée.
+- 99l_habitants (`XHAB` journée, salaire, achats, conseils ; `XAME` mémoire et actions des personnages, IA libre par `../forge/lib/web-llm.js` sur les ordinateurs puissants).
+- 99m_orbite (`XORB`) : vol spatial dans une scène à part (1 unité = 1 m), phases cabine, approche, station, eva, depart, retour ; l'image passe par `XT.render`.
+- 99n_rames (`XRM` un intérieur par modèle de train, branché dans TWALK.build ; `XGARV` gares vivantes ; attention, `XGAR` est le garage).
+- 99o_quartier (`XQRT` façades et intérieurs de la caserne, du commissariat, de la bibliothèque, stade, missions, duplex, bureaux ; `XPLUIE` parapluies, manteaux, coureurs, danseurs). Dans un bâtiment, `B.sol(u,v,h)` donne la hauteur du plancher et `B.hr` la hauteur du joueur.
+- 99p_mangrove (`XMANG`) : hérons, crabes, plumes, écailles. 99q_editions (`XEDI`) : écran des éditions, réglages `tgvm_regl_<édition>` lus dans 00b_edition ; `FINR` donne le grain fin du bitume.
+- Dépôt : `foot/` (La Saison Parfaite 3D, `lib/three.min.js`), Forge : jeux instantanés écrits par `forge-jeux/faire.py`, vérifiés par `verif.py` et `tests/foot.py`.
+Banc : une page ouverte trop longtemps (villes, trains, intérieurs à la suite) dépasse la mémoire ; relancer Chrome entre deux groupes d'essais.
 Piège r128 : une même matière partagée entre une série avec `instanceColor` et une série sans plante l'affichage (« isInterleavedBufferAttribute »).
 En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
 
@@ -57,4 +68,4 @@ En ligne : banc réseau dans `net/` (servers.js, t_net.js, page.html).
 - Dessins originaux : pas de copie d'une marque réelle.
 
 ## Reste à faire
-Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. En cours : coiffures, barbes et lunettes de ton personnage (8), puis la fin des chantiers 2, 3 et 5.
+Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (14), les voix (9), les vidéos (29), l'APK (31) et l'essai en ligne (28).
