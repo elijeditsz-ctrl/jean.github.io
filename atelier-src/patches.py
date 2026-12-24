@@ -467,4 +467,10 @@ PATCHES=[
 ('const sm=std(null,{map:cityAsph,roughness:.9}),im=std(null,{map:plainAsph,roughness:.9}),','const sm=FINR(std(null,{map:cityAsph,roughness:.9})),im=FINR(std(null,{map:plainAsph,roughness:.9})),'),
 # 3.4u : l'écran se figeait dès qu'un petit « +2 € » apparaissait dans une gare (variable renommée)
 ("  for(const p of popups){p.t+=dt;p.h+=(p.big?22:16)*dt}","  for(const p of popups){p.t+=dt0;p.h+=(p.big?22:16)*dt0}"),
+# 3.4v : à la pointe, le blanc se rejoint sous le pare-brise (la vitre noire ne descend plus jusqu'au bout)
+('const u=uOf(.16)+(1-uOf(.16))*i/N,f=Math.min(.985,Math.max(fl(u)+tk(u)+.05,.745+.22*sm(uOf(.74),uOf(.95),u)*(u>uOf(.6)?1:0)-(u>uOf(.6)?0:1)));i?g.lineTo(X(u),Y(vAt(f,s))):g.moveTo(X(u),Y(vAt(f,s)))}g.lineTo(X(1),Y(vAt(1,s)));g.lineTo(X(uOf(.16)),Y(vAt(1,s)));g.closePath();g.fill()}','const q=.16+.62*(1-Math.pow(1-i/N,1.6)),u=uOf(q),b=Math.min(.985,fl(u)+tk(u)+.05),x=Math.max(0,Math.min(1,(q-.58)/.20)),f=b+(1-b)*(1-Math.sqrt(1-x*x));i?g.lineTo(X(u),Y(vAt(f,s))):g.moveTo(X(u),Y(vAt(f,s)))}g.lineTo(X(uOf(.16)),Y(vAt(1,s)));g.closePath();g.fill()}'),
+('const poly=ins=>{g.beginPath();g.moveTo(X(ua+ins),Y(vAt(fA+ins,1)));g.lineTo(X(ub-ins*.6),Y(vAt(fB-ins*.3,1)));g.lineTo(X(ub-ins*.6),Y(vAt(fB-ins*.3,-1)));g.lineTo(X(ua+ins),Y(vAt(fA+ins,-1)));g.closePath()};','const fv=q=>{const b=fA+(fB-fA)*(q-.30)/.435,x=Math.max(0,Math.min(1,(q-.54)/.175));return b+(1-b)*(1-Math.sqrt(1-x*x))},poly=ins=>{g.beginPath();const N=44,q0=.30+ins*1.6,q1=.715-ins*.9;for(const s of[1,-1])for(let i=0;i<=N;i++){const e=1-Math.pow(1-i/N,1.6),q=s>0?q0+(q1-q0)*e:q0+(q1-q0)*(1-Math.pow(i/N,1.6)),f=Math.min(1,fv(Math.min(.715,q+ins*.9))+ins*.5);(i||s<0)?g.lineTo(X(uOf(q)),Y(vAt(f,s))):g.moveTo(X(uOf(q)),Y(vAt(f,s)))}g.closePath()};'),
+# 3.4v : peinture nacrée plus profonde (vernis lisse, reflets du ciel et de la ville) pour la SYMPHOR et le TGV M
+("clearcoat:.8,clearcoatRoughness:.09,envMapIntensity:1.12","clearcoat:lead?1:.8,clearcoatRoughness:lead?.025:.09,envMapIntensity:lead?1.24:1.12"),
+("WH=pick(SYM?FIN.body:'#f5f4f1','rgb(0,60,30)','#000','#808080')","WH=pick(SYM?FIN.body:'#f5f4f1','rgb(0,46,44)','#000','#808080')"),
 ]

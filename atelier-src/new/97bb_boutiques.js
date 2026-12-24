@@ -1,3 +1,4 @@
+if(!THREE.CapsuleGeometry)THREE.CapsuleGeometry=function(r=1,l=1,c=4,s=8){const P=[];for(let i=0;i<=c;i++){const a=-Math.PI/2+i/c*Math.PI/2;P.push(new THREE.Vector2(Math.max(1e-4,Math.cos(a)*r),-l/2+Math.sin(a)*r))}for(let i=0;i<=c;i++){const a=i/c*Math.PI/2;P.push(new THREE.Vector2(Math.max(1e-4,Math.cos(a)*r),l/2+Math.sin(a)*r))}return new THREE.LatheGeometry(P,s)};/* les baguettes et les pains de la boulangerie (forme absente de cette version de la 3D) */
 /* =====================================================================
    BOUTIQUES 3.4 — les commerces et les lieux publics sont enfin remplis : chaque métier a ses meubles
    (présentoirs, frigos vitrés, mannequins, cabines, aquariums, cages, bibliothèques, vitrines à bijoux,
