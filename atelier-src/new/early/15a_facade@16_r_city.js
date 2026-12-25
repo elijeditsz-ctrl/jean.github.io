@@ -103,12 +103,25 @@ if(vFac.z>.5){texelColor=vec4(vec3(.36,.36,.37),1.);rmT=vec4(1.,.9,0.,1.);}
 if(revS>0.){texelColor=vec4(vec3(.72,.69,.63)*revS,1.);rmT=vec4(.6,.92,0.,1.);}
 diffuseColor*=texelColor;
 vec2 sdq=floor(vSeed*2.+.5)*.5;vec2 cell=floor(vec2(vUv.x,(vFac.y-${GF.toFixed(2)})/${FLOOR.toFixed(2)}));float rnd=fract(sin(dot(cell+mod(sdq*.137,97.)+step(.5,vDim.z)*3.1,vec2(12.9898,78.233)))*43758.5453);rnd=floor(rnd*1021.)/1021.;float wmk=step(.55,rmT.b)*(vFac.z<.5?1.:0.);
-float shop=gr?1.:0.;float lit=step(1.-(gr?min(1.,uLitK*1.5+.2):uLitK),rnd)*uNight;vec3 lc=mix(vec3(1.,.76,.46),vec3(.80,.90,1.),step(.80,fract(rnd*13.7)));if(fract(rnd*31.1)>.94)lc=vec3(.35,.55,1.)*(.7+.3*sin(uTm*9.+rnd*50.)*sin(uTm*5.3));
-float kF=smoothstep(${(ND*.72).toFixed(1)},${ND.toFixed(1)},nd);vec3 emF=uNight*wmk*lit*lc*(.45+.45*fract(rnd*7.3));vec3 dF=diffuseColor.rgb;if(wmk>.5&&!gr){dF=mix(dF,dF*vec3(2.4,2.1,1.6)+vec3(.05,.04,.02),step(.86,rnd)*.7);dF*=mix(1.,.6,step(rnd,.16));}
+float shop=gr?1.:0.;float lit=step(1.-(gr?min(1.,uLitK*1.5+.2):uLitK),rnd)*uNight;${glassy?'if(!gr)lit*=step(.27,fract(sin(cell.y*3.713+mod(sdq.x*.71+sdq.y*.37,61.))*931.7));/* bureaux : des étages entiers sont éteints */':''}vec3 lc=mix(vec3(1.,.76,.46),vec3(.80,.90,1.),step(.80,fract(rnd*13.7)));if(fract(rnd*31.1)>.94)lc=vec3(.35,.55,1.)*(.7+.3*sin(uTm*9.+rnd*50.)*sin(uTm*5.3));
+float kF=smoothstep(${(ND*.72).toFixed(1)},${ND.toFixed(1)},nd);vec3 emF=uNight*wmk*lit*lc*(.15+1.05*pow(fract(rnd*7.3),2.3))${glassy?'*step(.52,fract(rnd*3.17))*1.25':''};vec3 dF=diffuseColor.rgb;if(wmk>.5&&!gr){dF=mix(dF,dF*vec3(2.4,2.1,1.6)+vec3(.05,.04,.02),step(.86,rnd)*.7);dF*=mix(1.,.6,step(rnd,.16));}
 if(wmk>.5&&inW>.5){float kd=gr?${WR[3]!=null?WR[3].toFixed(1):st===7||st===10?'0.':'2.'}:${WR[2].toFixed(1)};vec3 rm=roomC(pW,rD,vec2(${B.toFixed(2)},gr?${GF.toFixed(2)}:${FLOOR.toFixed(2)}),wR,rnd,kd,lit);float cz=clamp(vRay.z/max(length(vRay),1e-4),.02,1.),fz=pow(1.-cz,4.),fr=1.-.88*fz;
   vec3 dayL=kd>1.5?vec3(1.,.95,.86)*.50:vec3(.92,.96,1.)*.30;emR=rm*(lc*lit*(.55+1.05*fract(rnd*7.3))+dayL*(1.-uNight)*${glassy?'.62':'1.'}+vec3(.012,.014,.022))*fr;vec4 op=opp(vDim.z>.5?vHW.z:vHW.x,vFac.y,normalize(vRay));oA=op.a*(1.-kF);emR=mix(emR,op.rgb*(.09+.80*fz)*1.35+emR*(1.-.09-.80*fz),oA);
   diffuseColor.rgb=mix(${glassy?'vec3(.25,.31,.36)':'vec3(.10,.115,.13)'},dF,kF);emR=mix(emR,emF,kF);rmT.g=mix(.07,rmT.g,kF);rmT.b=.95;}
 else{emR=emF;diffuseColor.rgb=dF;}
+${glassy?`/* de loin, le jour : les vitres renvoient le ciel ; chaque tour a sa teinte (bleu, turquoise, bronze, argent) */
+if(uNight<.99&&vFac.z<.5&&kF>0.){float c2=clamp(vRay.z/max(length(vRay),1e-4),0.,1.),hh=clamp(vFac.y/300.,0.,1.),tb=fract(sin(dot(sdq,vec2(.0173,.0291)))*43758.5);vec3 tv=tb<.32?vec3(.60,.84,1.10):tb<.56?vec3(.62,.98,1.):tb<.72?vec3(1.12,.90,.66):vec3(.94,1.,1.06);
+float so=0.;
+#if NUM_DIR_LIGHTS>0
+so=max(0.,dot(normalize(vNormal),directionalLights[0].direction));
+#endif
+vec3 fcol=vec3(.62,.74,.88);
+#ifdef USE_FOG
+fcol=fogColor;
+#endif
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.062,.080)*tv,kF*wmk*.82*(1.-uNight));
+emR+=fcol*tv*(.030+.22*pow(1.-c2,3.)+.15*hh*hh)*(.62+.95*so)*kF*(.30+.70*wmk)*(.95+.10*fract(rnd*5.9)-.30*step(.93,rnd))*(1.-uNight);}
+if(uNight>.01)emR+=uNight*kF*(1.-step(.5,vFac.z))*vec3(.115,.062,.026)*exp(-vFac.y*.016);/* la nuit : la lueur des rues monte au pied des tours */`:''}
 // usure des murs
 wBm=0.;{float wm=rmT.r*(vFac.z<.5?1.:0.)*(1.-step(.001,revS)),nk=1.-smoothstep(70.,${LITE?'150.':'420.'},nd),age=fract(vSeed.x*.0137+vSeed.y*.0071);vec2 wp=vec2(vFac.x+vDim.z*37.,vFac.y);
   if(wm>.05){vec4 w1=texture2D(uWall,wp*.034+vSeed.yx*.0031),w2=texture2D(uWall,wp*${PLA?'.47':'.19'}+.37),w3=texture2D(uWall,vec2(wp.x*.05,wp.y*.011)+vSeed*.0017);wBm=(w2.r*.7+w1.a*.3)*wm*nk*${PLA?'.34':'1.'};

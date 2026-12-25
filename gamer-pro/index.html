@@ -7422,12 +7422,25 @@ if(vFac.z>.5){texelColor=vec4(vec3(.36,.36,.37),1.);rmT=vec4(1.,.9,0.,1.);}
 if(revS>0.){texelColor=vec4(vec3(.72,.69,.63)*revS,1.);rmT=vec4(.6,.92,0.,1.);}
 diffuseColor*=texelColor;
 vec2 sdq=floor(vSeed*2.+.5)*.5;vec2 cell=floor(vec2(vUv.x,(vFac.y-${GF.toFixed(2)})/${FLOOR.toFixed(2)}));float rnd=fract(sin(dot(cell+mod(sdq*.137,97.)+step(.5,vDim.z)*3.1,vec2(12.9898,78.233)))*43758.5453);rnd=floor(rnd*1021.)/1021.;float wmk=step(.55,rmT.b)*(vFac.z<.5?1.:0.);
-float shop=gr?1.:0.;float lit=step(1.-(gr?min(1.,uLitK*1.5+.2):uLitK),rnd)*uNight;vec3 lc=mix(vec3(1.,.76,.46),vec3(.80,.90,1.),step(.80,fract(rnd*13.7)));if(fract(rnd*31.1)>.94)lc=vec3(.35,.55,1.)*(.7+.3*sin(uTm*9.+rnd*50.)*sin(uTm*5.3));
-float kF=smoothstep(${(ND*.72).toFixed(1)},${ND.toFixed(1)},nd);vec3 emF=uNight*wmk*lit*lc*(.45+.45*fract(rnd*7.3));vec3 dF=diffuseColor.rgb;if(wmk>.5&&!gr){dF=mix(dF,dF*vec3(2.4,2.1,1.6)+vec3(.05,.04,.02),step(.86,rnd)*.7);dF*=mix(1.,.6,step(rnd,.16));}
+float shop=gr?1.:0.;float lit=step(1.-(gr?min(1.,uLitK*1.5+.2):uLitK),rnd)*uNight;${glassy?'if(!gr)lit*=step(.27,fract(sin(cell.y*3.713+mod(sdq.x*.71+sdq.y*.37,61.))*931.7));/* bureaux : des étages entiers sont éteints */':''}vec3 lc=mix(vec3(1.,.76,.46),vec3(.80,.90,1.),step(.80,fract(rnd*13.7)));if(fract(rnd*31.1)>.94)lc=vec3(.35,.55,1.)*(.7+.3*sin(uTm*9.+rnd*50.)*sin(uTm*5.3));
+float kF=smoothstep(${(ND*.72).toFixed(1)},${ND.toFixed(1)},nd);vec3 emF=uNight*wmk*lit*lc*(.15+1.05*pow(fract(rnd*7.3),2.3))${glassy?'*step(.52,fract(rnd*3.17))*1.25':''};vec3 dF=diffuseColor.rgb;if(wmk>.5&&!gr){dF=mix(dF,dF*vec3(2.4,2.1,1.6)+vec3(.05,.04,.02),step(.86,rnd)*.7);dF*=mix(1.,.6,step(rnd,.16));}
 if(wmk>.5&&inW>.5){float kd=gr?${WR[3]!=null?WR[3].toFixed(1):st===7||st===10?'0.':'2.'}:${WR[2].toFixed(1)};vec3 rm=roomC(pW,rD,vec2(${B.toFixed(2)},gr?${GF.toFixed(2)}:${FLOOR.toFixed(2)}),wR,rnd,kd,lit);float cz=clamp(vRay.z/max(length(vRay),1e-4),.02,1.),fz=pow(1.-cz,4.),fr=1.-.88*fz;
   vec3 dayL=kd>1.5?vec3(1.,.95,.86)*.50:vec3(.92,.96,1.)*.30;emR=rm*(lc*lit*(.55+1.05*fract(rnd*7.3))+dayL*(1.-uNight)*${glassy?'.62':'1.'}+vec3(.012,.014,.022))*fr;vec4 op=opp(vDim.z>.5?vHW.z:vHW.x,vFac.y,normalize(vRay));oA=op.a*(1.-kF);emR=mix(emR,op.rgb*(.09+.80*fz)*1.35+emR*(1.-.09-.80*fz),oA);
   diffuseColor.rgb=mix(${glassy?'vec3(.25,.31,.36)':'vec3(.10,.115,.13)'},dF,kF);emR=mix(emR,emF,kF);rmT.g=mix(.07,rmT.g,kF);rmT.b=.95;}
 else{emR=emF;diffuseColor.rgb=dF;}
+${glassy?`/* de loin, le jour : les vitres renvoient le ciel ; chaque tour a sa teinte (bleu, turquoise, bronze, argent) */
+if(uNight<.99&&vFac.z<.5&&kF>0.){float c2=clamp(vRay.z/max(length(vRay),1e-4),0.,1.),hh=clamp(vFac.y/300.,0.,1.),tb=fract(sin(dot(sdq,vec2(.0173,.0291)))*43758.5);vec3 tv=tb<.32?vec3(.60,.84,1.10):tb<.56?vec3(.62,.98,1.):tb<.72?vec3(1.12,.90,.66):vec3(.94,1.,1.06);
+float so=0.;
+#if NUM_DIR_LIGHTS>0
+so=max(0.,dot(normalize(vNormal),directionalLights[0].direction));
+#endif
+vec3 fcol=vec3(.62,.74,.88);
+#ifdef USE_FOG
+fcol=fogColor;
+#endif
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.062,.080)*tv,kF*wmk*.82*(1.-uNight));
+emR+=fcol*tv*(.030+.22*pow(1.-c2,3.)+.15*hh*hh)*(.62+.95*so)*kF*(.30+.70*wmk)*(.95+.10*fract(rnd*5.9)-.30*step(.93,rnd))*(1.-uNight);}
+if(uNight>.01)emR+=uNight*kF*(1.-step(.5,vFac.z))*vec3(.115,.062,.026)*exp(-vFac.y*.016);/* la nuit : la lueur des rues monte au pied des tours */`:''}
 // usure des murs
 wBm=0.;{float wm=rmT.r*(vFac.z<.5?1.:0.)*(1.-step(.001,revS)),nk=1.-smoothstep(70.,${LITE?'150.':'420.'},nd),age=fract(vSeed.x*.0137+vSeed.y*.0071);vec2 wp=vec2(vFac.x+vDim.z*37.,vFac.y);
   if(wm>.05){vec4 w1=texture2D(uWall,wp*.034+vSeed.yx*.0031),w2=texture2D(uWall,wp*${PLA?'.47':'.19'}+.37),w3=texture2D(uWall,vec2(wp.x*.05,wp.y*.011)+vSeed*.0017);wBm=(w2.r*.7+w1.a*.3)*wm*nk*${PLA?'.34':'1.'};
@@ -24859,6 +24872,45 @@ const XVUE=(()=>{const T=THREE,O=T.Object3D.prototype,OBR=O.onBeforeRender,st={o
   /* pour comparer : tout remettre comme avant */
   function coupe(v){st.on=!v;st.mat=!v;if(v)for(let i=L.length-1;i>=0;i--)rend(L[i])}
   window.__vu=vu;return{st,L,vu,cherche,coupe,trie}})();
+
+/* ==== 98h_nuit_en_ville.js ==== */
+/* =====================================================================
+   LA NUIT EN VILLE (3.8) : les lampadaires éclairaient les murs et le sol, mais pas les gens, les voitures ni les fleurs, qui restaient tout noirs.
+   Dans une ville ou un village, la nuit, une lumière chaude tombe maintenant sur tout ce qui est dans la rue.
+   ===================================================================== */
+const XNUIT=(()=>{const H=SC('#d8b48a'),G=SC('#54402c'),S={k:0,v:.78};let ta=0,cible=0;
+  function ou(){const c=camera.position;let k=0;for(const C of CITIES){const T=C.town;if(!T)continue;const dx=Math.max(0,Math.abs(c.x-T.x)-T.w/2),dy=Math.max(0,Math.abs(c.z-T.y)-T.h/2),d=Math.hypot(dx,dy);if(d<260)k=Math.max(k,1-d/260)}
+    if(k<1)for(const t of TOWNS){if(t.type==='city')continue;const d=Math.hypot(c.x-t.x,c.z-t.y)-(t.r||250);if(d<140)k=Math.max(k,.8*(d<0?1:1-d/140))}return k*Math.max(0,Math.min(1,(300-c.y)/220))}
+  XT.postDay=XT.postDay||[];XT.postDay.push(()=>{const n=NIGHTU.value;if(n<.03){S.k=0;return}const m=ME.PL.mode;if((XT.modes[m]&&XT.modes[m].indoor)||m==='pubIn'||m==='dive'||m==='space'||(typeof UNDER!=='undefined'&&UNDER))return;
+    const t=performance.now();if(t>ta||t<ta-900){ta=t+300;cible=ou()}S.k+=(cible-S.k)*.12;const k=S.k*n;if(k<.01)return;hemi.color.lerp(H,.9*k);hemi.groundColor.lerp(G,.85*k);hemi.intensity+=(S.v-hemi.intensity)*k});
+  return S})();
+
+/* ==== 98i_phare_celeste.js ==== */
+/* =====================================================================
+   LA TOUR CÉLESTE, LA NUIT (3.8) : quatre rubans de lumière montent en spirale le long de la tour (turquoise, rose, or),
+   une étoile brille au sommet et deux faisceaux tournent au-dessus de la Métropole : on la voit de très loin.
+   ===================================================================== */
+const XPHARE=(()=>{if(typeof XEMB==='undefined'||!XEMB)return null;const E=XEMB,T=THREE,LO=(MOBILE||XED.k==='mobile'||XED.k==='gratuite')&&!XED.heavy,top=E.H,lant=FLOOR*3,H1=top+lant,G=new T.Group(),U={uT:{value:0},uN:NIGHTU,uH:{value:H1}};G.name='phareCeleste';
+  const ring=y=>{const A=E.at(y),h=A.s/2+.35,c=A.s*.13,ca=Math.cos(A.a),sa=Math.sin(A.a);return[[h-c,-h],[h,-h+c],[h,h-c],[h-c,h],[-h+c,h],[-h,h-c],[-h,-h+c],[-h+c,-h]].map(([x,y])=>[A.cx+x*ca-y*sa,A.cy+x*sa+y*ca,A.cx,A.cy])};
+  /* rubans : assez larges pour rester visibles de loin */
+  {const p=[],o=[],s=[],ix=[],N=LO?60:120;let v=0;for(const j of[0,2,4,6])for(let i=0;i<=N;i++){const y=E.PODH+(H1-E.PODH)*i/N,R=ring(Math.min(y,top)),a=R[j],b=R[(j+1)%8],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,dx=x-a[2],dz=z-a[3],l=Math.hypot(dx,dz)||1;for(const k of[-1,1]){p.push(x,y,z);o.push(dx/l,dz/l);s.push(k,j)}if(i<N)ix.push(v,v+2,v+1,v+1,v+2,v+3);v+=2}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aO',new T.Float32BufferAttribute(o,2));g.setAttribute('aS',new T.Float32BufferAttribute(s,2));g.setIndex(ix);g.computeBoundingSphere();
+    const m=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,toneMapped:false,
+      vertexShader:`attribute vec2 aO,aS;uniform float uH;varying vec3 vB;varying float vD;void main(){vec4 w=modelMatrix*vec4(position,1.);float d=distance(cameraPosition,w.xyz),h=max(.7,d*.0011);vec2 L=vec2(-aO.y,aO.x);w.xz+=L*aS.x*h+aO*(.5+d*.0004);vB=vec3(aS.x,position.y/uH,aS.y);vD=d;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`uniform float uT,uN;varying vec3 vB;varying float vD;void main(){float e=1.-abs(vB.x),f=fract(vB.y*1.35-uT*.055+vB.z*.125),w=smoothstep(0.,.18,f)*(1.-smoothstep(.72,1.,f));vec3 c=f<.5?mix(vec3(.10,.95,1.),vec3(1.,.22,.62),smoothstep(.12,.5,f)):mix(vec3(1.,.22,.62),vec3(1.,.72,.26),smoothstep(.5,.85,f));float k=(.30+.95*w)*smoothstep(0.,.5,e);k*=.85+.15*sin(uT*2.+vB.y*60.);gl_FragColor=vec4(c*k*1.35*uN,1.);}`});
+    const q=new T.Mesh(g,m);q.renderOrder=6;G.add(q)}
+  const C=E.at(top),Y=H1+E.spire*.55;
+  /* l'étoile du sommet */
+  const tx=ctex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.12,'rgba(210,245,255,.75)');r.addColorStop(.38,'rgba(120,200,255,.16)');r.addColorStop(1,'rgba(80,160,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';for(const a of[0,Math.PI/2]){g.save();g.translate(64,64);g.rotate(a);const l=g.createLinearGradient(-64,0,64,0);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.5,'rgba(255,255,255,.8)');l.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(-64,-1.2,128,2.4);g.restore()}});
+  const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false}));sp.position.set(C.cx,H1+E.spire+1,C.cy);sp.renderOrder=7;G.add(sp);
+  /* deux faisceaux qui tournent */
+  let B=null;if(!LO){B=new T.Group();B.position.set(C.cx,Y,C.cy);const L=2600,g=new T.CylinderGeometry(95,2.5,L,20,1,true);g.translate(0,L/2,0);g.rotateZ(-Math.PI/2);g.computeBoundingSphere();const m=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,toneMapped:false,
+      vertexShader:`varying float vL,vF;void main(){vL=position.x/2600.;vec4 w=modelMatrix*vec4(position,1.);vec3 n=normalize(mat3(modelMatrix)*normal),v=normalize(cameraPosition-w.xyz);vF=abs(dot(n,v));gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`uniform float uN;varying float vL,vF;void main(){float a=pow(1.-vL,1.7)*smoothstep(.02,.75,vF)*.17+pow(1.-vL,9.)*.35*vF;gl_FragColor=vec4(vec3(.74,.90,1.)*a*uN,1.);}`});
+    for(const s of[0,Math.PI]){const q=new T.Mesh(g,m);q.rotation.set(0,s,.075);q.renderOrder=5;B.add(q)}G.add(B)}
+  scene.add(G);G.visible=false;
+  XT.frame.push(dt=>{const n=NIGHTU.value,m=ME.PL.mode,on=n>.03&&!(XT.modes[m]&&XT.modes[m].indoor)&&m!=='pubIn'&&m!=='dive'&&!(typeof UNDER!=='undefined'&&UNDER);if(G.visible!==on)G.visible=on;if(!on)return;U.uT.value=(U.uT.value+dt)%2000;if(B)B.rotation.y=(B.rotation.y+dt*.16)%(Math.PI*2);const d=Math.hypot(camera.position.x-C.cx,camera.position.y-H1,camera.position.z-C.cy);sp.scale.setScalar(Math.max(26,d*.055));sp.material.opacity=n*(.82+.18*Math.sin(U.uT.value*1.7))});
+  return{G,U,B}})();
 
 /* ==== 99a_cascades.js ==== */
 /* =====================================================================
