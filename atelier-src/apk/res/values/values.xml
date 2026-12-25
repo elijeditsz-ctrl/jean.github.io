@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app">TGV M — Le Monde</string>
+  <string name="app">@APP@</string>
+  <bool name="studio">@ST@</bool>
   <color name="fond">#0b1220</color>
   <style name="Jeu" parent="@android:style/Theme.Material.NoActionBar">
     <item name="android:windowBackground">@color/fond</item>

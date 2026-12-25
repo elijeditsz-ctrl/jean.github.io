@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -68,8 +69,15 @@ public class MainActivity extends Activity {
     pleinEcran();
   }
 
+  /** Vrai dans l'application « TGVM Studio » : elle ouvre le site, toujours a jour. Faux dans l'application du jeu. */
+  private boolean studio() {
+    int i = getResources().getIdentifier("studio", "bool", getPackageName());
+    return i != 0 && getResources().getBoolean(i);
+  }
+
   /** Clavier et souris (Chromebook) : edition Chromebook. Doigts : edition Mobile. */
   private String depart() {
+    if (studio()) return SITE + "/index.html";
     boolean ordi = getPackageManager().hasSystemFeature("org.chromium.arc")
         || getPackageManager().hasSystemFeature("org.chromium.arc.device_management")
         || !getPackageManager().hasSystemFeature("android.hardware.touchscreen")
@@ -95,6 +103,13 @@ public class MainActivity extends Activity {
     web.setWebViewClient(new Client());
     web.setWebChromeClient(new Ecran());
     web.addJavascriptInterface(new Pont(), "TGVMApp");
+    web.setDownloadListener(new DownloadListener() {
+      @Override public void onDownloadStart(String u, String a, String c, String t, long n) {
+        if (u == null || !(u.startsWith("http://") || u.startsWith("https://"))) return; // blob: et data: passent par le crochet
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)).addCategory(Intent.CATEGORY_BROWSABLE)); }
+        catch (Exception e) { dit("Impossible de t\u00e9l\u00e9charger ce fichier."); }
+      }
+    });
     cadre.removeAllViews();
     cadre.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     web.requestFocus();
@@ -157,6 +172,13 @@ public class MainActivity extends Activity {
   /** Le site en ligne, pour les pages qui ne sont pas dans l'application. */
   static final String SITE = "https://elijeditsz-ctrl.github.io/jean.github.io";
 
+  /** Fichiers que le navigateur telecharge mieux que nous (videos, archives, applications, documents). */
+  static boolean lourd(String p) {
+    if (p == null) return false;
+    String e = p.toLowerCase(Locale.ROOT);
+    return e.endsWith(".apk") || e.endsWith(".zip") || e.endsWith(".pdf") || e.endsWith(".mp4");
+  }
+
   private boolean existe(String p) {
     if (p == null || p.length() == 0) return false;
     try { getAssets().open(p).close(); return true; } catch (IOException e) { return false; }
@@ -188,6 +210,7 @@ public class MainActivity extends Activity {
 
     @Override public boolean shouldOverrideUrlLoading(WebView v, String adresse) {
       Uri u = Uri.parse(adresse);
+      if (studio() && adresse.startsWith(SITE) && !lourd(u.getPath())) return false;
       if (HOTE.equals(u.getHost())) {
         if (existe(chemin(u))) return false;
         u = Uri.parse(SITE + (u.getPath() == null ? "" : u.getPath())); // galerie, documents : sur le site
@@ -205,8 +228,9 @@ public class MainActivity extends Activity {
       String a = v.getUrl();
       cadre.removeAllViews(); v.destroy(); web = null;
       if (++chutes > 2) { dit("Ce t\u00e9l\u00e9phone manque de m\u00e9moire pour le jeu."); finish(); return true; }
-      if (a == null || !a.startsWith(BASE)) a = depart();
+      if (a == null || !(a.startsWith(BASE) || a.startsWith(SITE))) a = depart();
       int q = a.indexOf('?'); if (q > 0) a = a.substring(0, q);
+      q = a.indexOf('#'); if (q > 0) a = a.substring(0, q);
       dit("La m\u00e9moire \u00e9tait pleine. Je rouvre le jeu en plus l\u00e9ger.");
       ouvre(a + "?petit");
       return true;
