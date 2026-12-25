@@ -1,7 +1,7 @@
 /* régie : l'horloge du jeu n'avance que quand on le demande, d'un pas exact ; caméra libre ou normale ; images clés avec profondeur */
 window.REG=(()=>{const R0=window.__raf0||(window.__raf0=window.requestAnimationFrame.bind(window)),P0=window.__pn0||(window.__pn0=performance.now.bind(performance)),nul=()=>true;let on=false,t=0,W=1280,H=720,K=null;
   function taille(w,h){W=w;H=h;renderer.setPixelRatio(1);renderer.setSize(w,h,false);if(composer){composer.setPixelRatio&&composer.setPixelRatio(1);composer.setSize(w,h);if(fxaaPass)fxaaPass.material.uniforms.resolution.value.set(1/w,1/h)}K=null}
-  function start(q,w,h){if(!on){on=true;renderer.domElement.style.visibility="hidden";t=P0()+50;performance.now=()=>t;window.requestAnimationFrame=f=>(f===XFRAME||f===frame)?0:R0(f)}qUser=true;RSAUTO=false;RSCALE=1;const Q=q==null?1:q;if(QUALITY!==Q||W!==(w||1280)){QUALITY=Q;try{applyQuality()}catch(e){}}window.__noAO=Q<2?1:0;taille(w||1280,h||720);return on}
+  function start(q,w,h){if(!on){on=true;renderer.domElement.style.visibility="hidden";t=P0()+50;performance.now=()=>t;window.requestAnimationFrame=f=>(f===XFRAME||f===frame)?0:R0(f)}try{GFX.C.sel=window.__filmQ||'haute';GFX.apply(GFX.C.sel,true)}catch(e){}qUser=true;RSAUTO=false;RSCALE=1;const Q=q==null?1:q;if(QUALITY!==Q||W!==(w||1280)){QUALITY=Q;try{applyQuality()}catch(e){}}window.__noAO=Q<2?1:0;taille(w||1280,h||720);return on}
   function stop(){if(!on)return;on=false;renderer.domElement.style.visibility="visible";performance.now=P0;window.requestAnimationFrame=R0;R0(XFRAME)}
   /* n pas de dt secondes sans dessiner */
   function sim(n,dt){const o=XT.render;XT.render=nul;try{for(let i=0;i<n;i++){t+=(dt||.0333)*1000;frame(t)}}finally{XT.render=o}return t}

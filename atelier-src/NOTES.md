@@ -116,6 +116,12 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - `okLand` (bêtes sauvages) exclut les villes et villages ; `window.__clair` = cercles sans arbres (pas de tir).
 - `bld.sh` construit et s'arrête net si une correction ne trouve pas son texte ; `tf.sh` construit et relance le banc du tournage. `/tmp/addp.py` (`ajoute`) met une correction au bon endroit (module « new » ou patches.py).
 
+## Étape 29 (25 décembre, caches 3.7b à 3.8) — applications Android, série vidéo
+- `apk/fais.sh <version> <code>` construit `TGVM-Le-Monde.apk` (le jeu entier, hors ligne) et `TGVM-Studio.apk` (ouvre le site) à partir de ce qui est *validé* dans le dépôt, sans le SDK de Google (paquets Ubuntu aapt, apksigner, zipalign, dalvik-exchange, libandroid-23-java). Clé de signature et mot de passe : dossier `secret/`, jamais publiés ; la même clé doit servir à chaque mise à jour, sinon le téléphone refuse. Pas encore essayé sur un vrai téléphone.
+- `new/99v_serie.js` (`XAPPREND`) : bouton « 📺 Apprendre en vidéo » (menu Plus et Guide), liste des 25 épisodes, ouvre `../galerie/#epN`.
+- **Série** (`film/ep/`) : `textes.py` (phrases dites), `voixep.py` (voix Kokoro « Siwis », CC BY 4.0, à citer), `plans.py` (plans de chaque phrase), `aide.js` (mises en scène), `tout.py` (tourne ce qui manque, un navigateur neuf tous les 170 images ; pause : `/tmp/pause_film`), `episode.py n` (assemble l'épisode en large 1920×1080 et en vertical 1080×1920 ; `episode.py n:t1,t2` = images d'essai), `assemble.py` (assemble au fil de l'eau ; arrêt : `/tmp/stop_assemble`), `srt.py`, `longue.py intro|fin|tout` (grande vidéo, chapitres), `serie.py` (version légère et galerie), `miniature.py` (miniatures YouTube), `kit.py` + `yt/fiches.py` (page « Kit YouTube » : titres, descriptions, mots-clés).
+- **Villes** : `film/villes_auto.py tout n…` (n = numéro dans `CITIES`) écrit les six plans, les tourne et monte le film ; textes dans `plans/villes.json`.
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).

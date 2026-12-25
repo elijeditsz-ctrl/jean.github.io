@@ -7269,7 +7269,7 @@ function updateTraffic(dt){simClock+=dt;if(XCARN)XCARN.begin(dt);
   const far=cs.dist>6500,R=Math.max(1500,cs.dist*3.2),R2=R*R,NR2=(R+320)**2,cnt={};for(const k in VM)cnt[k]=0;
   if(!far)for(let i=0,n=vehicles.length;i<n;i++){const v=vehicles[i];if(!v.pr&&(i&7)!==TFN)continue;const P=v.s<0&&v.tr?transPt(v.tr,Math.max(0,Math.min(1,(v.s+v.tr.len)/v.tr.len)),VPOS):edgePt(v.e,v.s,v,VPOS);let x=P[0],z=P[1];const a=P[3];
     if(v.type==='bike'){x+=-Math.sin(a)*2.3;z+=Math.cos(a)*2.3}v.wx=x;v.wz=z;v.wy=P[2];v.wa=a;const q=(x-cs.tx)**2+(z-cs.ty)**2;v.pr=q<NR2;if(q>R2){v.vis=false;continue}v.vis=true;if(v===window.__rideHide)continue;
-    feux(v,dt);if(XCARN&&XCARN.put(v,x,P[2]+.34,z,a,P[4]||0,dt))continue;poseV(v,x,P[2]+.34,z,a,P[4]||0,cnt)}
+    feux(v,dt);if(window.__vu&&!window.__vu(x,P[2],z,12))continue;/* 3.8 : derrière toi, il roule mais on ne le dessine pas */if(XCARN&&XCARN.put(v,x,P[2]+.34,z,a,P[4]||0,dt))continue;poseV(v,x,P[2]+.34,z,a,P[4]||0,cnt)}
   if(XCARN)XCARN.end(cnt,poseV);
   for(const k in VM){VM[k].count=cnt[k];VM[k].instanceMatrix.needsUpdate=true;if(VM[k].instanceColor)VM[k].instanceColor.needsUpdate=true;if(VM[k].userData.iL)VM[k].userData.iL.needsUpdate=true}updateLights()}
 /* feux tricolores (toutes les villes) */
@@ -20313,7 +20313,7 @@ const NAT2=(()=>{
   function spawnSea(k,x,y){const d=SEAS[k],XF=typeof XFOND!=='undefined'&&XFOND.bete(d[0]==='raie'?'manta':d[0]),g=XF||geoOf(d[0]);if(!g)return null;const m=XF||new THREE.Mesh(g,skinMat(d[1]).clone());{const L=d[2]*U;if(!H0['s_'+k]){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox;H0['s_'+k]=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)}m.scale.setScalar(L/H0['s_'+k])}m.castShadow=false;scene.add(m);
     const a={k,d,m,x,y,hd:R()*TAU,ph:R()*10,dp:d[4]+R()*4,br:R()*14,bk:-1,spd:k==='orque'?7.5:k==='raie'?3:k==='requinmarteau'?6:3.4};sea_.push(a);return a}
   const sat=(typeof SEA_LEVEL==='number')?SEA_LEVEL:-5;
-  const okLand=(x,y)=>{try{const vz=ME._d.EWP_?ME._d.EWP_(-40,0):[1e9,0];for(const c of CITIES){const t=c.town;if(t&&Math.abs(x-t.x)<t.w/2+160&&Math.abs(y-t.y)<t.h/2+160)return false}for(const t of TOWNS)if(t.type!=='city'&&Math.hypot(x-t.x,y-t.y)<(t.r||250)+90)return false;return Math.hypot(x-vz[0],y-vz[1])>380&&!isWater(x,y)&&!(typeof nearRoad==='function'&&nearRoad(x,y,14))}catch(e){return false}};
+  const okLand=(x,y)=>{try{const vz=ME._d.EWP_?ME._d.EWP_(-40,0):[1e9,0];for(const c of CITIES){const t=c.town;if(t&&Math.abs(x-t.x)<t.w/2+160&&Math.abs(y-t.y)<t.h/2+160)return false}for(const t of TOWNS)if(t.type!=='city'&&Math.hypot(x-t.x,y-t.y)<(t.r||250)+90)return false;/* 3.8 : pas de bisons sur les pistes d'aéroport */for(const a of AIRPORTS)if(Math.abs(x-a.x)<1500&&Math.abs(y-a.y)<1100)return false;return Math.hypot(x-vz[0],y-vz[1])>380&&!isWater(x,y)&&!(typeof nearRoad==='function'&&nearRoad(x,y,14))}catch(e){return false}};
   function pickWild(x,y){const trop=(typeof coldAt==='function'?coldAt(y)<.25:true)&&(x>26832.8||y>22360.7),r=R(),cold=typeof coldAt==='function'&&coldAt(y)>.4;
     if(trop)return r<.3?'tigre':r<.5?'hyene':r<.75?'rhinoceros':'hippopotame';return cold?null:(r<.55?'bison':null)}
   function wild(dt){
@@ -20791,7 +20791,7 @@ const XMONDE=(()=>{const D=ME._d,PL=ME.PL,R=Math.random,TAU=Math.PI*2,V=XPAYSV;
     ['⚠️ Dangers','Un train qui te percute fait très mal et te projette : ne marche jamais sur les voies. Le froid de la nuit, la faim et les animaux te blessent aussi. À 0 ❤️, tu recommences à l’hôpital.'],
     ['🔭 Distance de vue','Menu Plus › 🧩 Zone détaillée : petite, moyenne, grande, immense. Plus elle est grande, plus tu vois loin les arbres, villages, herbes et animaux (et plus l’ordinateur travaille). 🦌 Vue faune règle les animaux seuls.'],
     ['💼 Argent et entreprises','Crée des entreprises, rachète des concurrents, gère ton équipe ; achète des maisons, des îles, des rames de TGV, un pays. Président : 🏛 Gouverner règle impôts et services de chaque ville.']];
-  function guide(){S.tut.guide=1;D.openDlg('📖 Guide du jeu · version '+XT.ver,'Tout ce que tu peux faire dans TGV M — Le Monde',`<div style="max-height:440px;overflow:auto;line-height:1.38">${GUIDE.map(([t,d])=>`<h3 style="margin:10px 0 2px">${t}</h3><p style="margin:0">${d}</p>`).join('')}</div>`,[{t:'🎬 Tutoriel vidéo',fn:()=>{D.closeDlg();try{XTUTO.start()}catch(e){}}},{t:'🎓 Relancer le tutoriel',fn:()=>{D.closeDlg();try{XT.tutStart(true)}catch(e){ME.toast('🎓 Le tutoriel se relance depuis le menu Aide')}}},{t:'Fermer',fn:()=>D.closeDlg()}])}
+  function guide(){S.tut.guide=1;D.openDlg('📖 Guide du jeu · version '+XT.ver,'Tout ce que tu peux faire dans TGV M — Le Monde',`<div style="max-height:440px;overflow:auto;line-height:1.38">${GUIDE.map(([t,d])=>`<h3 style="margin:10px 0 2px">${t}</h3><p style="margin:0">${d}</p>`).join('')}</div>`,[{t:'📺 La série : 25 épisodes',fn:()=>{D.closeDlg();try{XAPPREND.menu()}catch(e){}}},{t:'🎬 Visite filmée',fn:()=>{D.closeDlg();try{XTUTO.start()}catch(e){}}},{t:'🎓 Relancer le tutoriel',fn:()=>{D.closeDlg();try{XT.tutStart(true)}catch(e){ME.toast('🎓 Le tutoriel se relance depuis le menu Aide')}}},{t:'Fermer',fn:()=>D.closeDlg()}])}
   /* ---------------- boutons du menu ---------------- */
   XT.ready.push(()=>{const m=document.getElementById('more');if(m&&!m.querySelector('[data-pw]')){for(const[k,t,f] of [['pw','🌍 Pays du monde',open],['gd','📖 Guide du jeu',guide]]){const b=document.createElement('button');b.className='btn';b.dataset[k]=1;b.textContent=t;b.onclick=f;m.appendChild(b)}}
     const o=XT.get('monde');if(o){S.owned=o.owned||{};S.pres=o.pres||{};Object.assign(S.tut,o.tut||{});for(const p of o.parcels||[]){const q=Object.assign({},p);S.parcels.push(q);try{drawParcel(q)}catch(e){}}}
@@ -24800,6 +24800,76 @@ const XTROT=(()=>{const RW=6.5,LT=5;let der=null;
   if(P.ctrl&&!P.fp&&!window.__camFn&&(m==='walk'||(m==='car'||m==='moto'||m==='bike')&&!P.carIn)){v=camera.position.distanceTo(V.set(P.x,(P.h!=null?P.h:gH(P.x,P.y))+2.4,P.y))*1.22;if(!(v>4&&v<60))v=0}
   LEAFU.uNe.value=v})}
 
+/* ==== 98g_image_rapide.js ==== */
+/* =====================================================================
+   IMAGE PLUS RAPIDE (3.8) : même image, beaucoup moins de travail pour l'ordinateur.
+   1. Le moteur recalculait à chaque image la place de 47 000 objets, même immobiles ou invisibles : il ne le fait plus que pour ce qui bouge.
+   2. Les objets répétés (potelets, bancs, palmiers, poubelles, voitures…) étaient dessinés même derrière toi : seuls ceux que l'on voit le sont.
+   ===================================================================== */
+const XVUE=(()=>{const T=THREE,O=T.Object3D.prototype,OBR=O.onBeforeRender,st={on:true,mat:true,n:0,vus:0,tous:0,env:0};
+  /* ---------- 1. places des objets : seulement ce qui a changé ---------- */
+  const base=O.updateMatrixWorld,um=O.updateMatrix;let SK=false;const trace=o=>{const q=o.quaternion,s=o.scale;return q._x*1.731+q._y*2.693+q._z*3.917+q._w*5.119+s.x*7.333+s.y*11.71+s.z*13.93};
+  /* la trace de l'orientation et de la taille est notée au moment où la matrice est calculée, qui que ce soit qui la calcule */
+  O.updateMatrix=function(){um.call(this);this.__h=trace(this)};
+  O.updateMatrixWorld=function(force){if(!st.mat)return base.call(this,force);
+    if(this.matrixAutoUpdate){const p=this.position,e=this.matrix.elements;if(p.x!==e[12]||p.y!==e[13]||p.z!==e[14]||trace(this)!==this.__h)this.updateMatrix()}
+    if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
+    const c=this.children;for(let i=0;i<c.length;i++){const k=c[i];if(SK&&!k.visible){if(force)k.matrixWorldNeedsUpdate=true;continue}k.updateMatrixWorld(force)}};
+  /* pour l'image, ce qui est caché attend : il sera remis à jour quand il redeviendra visible */
+  scene.updateMatrixWorld=function(force){SK=true;try{O.updateMatrixWorld.call(this,force)}finally{SK=false}};
+  /* la sphère qui entoure un objet n'est recalculée que s'il a bougé ; un objet plus petit qu'un point de l'écran n'est pas dessiné */
+  const FP=T.Frustum.prototype,ioB=FP.intersectsObject,sfB=FP.setFromProjectionMatrix;let FM=null,attend=false;
+  FP.setFromProjectionMatrix=function(m){sfB.call(this,m);const Q=this.__p||(this.__p=new Float64Array(24)),P=this.planes;for(let i=0,j=0;i<6;i++){const n=P[i].normal;Q[j++]=n.x;Q[j++]=n.y;Q[j++]=n.z;Q[j++]=P[i].constant}if(attend){attend=false;FM=this}else if(FM===this)FM=null;/* même objet pour les filtres plein écran : la règle des petits objets ne vaut que pour le monde */return this};
+  FP.intersectsObject=function(o){const Q=this.__p;if(!st.mat||!Q)return ioB.call(this,o);let x,y,z,R;const f=o.__fs;if(f){x=f[0];y=f[1];z=f[2];R=f[3]}else{const g=o.geometry;let b=g.boundingSphere;if(b===null){g.computeBoundingSphere();b=g.boundingSphere;if(b===null)return true}const c=b.center,e=o.matrixWorld.elements;let w=o.__ws;
+      if(w===undefined||w[4]!==c.x||w[5]!==c.y||w[6]!==c.z||w[7]!==b.radius||w[8]!==e[12]||w[9]!==e[13]||w[10]!==e[14]||w[11]!==e[0]||w[12]!==e[5]||w[13]!==e[2]||w[14]!==e[6]||w[15]!==e[10]){if(w===undefined)w=o.__ws=new Float64Array(16);const X=c.x,Y=c.y,Z=c.z;w[0]=e[0]*X+e[4]*Y+e[8]*Z+e[12];w[1]=e[1]*X+e[5]*Y+e[9]*Z+e[13];w[2]=e[2]*X+e[6]*Y+e[10]*Z+e[14];
+        w[3]=b.radius*Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10]));w[4]=X;w[5]=Y;w[6]=Z;w[7]=b.radius;w[8]=e[12];w[9]=e[13];w[10]=e[14];w[11]=e[0];w[12]=e[5];w[13]=e[2];w[14]=e[6];w[15]=e[10]}
+      x=w[0];y=w[1];z=w[2];R=w[3]}
+    if(R!==R)return ioB.call(this,o);const l=-R;if(Q[0]*x+Q[1]*y+Q[2]*z+Q[3]<l||Q[4]*x+Q[5]*y+Q[6]*z+Q[7]<l||Q[8]*x+Q[9]*y+Q[10]*z+Q[11]<l||Q[12]*x+Q[13]*y+Q[14]*z+Q[15]<l||Q[16]*x+Q[17]*y+Q[18]*z+Q[19]<l||Q[20]*x+Q[21]*y+Q[22]*z+Q[23]<l)return false;
+    return!(this===FM&&(x-cx)*(x-cx)+(y-cy)*(y-cy)+(z-cz)*(z-cz)>R*R*KK)};
+  /* ---------- 2. objets répétés : tri à l'unité ---------- */
+  /* l'objet d'origine passe sur une couche que personne ne dessine ; si un autre module le cache (masque 0) ou change sa couche, on suit */
+  const CACHE=1<<30,L=[],PL=new Float64Array(24),PM=new Float64Array(24),M=new T.Matrix4(),ID=new T.Matrix4().elements,V=new T.Vector3();let cx=0,cy=0,cz=0,KK=1e12,mx=0,my=0,mz=0,MG=24,main=false;
+  function plans(cam,P){const e=M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;let j=0;const f=(a,b,c,d)=>{const l=1/(Math.hypot(a,b,c)||1);P[j++]=a*l;P[j++]=b*l;P[j++]=c*l;P[j++]=d*l};
+    f(e[3]-e[0],e[7]-e[4],e[11]-e[8],e[15]-e[12]);f(e[3]+e[0],e[7]+e[4],e[11]+e[8],e[15]+e[12]);f(e[3]+e[1],e[7]+e[5],e[11]+e[9],e[15]+e[13]);f(e[3]-e[1],e[7]-e[5],e[11]-e[9],e[15]-e[13]);f(e[3]+e[2],e[7]+e[6],e[11]+e[10],e[15]+e[14]);f(e[3]-e[2],e[7]-e[6],e[11]-e[10],e[15]-e[14])}
+  const dans=(P,x,y,z,R)=>{for(let j=0;j<24;j+=4)if(P[j]*x+P[j+1]*y+P[j+2]*z+P[j+3]<-R)return false;return true};
+  const ident=m=>{const e=m.elements;for(let i=0;i<16;i++)if(e[i]!==ID[i])return false;return true};
+  function bon(o){if(!o.isInstancedMesh||o.frustumCulled||o.__vue!==undefined||o.userData.vue||!o.visible||!o.layers.mask||o.count<6||o.onBeforeRender!==OBR)return false;const g=o.geometry,m=o.material,a=o.instanceMatrix.array;if(!g||!m||!a||a.length<o.count*16)return false;
+    if(Array.isArray(m)?m.some(q=>q.transparent):m.transparent)return false;for(const k in g.attributes)if(g.attributes[k].isInstancedBufferAttribute)return false;
+    const c=g.index?g.index.count:g.attributes.position?g.attributes.position.count:0;if(c/3*o.count<2000)return false;if(!g.boundingSphere){try{g.computeBoundingSphere()}catch(e){return false}}if(!(g.boundingSphere&&g.boundingSphere.radius>0))return false;return ident(o.matrixWorld)}
+  function prend(o){const g=o.geometry,cap=o.instanceMatrix.count,p=new T.InstancedMesh(g,o.material,1);p.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(cap*16),16);p.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    if(o.instanceColor){p.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);p.instanceColor.setUsage(T.DynamicDrawUsage)}
+    p.count=0;p.visible=false;p.frustumCulled=true;p.__fs=[0,0,0,1e9];p.castShadow=o.castShadow;p.receiveShadow=o.receiveShadow;p.renderOrder=o.renderOrder;p.matrixAutoUpdate=false;p.raycast=()=>{};p.name=o.name;if(o.customDepthMaterial)p.customDepthMaterial=o.customDepthMaterial;p.userData.vue=1;p.layers.mask=o.layers.mask;
+    const r={o,p,m:o.layers.mask,im:o.instanceMatrix,cap,v:-1,vc:-1,n:-1,g:null,S:new Float32Array(cap*4),B:[0,0,0,0],I:new Int32Array(cap),k:0};o.layers.mask=CACHE;o.__vue=r;o.parent.add(p);L.push(r);st.n=L.length}
+  function rend(r){const i=L.indexOf(r);if(i>=0)L.splice(i,1);if(r.p.parent)r.p.parent.remove(r.p);if(r.o.layers.mask)r.o.layers.mask=r.m;r.o.__vue=undefined;st.n=L.length}
+  /* sphère autour de chaque exemplaire, et sphère autour de tous */
+  function spheres(r){const o=r.o,g=o.geometry,A=o.instanceMatrix.array,n=o.count,S=r.S,b=g.boundingSphere,x0=b.center.x,y0=b.center.y,z0=b.center.z;let a1=1e30,a2=1e30,a3=1e30,b1=-1e30,b2=-1e30,b3=-1e30;
+    for(let i=0,j=0,q=0;i<n;i++,j+=16,q+=4){const s=Math.sqrt(Math.max(A[j]*A[j]+A[j+1]*A[j+1]+A[j+2]*A[j+2],A[j+4]*A[j+4]+A[j+5]*A[j+5]+A[j+6]*A[j+6],A[j+8]*A[j+8]+A[j+9]*A[j+9]+A[j+10]*A[j+10])),x=A[j]*x0+A[j+4]*y0+A[j+8]*z0+A[j+12],y=A[j+1]*x0+A[j+5]*y0+A[j+9]*z0+A[j+13],z=A[j+2]*x0+A[j+6]*y0+A[j+10]*z0+A[j+14],R=b.radius*s;S[q]=x;S[q+1]=y;S[q+2]=z;S[q+3]=R;
+      if(R>0){if(x-R<a1)a1=x-R;if(y-R<a2)a2=y-R;if(z-R<a3)a3=z-R;if(x+R>b1)b1=x+R;if(y+R>b2)b2=y+R;if(z+R>b3)b3=z+R}}
+    const B=r.B;B[0]=(a1+b1)/2;B[1]=(a2+b2)/2;B[2]=(a3+b3)/2;B[3]=b1>=a1?Math.hypot(b1-a1,b2-a2,b3-a3)/2:-1;r.v=o.instanceMatrix.version;r.n=n;r.g=g}
+  function trie(r){const o=r.o,p=r.p,im=o.instanceMatrix,ic=o.instanceColor;if(o.parent===null||im!==r.im||(ic&&!p.instanceColor)){rend(r);return}
+    const lm=o.layers.mask;if(lm!==CACHE&&lm!==0){r.m=(lm&CACHE?r.m:0)|(lm&~CACHE);p.layers.mask=r.m;o.layers.mask=CACHE}
+    if(!lm||!o.visible||!o.count||!im.array||im.array.length<o.count*16){p.visible=false;return}
+    let ch=false;if(im.version!==r.v||o.count!==r.n||o.geometry!==r.g){if(p.geometry!==o.geometry)p.geometry=o.geometry;spheres(r);ch=true}if(p.material!==o.material)p.material=o.material;if(p.castShadow!==o.castShadow)p.castShadow=o.castShadow;
+    const n=r.n,B=r.B,S=r.S,I=r.I,mg=o.castShadow?MG:3;st.tous+=n;if(B[3]<0||!dans(PL,B[0],B[1],B[2],B[3]+mg)&&(B[0]-cx)**2+(B[1]-cy)**2+(B[2]-cz)**2>(B[3]+70)**2){p.visible=false;if(ch)r.k=-1;return}
+    let k=0,a1=1e30,a2=1e30,a3=1e30,b1=-1e30,b2=-1e30,b3=-1e30;for(let i=0,q=0;i<n;i++,q+=4){const x=S[q],y=S[q+1],z=S[q+2],R=S[q+3];if(!(R>0))continue;const d=(x-cx)*(x-cx)+(y-cy)*(y-cy)+(z-cz)*(z-cz);
+      if(d>4900){if(d>R*R*KK)continue;const l=-(R+mg);if(PL[0]*x+PL[1]*y+PL[2]*z+PL[3]<l||PL[4]*x+PL[5]*y+PL[6]*z+PL[7]<l||PL[8]*x+PL[9]*y+PL[10]*z+PL[11]<l||PL[12]*x+PL[13]*y+PL[14]*z+PL[15]<l||PL[16]*x+PL[17]*y+PL[18]*z+PL[19]<l||PL[20]*x+PL[21]*y+PL[22]*z+PL[23]<l)continue}
+      if(x-R<a1)a1=x-R;if(y-R<a2)a2=y-R;if(z-R<a3)a3=z-R;if(x+R>b1)b1=x+R;if(y+R>b2)b2=y+R;if(z+R>b3)b3=z+R;if(I[k]!==i){I[k]=i;ch=true}k++}
+    if(k!==r.k){ch=true;r.k=k}st.vus+=k;p.count=k;p.visible=k>0;if(!k)return;{const f=p.__fs;f[0]=(a1+b1)/2;f[1]=(a2+b2)/2;f[2]=(a3+b3)/2;f[3]=Math.hypot(b1-a1,b2-a2,b3-a3)/2}
+    const cc=ic&&ic.version!==r.vc;if(ch){const A=im.array,D=p.instanceMatrix.array;for(let q=0,t=0;q<k;q++){const s=I[q]*16;for(let z=0;z<16;z++)D[t++]=A[s+z]}const u=p.instanceMatrix.updateRange;u.offset=0;u.count=k*16;p.instanceMatrix.needsUpdate=true;st.env+=k}
+    if(ic&&(ch||cc)){const A=ic.array,D=p.instanceColor.array;for(let q=0,t=0;q<k;q++){const s=I[q]*3;D[t++]=A[s];D[t++]=A[s+1];D[t++]=A[s+2]}const u=p.instanceColor.updateRange;u.offset=0;u.count=k*3;p.instanceColor.needsUpdate=true;r.vc=ic.version}}
+  const av=scene.onBeforeRender;scene.onBeforeRender=function(r,sc,cam){av.apply(this,arguments);if(!st.on)return;attend=true;{const a=sun.position,b=sun.target.position,l=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)||1;MG=Math.min(95,14+10/Math.max(.1,(a.y-b.y)/l))/* soleil bas : ombres longues */}plans(cam,PL);const e=cam.matrixWorld.elements;cx=e[12];cy=e[13];cz=e[14];
+    if(cam.isPerspectiveCamera){const h=renderer.domElement.height||720,t=Math.tan(cam.fov*Math.PI/360);KK=(h/(1.3*t))**2}else KK=1e30;if(cam===camera){PM.set(PL);mx=cx;my=cy;mz=cz;main=true}st.vus=st.tous=st.env=0;for(let i=L.length-1;i>=0;i--)trie(L[i])};
+  /* un véhicule (ou autre) est-il à l'image ? D'après la dernière image dessinée, avec de la marge */
+  const vu=(x,y,z,R)=>!st.on||!main||(x-mx)*(x-mx)+(z-mz)*(z-mz)<8100||dans(PM,x,y,z,R+26);
+  /* recherche des objets répétés : par petites tranches ; ceux qui changent à chaque image sont laissés à leur module */
+  let pos=0,ta=0,tour=0;function visite(o){if(o.isInstancedMesh){if(o.__vue===undefined&&bon(o)){const v=o.instanceMatrix.version;if(o.__vt===undefined){o.__vt=tour;o.__vs=v}else if(tour>o.__vt){if(v-o.__vs>12){o.__vt=tour+12;o.__vs=v}else prend(o)}}}
+    else if(o.children.length&&o.visible&&o.isGroup&&ident(o.matrixWorld))for(let i=o.children.length-1;i>=0;i--)visite(o.children[i])}
+  function cherche(tout){const C=scene.children;let n=tout?C.length:Math.ceil(C.length/9);while(n-->0){if(pos>=C.length){pos=0;tour++;if(!tout)break}const o=C[pos++];if(o&&(o.isInstancedMesh?!o.frustumCulled:o.children.length))visite(o)}}
+  XT.ready.push(()=>{XT.frame.push(dt=>{ta-=dt;if(ta>0||!st.on)return;ta=.2;cherche(false)})});
+  /* pour comparer : tout remettre comme avant */
+  function coupe(v){st.on=!v;st.mat=!v;if(v)for(let i=L.length-1;i>=0;i--)rend(L[i])}
+  window.__vu=vu;return{st,L,vu,cherche,coupe,trie}})();
+
 /* ==== 99a_cascades.js ==== */
 /* =====================================================================
    CASCADES ET TORRENTS 3.4 — l'eau des lieux remarquables de 06b_relief :
@@ -26857,6 +26927,60 @@ const XMAI=(()=>{const T=THREE,PI=Math.PI,TAU=PI*2,MA={},LO=(MOBILE||XED.k==='mo
     try{if(COL.floor){const c=Math.cos(h.a),s=Math.sin(h.a),e=h.k==='case'?4.8:h.k==='villa'?12:7;COL.floor(h.x+c*e/2,h.y+s*e/2,h.a,(W+e)/2,(D+2)/2,o.y0+.44)}}catch(e){}
     return true}
   return{decor,outils,croupe,plantes,palmier}})();
+
+/* ==== 99u_vie_autour.js ==== */
+/* =====================================================================
+   DU MONDE AUTOUR DE TOI (3.8) : les villes ont grandi, pas le nombre d'habitants ni de voitures. Ceux qui sont très loin
+   (donc invisibles) reviennent vivre dans les rues autour de toi : un passant sort d'une porte ou arrive au coin de la rue,
+   une voiture arrive de la rue d'à côté. Le total ne change pas : la ville est pleine là où tu es, sans calcul en plus.
+   ===================================================================== */
+const XALENT=(()=>{
+  const Q={gratuite:[14,10],mobile:[24,16],chromebook:[52,34],base:[56,36],mac:[66,40],ultra:[76,44],gamer:[92,52],ultime:[116,64]},q=Q[XED.k]||Q.base;
+  const RW=210,RP=95,RV=360,CW=110,CE=200,S={on:true,n:0,p:0,v:0,mis:0};const IW=[],IE=[];let ci=-1,GW,GE,GD,PW,PV,ta=0,tb=0,lx=1e9,lz=1e9;const VQ4=[0,0,0,0,0],DIR=new THREE.Vector3();
+  const add=(G,x,y,s,o)=>{const k=Math.floor(x/s)*65536+Math.floor(y/s);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(o)},cel=(G,x,y,s)=>G.get(Math.floor(x/s)*65536+Math.floor(y/s));
+  const pool=()=>{PV=vehicles.filter(v=>v.e.street&&v.e.a.city===ci);tb=0};
+  function ville(c){ci=c;GW=new Map();GE=new Map();GD=new Map();
+    for(const n of IW[c]||[])if(n.nb.some(b=>b.L.kind!=='cross'))add(GW,n.x,n.y,CW,n);
+    for(const e of IE[c]||[])add(GE,(e.a.x+e.b.x)/2,(e.a.y+e.b.y)/2,CE,e);
+    for(const d of doorsBy.get(c)||[])add(GD,d.x,d.y,CW,d);
+    PW=walkers.filter(w=>w.city===c);pool()}
+  const quitte=()=>{ci=-1;GW=GE=GD=PW=PV=null};
+  /* visible ? devant la caméra et assez près pour qu'on le voie apparaître */
+  const vu=(x,z,c,d)=>{const dx=x-c.x,dz=z-c.z,l=Math.hypot(dx,dz)||1;return l<d&&(dx*DIR.x+dz*DIR.z)/l>.25};
+  const au=(c,r0,r1)=>{const a=Math.random()*6.2832,r=Math.sqrt(r0*r0+Math.random()*(r1*r1-r0*r0));return[c.x+Math.cos(a)*r,c.z+Math.sin(a)*r]};
+  function passant(w,c,tout,pres){const R=pres?RP:RW;for(let k=0;k<9;k++){
+      if(!tout&&k<5&&GD.size){const p=au(c,24,R*.9),L=cel(GD,p[0],p[1],CW);if(L){const D=L[(Math.random()*L.length)|0];if(D.L&&Math.hypot(D.x-c.x,D.y-c.z)>20){w.D=D;w.st='out';w.wait=0;w.idle=false;w.x=D.x;w.y=D.y;w.hd=Math.atan2(D.ly-D.y,D.lx-D.x);w.pr=true;return true}}continue}
+      const p=au(c,tout||pres?8:90,R),L=cel(GW,p[0],p[1],CW);if(!L)continue;const n=L[(Math.random()*L.length)|0],b=n.nb[(Math.random()*n.nb.length)|0];if(b.L.kind==='cross')continue;
+      const f=.04+Math.random()*.9,x=n.x+(b.c.x-n.x)*f,y=n.y+(b.c.y-n.y)*f;if(!tout&&vu(x,y,c,170))continue;
+      w.a=n;w.b=b.c;w.L=b.L;w.f=f;w.st='walk';w.wait=0;w.idle=false;w.dg=0;w.x=x;w.y=y;w.hd=Math.atan2(b.c.y-n.y,b.c.x-n.x);w.pr=true;return true}return false}
+  function voiture(v,c,tout){for(let k=0;k<9;k++){const p=au(c,tout?30:170,RV),L=cel(GE,p[0],p[1],CE);if(!L)continue;const e=L[(Math.random()*L.length)|0];if(e.len<v.len+12||!e.outs&&!e.b.outs.length)continue;
+      const s=v.len/2+3+Math.random()*(e.len-v.len-6),P=edgePt(e,s,null,VQ4),x=P[0],z=P[1];if(!tout&&vu(x,z,c,300))continue;const J=ME.PL;if(Math.hypot(x-J.x,z-J.y)<26)continue;
+      const velo=v.type==='bike',A=velo?(e.bikes||(e.bikes=[])):e.cars;if(!velo&&(A.length>3||A.some(o=>Math.abs(o.s-s)<(o.len+v.len)/2+8)))continue;
+      const O=velo?v.e.bikes:v.e.cars,i=O?O.indexOf(v):-1;if(i>=0)O.splice(i,1);v.e=e;v.s=s;v.tr=null;v.k=0;v.v=v.vmax*.5;v.pv=v.v;v.nx=pickNext(e);if(velo)A.push(v);else{let j=0;while(j<A.length&&A[j].s>s)j++;A.splice(j,0,v)}
+      v.wx=x;v.wz=z;v.wy=P[2];v.wa=P[3];v.pr=true;return true}return false}
+  function tour(dt){ta-=dt;tb+=dt;if(ta>0||!S.on)return;ta=.3;const c=camera.position,J=ME.PL;if(c.y>190||J.mode==='dive'||J.mode==='space'){lx=1e9;return}
+    let k=-1;for(let i=0;i<CITIES.length;i++){const T=CITIES[i].town;if(T&&Math.abs(c.x-T.x)<T.w/2+120&&Math.abs(c.z-T.y)<T.h/2+120){k=i;break}}
+    if(k<0){if(ci>=0)quitte();lx=1e9;return}if(k!==ci)ville(k);else if(tb>15)pool();
+    camera.getWorldDirection(DIR);const saut=Math.hypot(c.x-lx,c.z-lz)>260;lx=c.x;lz=c.z;const h=DAY.t,f=h<5?.22:h<6.5?.5:h<8?.85:h<21?1:h<23?.7:.4,fv=h<5?.25:h<6.5?.6:h<21?1:h<23?.7:.45;
+    let n=0,np=0,L=[];for(const w of PW){const d=(w.x-c.x)**2+(w.y-c.z)**2;if(w.st!=='inside'&&d<RW*RW){n++;if(d<RP*RP)np++}else if(d>640000||w.st==='inside'&&d>90000&&!w._h)L.push(w)}S.n=n;S.p=np;
+    let mp=Math.round(q[0]*f*.36)-np,m=Math.max(mp,Math.round(q[0]*f)-n),M=saut?999:5;while(m-->0&&M-->0&&L.length){const i=(Math.random()*L.length)|0,w=L[i];L[i]=L[L.length-1];L.pop();if(!w._h&&passant(w,c,saut,mp-->0))S.mis++}
+    n=0;L=[];for(const v of PV){if(v.wx==null)continue;const d=(v.wx-c.x)**2+(v.wz-c.z)**2;if(d<RV*RV)n++;else if(d>1210000&&v.s>=0&&v!==window.__rideHide&&v.e.street)L.push(v)}S.v=n;
+    m=Math.round(q[1]*fv)-n;M=saut?999:3;while(m-->0&&M-->0&&L.length){const i=(Math.random()*L.length)|0,v=L[i];L[i]=L[L.length-1];L.pop();if(voiture(v,c,saut))S.mis++}}
+  XT.ready.push(()=>{for(const n of SWN)if(n.nb.length)(IW[n.city]||(IW[n.city]=[])).push(n);for(const e of cityE)(IE[e.a.city]||(IE[e.a.city]=[])).push(e);XT.frame.push(tour)});
+  return{S,q,tour,refait:()=>{lx=1e9;ta=0}}})();
+
+/* ==== 99v_serie.js ==== */
+/* =====================================================================
+   APPRENDRE EN VIDÉO (3.8) : la série de 25 épisodes d'une minute, rangée dans la galerie de TGVM Studio.
+   Bouton dans le menu Plus et dans le Guide ; chaque épisode s'ouvre directement.
+   ===================================================================== */
+const XAPPREND=(()=>{const T=['Bienvenue dans le monde','Créer ton personnage','Premiers pas en ville','Le téléphone et la carte','Ton premier travail','Manger, dormir, rester en forme','Prendre le métro','Prendre le train','Conduire une voiture','Acheter ton premier logement','Rencontrer les habitants','Créer ton entreprise','Recruter et gérer ton équipe','Battre les concurrents','Acheter ton premier train','Piloter le TGV M','Découvrir la SYMPHOR n° 1','La lévitation et le boost EM','L’avion et le jet privé','La mer et le yacht','Les tours et les îles privées','La nature et les animaux','La fusée et l’espace','Jouer en ligne avec tes amis','Devenir une légende'];
+  const lien=n=>{let b='https://elijeditsz-ctrl.github.io/jean.github.io/galerie/';try{if(/github\.io$|^localhost$/.test(location.hostname))b=new URL('../galerie/',location.href).href}catch(e){}return b+(n?'#ep'+n:'#serie')};
+  function ouvrir(n){try{ME._d.curSave()}catch(e){}const w=window.open(lien(n),'_blank');if(!w&&!window.TGVMApp)ME.toast('📺 Ouvre la galerie de TGVM Studio pour voir la série')}
+  function menu(){const D=ME._d;D.openDlg('📺 Apprendre en vidéo','25 épisodes d’une minute, avec la voix et les sous-titres',`<div style="max-height:min(56vh,460px);overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;padding-right:4px">${T.map((t,i)=>`<button class="mebtn" data-ep="${i+1}" style="text-align:left;min-height:44px"><b>${i+1}.</b> ${t}</button>`).join('')}</div>`,[{t:'▶ Voir toute la série',pri:true,keep:true,fn:()=>{ouvrir(0);return false}}]);
+    const d=document.getElementById('dlg');d&&d.querySelectorAll('[data-ep]').forEach(b=>b.addEventListener('click',()=>ouvrir(+b.dataset.ep)))}
+  XT.ready.push(()=>{const m=document.getElementById('more');if(m&&!m.querySelector('[data-serie]')){const b=document.createElement('button');b.className='btn';b.dataset.serie=1;b.textContent='📺 Apprendre en vidéo';b.title='25 épisodes d’une minute';b.onclick=menu;m.appendChild(b)}});
+  return{T,lien,menu,ouvrir}})();
 
 /* ==== 99w_carte_monde.js ==== */
 /* =====================================================================

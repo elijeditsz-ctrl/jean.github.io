@@ -53,7 +53,7 @@ function updateTraffic(dt){simClock+=dt;if(XCARN)XCARN.begin(dt);
   const far=cs.dist>6500,R=Math.max(1500,cs.dist*3.2),R2=R*R,NR2=(R+320)**2,cnt={};for(const k in VM)cnt[k]=0;
   if(!far)for(let i=0,n=vehicles.length;i<n;i++){const v=vehicles[i];if(!v.pr&&(i&7)!==TFN)continue;const P=v.s<0&&v.tr?transPt(v.tr,Math.max(0,Math.min(1,(v.s+v.tr.len)/v.tr.len)),VPOS):edgePt(v.e,v.s,v,VPOS);let x=P[0],z=P[1];const a=P[3];
     if(v.type==='bike'){x+=-Math.sin(a)*2.3;z+=Math.cos(a)*2.3}v.wx=x;v.wz=z;v.wy=P[2];v.wa=a;const q=(x-cs.tx)**2+(z-cs.ty)**2;v.pr=q<NR2;if(q>R2){v.vis=false;continue}v.vis=true;if(v===window.__rideHide)continue;
-    feux(v,dt);if(XCARN&&XCARN.put(v,x,P[2]+.34,z,a,P[4]||0,dt))continue;poseV(v,x,P[2]+.34,z,a,P[4]||0,cnt)}
+    feux(v,dt);if(window.__vu&&!window.__vu(x,P[2],z,12))continue;/* 3.8 : derrière toi, il roule mais on ne le dessine pas */if(XCARN&&XCARN.put(v,x,P[2]+.34,z,a,P[4]||0,dt))continue;poseV(v,x,P[2]+.34,z,a,P[4]||0,cnt)}
   if(XCARN)XCARN.end(cnt,poseV);
   for(const k in VM){VM[k].count=cnt[k];VM[k].instanceMatrix.needsUpdate=true;if(VM[k].instanceColor)VM[k].instanceColor.needsUpdate=true;if(VM[k].userData.iL)VM[k].userData.iL.needsUpdate=true}updateLights()}
 /* feux tricolores (toutes les villes) */
