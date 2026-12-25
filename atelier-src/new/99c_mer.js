@@ -45,13 +45,13 @@ D.y+=h*k;D.xz-=gd/gl*h*h*.55*k*smoothstep(5.,2.,d);N.xz-=gd/gl*sR*k;
 /* va-et-vient de l'eau sur le sable */D.y+=(.17*sin(uT*${n2(WR)}+sin(q.y*.021)*1.4)+.05*sin(uT*2.1+q.y*.05))*sqrt(uA)*(1.-smoothstep(.2,3.,d));}
 /* vagues d'étrave et sillage en V des bateaux proches */
 for(int i=0;i<3;i++){vec4 P=uBp[i];if(P.x>0.&&P.z>.5){vec2 b=q-uBo[i].xy;float lx=dot(b,uBo[i].zw),lz=dot(b,vec2(-uBo[i].w,uBo[i].z)),s=P.x-lx,az=abs(lz);if(s>-P.y&&s<P.x*9.&&az<P.x*4.){float v=min(1.6,P.z/26.),ar=P.y*.55+max(s,0.)*.36,w=P.y*.55+max(s,0.)*.055,lam=6.+P.z*P.z*.045,k=smoothstep(-P.y,P.y*.5,s)*exp(-max(s,0.)/(P.x*3.2));float x=(az-ar)/w;D.y+=v*(.10*P.y+.35)*k*(exp(-x*x)*.9+step(az,ar)*.35*sin(s*6.283/lam)*smoothstep(0.,P.x*.6,s)*exp(-s/(P.x*2.4)))*(1.-smoothstep(3.,8.,cell));}}}`}
-vNv=normalize(N);vD=d;wp.xyz+=D;vW=wp.xyz;vR=wp.xz-cameraPosition.xz;gl_Position=projectionMatrix*viewMatrix*wp;}`;
+vNv=normalize(N);vD=d;wp.xyz+=D;vW=wp.xyz;vR=wp.xz-cameraPosition.xz;${lac?'':'/* au loin, la nappe descend un peu : elle ne se mélange plus avec les terres basses */wp.y-=max(0.,length(vR)-4500.)*.0024;'}gl_Position=projectionMatrix*viewMatrix*wp;}`;
   const FS=lac=>COM+`varying vec3 vW,vNv;varying vec2 vR;varying float vD,vCr;
 /* le même ciel que celui de la voûte, en plus simple */
 vec3 ciel(vec3 d,float fl){vec3 s=normalize(uSun);float y=max(d.y,0.);vec3 zen=mix(vec3(.016,.026,.066),vec3(.13,.37,.76),uDay),mid=mix(vec3(.028,.045,.10),vec3(.36,.62,.90),uDay);zen=mix(zen,vec3(.17,.20,.44),uDusk*.75);mid=mix(mid,vec3(.72,.47,.52),uDusk*.7);vec3 c=mix(mid,zen,pow(smoothstep(0.,.75,y),.72));float az=pow(max(dot(normalize(d.xz+1e-5),normalize(s.xz+1e-5))*.5+.5,0.),3.);c=mix(c,vec3(.88,.44,.50),uDusk*(1.-az)*exp(-y*5.)*.42);c=mix(c,vec3(1.,.46,.20),uDusk*az*exp(-y*4.4)*.95);c=mix(c,vec3(1.,.72,.32),uDusk*az*az*exp(-y*12.)*.86);
 ${LO?'':`if(d.y>.02){vec2 p=d.xz/(d.y+.11)*.115+vec2(uT*.0011,uT*.0004);float n=texture2D(uN,p).r*.55+texture2D(uN,p*2.1+.3).g*.30+texture2D(uN,p*4.3+.7).b*.15;float cv=mix(.60,.33,clamp(uCl*1.05+uRn*.25,0.,1.));c=mix(c,mix(vec3(.10,.12,.18),mix(vec3(.94,.96,.99),vec3(1.,.70,.50),uDusk*.85),uDay),smoothstep(cv,cv+.24,n)*.72*fl*smoothstep(.02,.25,d.y));}`}
 float gr=uRn*.8+uCl*.25;c=mix(c,mix(vec3(.02,.025,.035),vec3(.50,.55,.61),uDay),clamp(gr,0.,.85)*(1.-.35*y));return mix(c,mix(uFc,vec3(1.,.60,.29),uDusk*az*.66*(1.-uRn)),exp(-y*20.)*.8);}
-void main(){vec3 Vv=cameraPosition-vW;float di=length(Vv);vec3 V=Vv/di;vec2 P=vR;${lac?'':'if(vW.x<24000.)discard;'}
+void main(){vec3 Vv=cameraPosition-vW;float di=length(Vv);vec3 V=Vv/di;vec2 P=vR;${lac?'':XGM.ON?'if(vW.x<24000.&&vW.x>'+n2(WX0)+'&&vW.z>'+n2(WY0)+'&&vW.z<'+n2(WY1)+')discard;':'if(vW.x<24000.)discard;'}
 float d=vD;if(di<700.)d=uLv-sol(P);d+=vW.y-uLv;
 /* le bateau pousse l'eau : pas d'eau dans les coques ouvertes */
 float eb=0.,lu=0.;for(int i=0;i<3;i++){vec4 B=uBp[i];if(B.x>0.){vec2 b=vW.xz-uBo[i].xy;float lx=dot(b,uBo[i].zw),lz=abs(dot(b,vec2(-uBo[i].w,uBo[i].z))),u=lx/B.x;if(abs(u)<1.){float w=B.y*(u>-.1?pow(max(0.,1.-pow((u+.1)/1.1,1.9)),.9):1.);if(B.w>.5&&lz<w*.80)discard;if(B.w<.5)lu+=exp(-max(lz-w,0.)/(B.y*.8+3.))*smoothstep(1.,.72,abs(u));eb=max(eb,(1.-smoothstep(0.,1.0+B.z*.045,abs(lz-w*.92)))*(.30+min(1.,B.z*.05))*smoothstep(-1.,-.8,u)*(1.-smoothstep(.93,1.,u)*.5));}
@@ -110,7 +110,7 @@ gl_FragColor=vec4(c,clamp(al,0.,1.));
   const BAT=[];
   function tick(){const now=performance.now(),dt=Math.min(.1,(now-t0)/1000);t0=now;U.uT.value+=dt;MERN.U.uTm.value=U.uT.value;const st=W.storm?1:0,cible=.86+(W.rain||0)*.7+st*1.3;U.uA.value+=(cible-U.uA.value)*Math.min(1,dt*.15);MERN.U.uJn.value=CU.uDay.value*(1-(W.rain||0)*.7);
     const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,ms=LO?1.2:HI?2.4:1.7;
-    /* utile seulement s'il y a de la mer autour */remplir(FM,cx,cz,S.pres<2?ms*1.6:ms*.5);let mn=1e9;if((S.k=(S.k||0)+1)%20===1||S.mn==null||S.mn>SL+1&&S.k%4===0){for(let i=0;i<FM.V.length;i+=3)if(FM.I[i]<1e9)mn=Math.min(mn,FM.V[i]);S.mn=mn}const eau=cx>20000&&(S.mn<SL+1||cy>300),lac=S.mn<LAKE_LEVEL+1;S.on=eau;mer.visible=eau;for(const p of plate)p.visible=false;
+    /* utile seulement s'il y a de la mer autour */remplir(FM,cx,cz,S.pres<2?ms*1.6:ms*.5);let mn=1e9;if((S.k=(S.k||0)+1)%20===1||S.mn==null||S.mn>SL+1&&S.k%4===0){for(let i=0;i<FM.V.length;i+=3)if(FM.I[i]<1e9)mn=Math.min(mn,FM.V[i]);S.mn=mn}const eau=(cx>20000||XGM.ON&&XGM.hors(cx+Math.sign(cx-WCX)*9000,cz+Math.sign(cz-WCY)*9000))&&(S.mn<SL+1||cy>300),lac=S.mn<LAKE_LEVEL+1;S.on=eau;mer.visible=eau;for(const p of plate)p.visible=false;
     if((eau||lac)&&cy<700)remplir(FF,cx,cz,ms);S.pres++;
     mer.position.set(cx,SL,cz);const wF=FF.n*FF.c,wM=FM.n*FM.c;U.uCF.value.set(cx-(FF.ci+.5)*FF.c,cz-(FF.cj+.5)*FF.c,fr(cx/wF),fr(cz/wF));U.uCM.value.set(cx-(FM.ci+.5)*FM.c,cz-(FM.cj+.5)*FM.c,fr(cx/wM),fr(cz/wM));
     CO.forEach((q,i)=>{const a=(q.c*cx+q.d*cz)/q.s,b=(-q.d*cx+q.c*cz)/q.s;U.uO.value[i].set(fr(a+q.v[0]*U.uT.value),fr(b+q.v[1]*U.uT.value))});

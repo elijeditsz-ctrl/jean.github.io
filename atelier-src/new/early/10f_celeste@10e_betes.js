@@ -377,7 +377,7 @@ totalEmissiveRadiance+=diffuseColor.rgb*uNightL*vec3(.105,.10,.098)*(.55+.45*cla
     e.t.needsUpdate=true}
   /* au centre : la carte, Aïa et le confort ; devant le passager : vitesse et musique */
   function carte(U,c){const e=U.e2,g=fond(e),w=e.w,h=e.h,H1=h*.60,mm=document.getElementById('minimap');g.save();g.beginPath();g.rect(0,0,w,H1);g.clip();g.fillStyle='#071a22';g.fillRect(0,0,w,H1);
-    try{if(mm&&mm.width>8){const px=(c.x-WX0)/(WX1-WX0)*mm.width,py=(c.y-WY0)/(WY1-WY0)*mm.height,cw=150,ch=cw*H1/w;g.globalAlpha=.95;g.drawImage(mm,px-cw/2,py-ch/2,cw,ch,0,0,w,H1);g.globalAlpha=1}}catch(q){}
+    try{if(mm&&mm.width>8){const[px,py]=window.__MM?window.__MM.px(c.x,c.y):[(c.x-WX0)/(WX1-WX0)*mm.width,(c.y-WY0)/(WY1-WY0)*mm.height],cw=150,ch=cw*H1/w;g.globalAlpha=.95;g.drawImage(mm,px-cw/2,py-ch/2,cw,ch,0,0,w,H1);g.globalAlpha=1}}catch(q){}
     const vg=g.createRadialGradient(w/2,H1/2,H1*.2,w/2,H1/2,w*.62);vg.addColorStop(0,'rgba(4,14,20,0)');vg.addColorStop(1,'rgba(4,10,16,.85)');g.fillStyle=vg;g.fillRect(0,0,w,H1);
     g.save();g.translate(w/2,H1/2);g.rotate((c.hd||0)+PI/2);g.fillStyle='#35e6ee';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(0,-24);g.lineTo(17,18);g.lineTo(0,9);g.lineTo(-17,18);g.closePath();g.fill();g.stroke();g.restore();g.restore();
     let best=null,bd=1e12;try{for(const C of CITIES){const t=C.town||C;if(t.x==null)continue;const d=Math.hypot(t.x-c.x,t.y-c.y);if(d<bd){bd=d;best=C}}}catch(q){}

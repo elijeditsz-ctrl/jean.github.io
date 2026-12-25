@@ -172,9 +172,10 @@ function fineUpd(c,px,pz,py,force){if(!c.fin)fineInit(c);let k='';for(const t of
   if(k!==c.fk){c.fk=k;const l=c.l0,g=l.geometry,q=g.userData.q,tot=g.index.count;g.clearGroups();if(k.indexOf('1')<0)l.material=c.out?matG:terrMat;else{if(!Array.isArray(l.material))l.material=[c.out?matG:terrMat,hideMat];for(let i=0;i<16;i++)g.addGroup(i*q,q,k[i]==='1'?1:0);g.addGroup(16*q,tot-16*q,0)}}}
 // le sol a changé (terrain nivelé) : on refait les tuiles touchées
 function terrDirty(x,y,r){GHM.clear();try{gOkC.clear();treeCache.clear();treeKey=''}catch(e){}for(const S of TSUPS)for(const c of S.ch){if(c.cx+TCH/2<x-r||c.cx-TCH/2>x+r||c.cy+TCH/2<y-r||c.cy-TCH/2>y+r)continue;if(c.fin){if(c.l0)fineOff(c);for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}for(const k of ['l0','l1'])if(c[k]){scene.remove(c[k]);c[k].geometry.dispose();c[k]=null}c.cur=null}}
-function updateTerrain(force){terrBudget=force?999:1;const px=camera.position.x,pz=camera.position.z,cy=camera.position.y,py=Math.max(0,Math.min(cy-80,cy>140?cy-gH(px,pz)-80:0));
+let upN=0;const LIBRE=900;function libere(S){for(const c of S.ch)for(const k of['l0','l1'])if(c[k]){scene.remove(c[k]);c[k].geometry.dispose();c[k]=null;libN++}S.tf=0}let libN=0;
+function updateTerrain(force){upN++;terrBudget=force?999:1;const px=camera.position.x,pz=camera.position.z,cy=camera.position.y,py=Math.max(0,Math.min(cy-80,cy>140?cy-gH(px,pz)-80:0));
   for(const S of TSUPS){const d=Math.hypot(Math.max(0,Math.abs(px-S.cx)-TCH*2),Math.max(0,Math.abs(pz-S.cy)-TCH*2),py);const open=S.open?d<10500:d<9000;
-    if(open!==S.open){S.open=open;S.lod2.visible=!open;if(!open)for(const c of S.ch){if(c.cur)c.cur.visible=false;if(c.cur===c.l0&&c.fin)fineOff(c);c.cur=null;if(c.fin){for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}}}
+    if(S.tf&&!S.open&&upN-S.tf>LIBRE)libere(S);if(open!==S.open){S.open=open;S.tf=open?0:upN;S.lod2.visible=!open;if(!open)for(const c of S.ch){if(c.cur)c.cur.visible=false;if(c.cur===c.l0&&c.fin)fineOff(c);c.cur=null;if(c.fin){for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}}}
     if(!S.open){S.lod2.visible=d<125000;continue}
     for(const c of S.ch){const dc=Math.hypot(Math.max(0,Math.abs(px-c.cx)-TCH/2),Math.max(0,Math.abs(pz-c.cy)-TCH/2),py);const cur0=c.cur&&c.cur===c.l0;chunkLod(c,(cur0?dc<3600:dc<3000)?0:1);
       if(c.cur===c.l0&&c.l0){if(dc<1800||c.fin)fineUpd(c,px,pz,py,force);if(c.fin&&dc>3200){fineOff(c);for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}}}}
@@ -187,13 +188,13 @@ const GTER=XGM.ON?(()=>{const SZ=TCH*TSUP,X1=TX0+NSX*SZ,Y1=TY0G+NSY*SZ,L=[],n4=M
   bande(W0,N0,TX0,S1);bande(X1,N0,E1,S1);bande(TX0,N0,X1,TY0G);bande(TX0,Y1,X1,S1);
   /* une tuile se calcule rangée par rangée ; renvoie vrai quand elle est prête */
   function monter(t,FS,n,jupe,t0,ms){const B=n+3,d=FS/n;if(!t.H){t.H=new Float32Array(B*B);t.row=0;t.mx=-1e9}while(t.row<B){const y=t.y0+(t.row-1)*d,o=t.row*B;for(let i=0;i<B;i++){const h=t.H[o+i]=terrH(t.x0+(i-1)*d,y);if(h>t.mx)t.mx=h}t.row++;if(performance.now()-t0>ms)return null}
-    const H=t.H;t.H=null;if(t.mx<SEA_LEVEL-46)return false;return terrMesh(gCol(terrGeo(t.x0,t.y0,FS,n,jupe,0,H),t.x0,t.y0,FS,n),false,true)}
-  const vide=m=>{if(m){scene.remove(m);m.geometry.dispose()}};
+    const H=t.H;t.H=null;if(t.mx<SEA_LEVEL-46)return false;/* de loin, le fond de la mer est abaissé : il ne se mélange plus avec la surface */const zf=FS>SZ*1.5?320:95;for(let i=0;i<H.length;i++)if(H[i]<SEA_LEVEL-1.6)H[i]-=zf;return terrMesh(gCol(terrGeo(t.x0,t.y0,FS,n,jupe,0,H),t.x0,t.y0,FS,n),false,true)}
+  const vide=m=>{if(m&&m.geometry){scene.remove(m);m.geometry.dispose()}};
   function fermer(t){for(const S of t.S){const i=TSUPS.indexOf(S);if(i>=0)TSUPS.splice(i,1);vide(S.lod2);for(const c of S.ch){if(c.fin){for(const f of c.fin)if(f.st)fineFree(f);c.fin=null}vide(c.l0);vide(c.l1)}}t.S=null;t.on=false;t.k=0;st.near--}
   function tick(px,pz,py,force){const t0=performance.now(),ms=force?400:XED.detail?4:2.6;let best=null,bs=1e18;for(const t of L){const h=t.FS/2,d=t.d=Math.hypot(Math.max(0,Math.abs(px-t.cx)-h),Math.max(0,Math.abs(pz-t.cy)-h),py);
       if(t.S&&d>NEAR*1.45)fermer(t);if(t.m)t.m.visible=!t.on&&d<VUE;
       if(d<NEAR&&t.st!==3&&!t.on){if(d-1e6<bs){bs=d-1e6;best=t}}else if(!t.st&&d<VUE+30000&&d<bs){bs=d;best=t}}
-    let w=0;while(best&&w++<64){const t=best;if(t.d<NEAR&&t.st!==3){/* les 16 grandes tuiles détaillées */if(!t.S){t.S=[];for(let j=0;j<t.K;j++)for(let i=0;i<t.K;i++)t.S.push(mkSup(-1,-1,t.x0+i*SZ,t.y0+j*SZ));t.k=0;st.near++}
+    let w=0;while(best&&w++<64){const t=best;if(t.d<NEAR&&t.st!==3&&!t.on){/* les 16 grandes tuiles détaillées */if(!t.S){t.S=[];for(let j=0;j<t.K;j++)for(let i=0;i<t.K;i++)t.S.push(mkSup(-1,-1,t.x0+i*SZ,t.y0+j*SZ));t.k=0;st.near++}
         while(t.k<t.S.length){const S=t.S[t.k],m=monter(S,SZ,N2S,60,t0,ms);if(m===null)break;if(m)S.lod2=m;else S.lod2=new THREE.Object3D();t.k++}
         if(t.k>=t.S.length){t.on=true;for(const S of t.S){S.H=null;if(S.lod2.isMesh)TSUPS.push(S)}if(t.m)t.m.visible=false;best=null;if(force)for(const u of L)if(u.d<NEAR&&u.st!==3&&!u.on){best=u;break}}}
       else{const m=monter(t,t.FS,t.K===4?n4:n4/2,260,t0,ms);if(m===null)break;if(m){t.m=m;t.st=2;st.far++;t.m.visible=t.d<VUE}else{t.st=3;st.sea++}best=null}
