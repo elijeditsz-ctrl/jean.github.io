@@ -14,7 +14,7 @@ def fait(k,LIB):
     l=LIB[k];d=E+'plans/F_'+k
     if l.get('g'): return os.path.exists(d+'/g.mp4')
     m=d+'/meta.json'
-    return os.path.exists(m) and json.load(open(m)).get('n',0)>=int(l['s']*l['ips'])+2
+    return os.path.exists(m) and (lambda q:q.get('ok') or q.get('n',0)>=int(l['s']*l['ips'])+2)(json.load(open(m)))
 def sh(c,t): 
     try: return subprocess.run(c,shell=True,timeout=t).returncode
     except subprocess.TimeoutExpired: print('   DÉLAI dépassé',c[:120],flush=True);return 9

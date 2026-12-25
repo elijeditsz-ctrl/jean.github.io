@@ -1,0 +1,105 @@
+{
+"ep01": {
+"n": "video/serie/ep01.mp4",
+"m": "mini/yt/miniature-01.jpg"
+},
+"ep02": {
+"n": "video/serie/ep02.mp4",
+"m": "mini/yt/miniature-02.jpg"
+},
+"ep03": {
+"n": "video/serie/ep03.mp4",
+"m": "mini/yt/miniature-03.jpg"
+},
+"ep04": {
+"n": "video/serie/ep04.mp4",
+"m": "mini/yt/miniature-04.jpg"
+},
+"ep05": {
+"n": "video/serie/ep05.mp4",
+"m": "mini/yt/miniature-05.jpg"
+},
+"ep06": {
+"n": "video/serie/ep06.mp4",
+"m": "mini/yt/miniature-06.jpg"
+},
+"ep07": {
+"n": "video/serie/ep07.mp4",
+"m": "mini/yt/miniature-07.jpg"
+},
+"ep08": {
+"n": "video/serie/ep08.mp4",
+"m": "mini/yt/miniature-08.jpg"
+},
+"ep09": {
+"n": "video/serie/ep09.mp4",
+"m": "mini/yt/miniature-09.jpg"
+},
+"ep10": {
+"n": "video/serie/ep10.mp4",
+"m": "mini/yt/miniature-10.jpg"
+},
+"ep11": {
+"n": "video/serie/ep11.mp4",
+"m": "mini/yt/miniature-11.jpg"
+},
+"ep12": {
+"n": "video/serie/ep12.mp4",
+"m": "mini/yt/miniature-12.jpg"
+},
+"ep13": {
+"n": "video/serie/ep13.mp4",
+"m": "mini/yt/miniature-13.jpg"
+},
+"ep14": {
+"n": "video/serie/ep14.mp4",
+"m": "mini/yt/miniature-14.jpg"
+},
+"ep15": {
+"n": "video/serie/ep15.mp4",
+"m": "mini/yt/miniature-15.jpg"
+},
+"ep16": {
+"n": "video/serie/ep16.mp4",
+"m": "mini/yt/miniature-16.jpg"
+},
+"ep17": {
+"n": "video/serie/ep17.mp4",
+"m": "mini/yt/miniature-17.jpg"
+},
+"ep18": {
+"n": "video/serie/ep18.mp4",
+"m": "mini/yt/miniature-18.jpg"
+},
+"ep19": {
+"n": "video/serie/ep19.mp4",
+"m": "mini/yt/miniature-19.jpg"
+},
+"ep20": {
+"n": "video/serie/ep20.mp4",
+"m": "mini/yt/miniature-20.jpg"
+},
+"ep21": {
+"n": "video/serie/ep21.mp4",
+"m": "mini/yt/miniature-21.jpg"
+},
+"ep22": {
+"n": "video/serie/ep22.mp4",
+"m": "mini/yt/miniature-22.jpg"
+},
+"ep23": {
+"n": "video/serie/ep23.mp4",
+"m": "mini/yt/miniature-23.jpg"
+},
+"ep24": {
+"n": "video/serie/ep24.mp4",
+"m": "mini/yt/miniature-24.jpg"
+},
+"ep25": {
+"n": "video/serie/ep25.mp4",
+"m": "mini/yt/miniature-25.jpg"
+},
+"grande": {
+"m": "mini/yt/miniature-00.jpg"
+}
+}

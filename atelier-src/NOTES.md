@@ -122,13 +122,19 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - **Série** (`film/ep/`) : `textes.py` (phrases dites), `voixep.py` (voix Kokoro « Siwis », CC BY 4.0, à citer), `plans.py` (plans de chaque phrase), `aide.js` (mises en scène), `tout.py` (tourne ce qui manque, un navigateur neuf tous les 170 images ; pause : `/tmp/pause_film`), `episode.py n` (assemble l'épisode en large 1920×1080 et en vertical 1080×1920 ; `episode.py n:t1,t2` = images d'essai), `assemble.py` (assemble au fil de l'eau ; arrêt : `/tmp/stop_assemble`), `srt.py`, `longue.py intro|fin|tout` (grande vidéo, chapitres), `serie.py` (version légère et galerie), `miniature.py` (miniatures YouTube), `kit.py` + `yt/fiches.py` (page « Kit YouTube » : titres, descriptions, mots-clés).
 - **Villes** : `film/villes_auto.py tout n…` (n = numéro dans `CITIES`) écrit les six plans, les tourne et monte le film ; textes dans `plans/villes.json`.
 
-## Étape 30 (25 décembre, caches 3.8 à 3.8e) — ville habitée, image plus légère, nuit
+## Étape 30 (25 décembre, caches 3.8 à 3.8g) — ville habitée, image plus légère, nuit
 - `new/99u_vie_autour.js` (`XALENT`) : fait venir passants et véhicules lointains dans les rues autour du joueur. Quantités par édition dans `XALENT.q` ([passants, véhicules]).
 - `new/98g_image_rapide.js` (`XVUE`) : (1) les matrices ne sont recalculées que pour ce qui a bougé ; (2) les objets répétés passent par des copies triées selon la vue (originaux dans la couche `1<<30`) ; surface cachée dans le métro. Contrôle : `XVUE.coupe(true|false)` compare l'image avec et sans.
   **Leçon** : le moteur d'origine recalcule *toutes* les matrices à chaque image. Un objet ajouté plus tard, changé de parent, ou dont la matrice est écrite à la main doit donc être signalé : `add` est corrigé, une signature de la matrice est comparée, le parent est retenu. Sans cela, des morceaux disparaissaient au bout de 5 s (villa, versions 3.8 à 3.8c). Après toute modification : comparer au moins villa, piscine, wagon, avion, métro, fusée.
 - `new/98h_nuit_en_ville.js` (`XNUIT`) : lumière chaude des réverbères sur les gens, voitures et fleurs. `new/98i_phare_celeste.js` (`XPHARE`) : Tour Céleste la nuit.
 - `new/early/15a_facade@16_r_city.js` (tours de verre), `new/early/15b_public@16_r_city.js` (`EAUF`, eau des fontaines).
 - `AVATAR.pose` : une valeur invalide (NaN) dans la marche rendait le personnage invisible jusqu'au prochain chargement ; les compteurs repartent maintenant de zéro tout seuls (3.8e).
+- `new/99w_plan.js` (`XPLAN`, `window.__MC`) : la petite carte (niveaux 0 quartier, 1 ville, 2 région, 3 pays, 4 monde ; boutons + et − ; toucher = agrandir ; route conseillée en bleu). Le fond est peint petit à petit (`peint`, `vide(c)` pour le finir tout de suite) ; après 6 erreurs, l'ancienne carte revient. Le GPS des voitures lit `window.__MC.px` et `.cw`. Ne plus dessiner de noms sur les fonds : ils sont posés à part, sans se chevaucher (`window.__NO` = noms en plus).
+- `new/97d_hall.js` (`XHALLI`) : halls d'immeuble ; `new/97e_eglise.js` (`XEGLISE`) : intérieur de l'église.
+- **Sols des pièces presque noirs** : l'ombre peinte sous chaque immeuble (`window.__ombB`) recouvrait les pièces ; elle est cachée quand on est à l'intérieur (`PL.mode` pubIn ou bizIn). À surveiller pour tout nouvel intérieur.
+- `txtTex` règle seule la taille du texte et la forme du panneau. Les panneaux d'une pièce portent `__eph` : leur texture est rendue quand on sort (3.8g).
+- `fmtE` et `euro` : espace insécable avant € (3.8g).
+- Vidéos : `film/ep/ote.py plan i,j-k` retire d'un plan filmé les images gênées par un mur ou un arbre (le plan reste marqué « ok »). `grande.py` fait `galerie/grande.html` (tous les épisodes à la suite). Ne jamais écrire `import assemble` : cela lance l'assemblage.
 - Tournage : `REG.start` fixe la qualité (`GFX.C.sel='haute'`), sinon la qualité automatique descend et les ombres disparaissent. `assemble.py` garde les réglages lus au départ : le relancer après toute modification de `plans.py`.
 
 ## Vidéos et dossier ULTIMATE

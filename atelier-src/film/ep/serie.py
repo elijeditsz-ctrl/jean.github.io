@@ -18,11 +18,12 @@ def leger(n):
 def page():
     L=[n for n in range(1,26) if os.path.exists(G+'video/serie/ep%02d.mp4'%n)]
     if not L: return
-    h='<!--SERIE--><h2 id="serie">Apprendre à jouer : la série <span class="muted">(%s d’une minute)</span></h2><p class="muted" style="margin:0">Une voix t’explique tout, pas à pas, avec les sous-titres. Voix de synthèse : Kokoro, voix « Siwis » (CC BY 4.0).</p><div class="vids serie">'%('%d épisodes'%len(L) if len(L)>=25 else '%d sur 25 pour l’instant,'%len(L))
+    h='<!--SERIE--><h2 id="serie">Apprendre à jouer : la série <span class="muted">(%s d’une minute)</span></h2><p class="muted" style="margin:0">Une voix t’explique tout, pas à pas, avec les sous-titres. Voix de synthèse : Kokoro, voix « Siwis » (CC BY 4.0).</p><p style="margin:0;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="text-decoration:none" href="grande.html">▶ Tout regarder à la suite</a><a class="btn alt" style="text-decoration:none" href="youtube.html">Kit YouTube : titres, textes, miniatures</a></p><div class="vids serie">'%('%d épisodes'%len(L) if len(L)>=25 else '%d sur 25 pour l’instant,'%len(L))
     for n in L: h+='<figure class="card" id="ep%d"><video controls preload="none" poster="mini/serie/ep%02d.webp" src="video/serie/ep%02d.mp4"></video><figcaption><b>%d. %s</b></figcaption></figure>'%(n,n,n,n,T[n][0])
     h+='</div><script>addEventListener("load",function(){var f=/^#ep\\d+$/.test(location.hash)&&document.querySelector(location.hash);if(f){f.scrollIntoView({block:"center"});f.style.outline="3px solid var(--rose)";var v=f.querySelector("video");v.preload="auto";v.play().catch(function(){})}document.querySelectorAll(".serie video").forEach(function(v,i,L){v.addEventListener("ended",function(){var w=L[i+1];if(w&&!document.fullscreenElement){w.parentNode.scrollIntoView({block:"center",behavior:"smooth"});w.play().catch(function(){})}})})})</script><!--/SERIE-->'
     p=G+'index.html';s=open(p,encoding='utf-8').read();s=re.sub(r'<!--SERIE-->.*?<!--/SERIE-->','',s,flags=re.S)
     m='<h2>Vidéos</h2>';assert s.count(m)==1;s=s.replace(m,h+m);open(p,'w',encoding='utf-8').write(s);print('page :',len(L),'épisodes')
+    import grande;grande.page()
 if __name__=='__main__':
     for n in ([int(a) for a in sys.argv[1:]] or range(1,26)): leger(n)
     page()

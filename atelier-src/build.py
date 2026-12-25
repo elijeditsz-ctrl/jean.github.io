@@ -29,8 +29,20 @@ open('jeu.js','w',encoding='utf-8').write(pub);open('jeu_test.js','w',encoding='
 for f in ('jeu.js','jeu_test.js'):
     r=subprocess.run(['node','-e',"new (require('vm').Script)(require('fs').readFileSync('%s','utf8'),{filename:'%s'})"%(f,f)],capture_output=True,text=True)
     if r.returncode:print('ERREUR DE SYNTAXE',r.stderr[:1800]);sys.exit(1)
+# bibliothèque 3D (three r128, dans chaque page) : crochets pour new/early/00q_compact ; posés une seule fois
+LIB=[("update:function(e,r){if(e.isGLBufferAttribute)","update:function(e,r,nm){if(e.isGLBufferAttribute)"),
+("void 0===s?i.set(e,function(e,i){const r=e.array,s=e.usage,a=t.createBuffer();","void 0===s?i.set(e,n&&nm&&globalThis.__QZ&&globalThis.__QZ(t,e,nm)||function(e,i){const r=e.array,s=e.usage,a=t.createBuffer();"),
+("s.version<e.version&&(!function(e,i,r){const s=i.array,a=i.updateRange;","s.version<e.version&&(s.q?globalThis.__QU(t,e,s):!function(e,i,r){const s=i.array,a=i.updateRange;"),
+("update:function(t){const n=t.attributes;for(const t in n)e.update(n[t],34962);","update:function(t){const n=t.attributes;for(const q in n)e.update(n[q],34962,q);"),
+("const e=s.normalized,r=s.itemSize,a=n.get(s);if(void 0===a)continue;const l=a.buffer","const a=n.get(s);if(void 0===a)continue;const e=a.q?!0:s.normalized,r=a.q||s.itemSize,l=a.buffer")]
+def lib(h,ed):
+    if 'globalThis.__QZ&&globalThis.__QZ(t,e,nm)' in h: return h
+    for o,n in LIB:
+        if h.count(o)!=1: print('BIBLIOTHÈQUE',ed,h.count(o),o[:80]);sys.exit(1)
+        h=h.replace(o,n)
+    return h
 for ed in EDS:
-    f=f'{SITE}/{ed}/index.html';h=open(f,encoding='utf-8').read()
+    f=f'{SITE}/{ed}/index.html';h=lib(open(f,encoding='utf-8').read(),ed)
     m=[m for m in re.finditer(r'<script([^>]*)>([\s\S]*?)</script>',h) if '00b_edition.js' in m.group(2)][0]
     open(f,'w',encoding='utf-8').write(h[:m.start(2)]+pub+h[m.end(2):])
     os.makedirs(f'{TS}/{ed}',exist_ok=True);open(f'{TS}/{ed}/index.html','w',encoding='utf-8').write(h[:m.start(2)]+tst+h[m.end(2):])

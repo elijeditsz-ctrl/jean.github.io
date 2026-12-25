@@ -6,7 +6,7 @@ P,LIB=plans.P,plans.LIB
 def fait(k):
     l=LIB[k];d=E+'plans/F_'+k
     if l.get('g'): return os.path.exists(d+'/g.mp4') and time.time()-os.path.getmtime(d+'/g.mp4')>20
-    m=d+'/meta.json';return os.path.exists(m) and json.load(open(m)).get('n',0)>=int(l['s']*l['ips'])+2
+    m=d+'/meta.json';return os.path.exists(m) and (lambda q:q.get('ok') or q.get('n',0)>=int(l['s']*l['ips'])+2)(json.load(open(m)))
 def pret(n):
     for (e,i),p in P.items():
         if e!=n: continue

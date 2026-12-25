@@ -64,16 +64,26 @@ def source(q):
         if os.environ.get('FAUX') and not os.path.exists(d+'/g.mp4') and not os.path.exists(d+'/meta.json'): d=E+'plans/F_soir'
         if os.path.exists(d+'/g.mp4'): return Video(d+'/g.mp4')
         m=json.load(open(d+'/meta.json'));return Suite(d,m['n'],m['ips'])
-    if q.startswith('esp:'): i0=int(q[4:]);return Suite(B+'espace',831-i0,24,i0=i0)
+    if q.startswith('esp:'): e=q[4:].split('-');i0=int(e[0]);return Suite(B+'espace',(int(e[1]) if len(e)>1 else 831)-i0,24,i0=i0)
     return Video(B+'kf/'+q+'.mp4')
 def plein(a): return a if a.shape[1]==W and a.shape[0]==H else cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC)
 # ---------- textes
-def lignes(t,f,larg):
+def coupe(t,f,larg):
     L=[];c=''
     for m in t.split(' '):
         if f.getlength((c+' '+m).strip())<=larg: c=(c+' '+m).strip()
         else: L.append(c);c=m
     return L+[c]
+def lignes(t,f,larg):
+    """lignes équilibrées : jamais un mot seul ni un point d'exclamation tout seul sur la dernière ligne"""
+    t=re.sub(r' ([:;!?»])','\u00a0\\1',t).replace('« ','«\u00a0');L=coupe(t,f,larg)
+    if len(L)<2: return L
+    a,b=larg*.35,larg
+    for _ in range(12):
+        m=(a+b)/2
+        if len(coupe(t,f,m))<=len(L): b=m
+        else: a=m
+    return coupe(t,f,b)
 def soustitre(t):
     f=F(40);L=lignes(t,f,1360);w=max(f.getlength(l) for l in L)+64;h=len(L)*52+30;im=Image.new('RGBA',(int(w),h),(0,0,0,0));d=ImageDraw.Draw(im);d.rounded_rectangle((0,0,w-1,h-1),20,fill=(9,13,24,188))
     for i,l in enumerate(L): d.text((w/2,17+i*52+24),l,font=f,fill=(255,255,255,255),anchor='mm')
