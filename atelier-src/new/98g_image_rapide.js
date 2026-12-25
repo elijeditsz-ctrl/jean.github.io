@@ -10,8 +10,11 @@ const XVUE=(()=>{const T=THREE,O=T.Object3D.prototype,OBR=O.onBeforeRender,st={o
   O.updateMatrix=function(){um.call(this);this.__h=trace(this)};
   O.updateMatrixWorld=function(force){if(!st.mat)return base.call(this,force);
     if(this.matrixAutoUpdate){const p=this.position,e=this.matrix.elements;if(p.x!==e[12]||p.y!==e[13]||p.z!==e[14]||trace(this)!==this.__h)this.updateMatrix()}
-    if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
+    else{/* matrice posée à la main par un module, sans prévenir : on la reconnaît à sa signature */const e=this.matrix.elements,h=e[0]*1.31+e[1]*2.17+e[2]*3.71+e[4]*4.93+e[5]*5.77+e[6]*6.11+e[8]*7.43+e[9]*8.29+e[10]*9.53+e[12]*10.7+e[13]*11.9+e[14]*12.1;if(h!==this.__hm){this.__hm=h;this.matrixWorldNeedsUpdate=true}}
+    if(this.matrixWorldNeedsUpdate||force||this.__mp!==this.parent){this.__mp=this.parent;if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
     const c=this.children;for(let i=0;i<c.length;i++){const k=c[i];if(SK&&!k.visible){if(force)k.matrixWorldNeedsUpdate=true;continue}k.updateMatrixWorld(force)}};
+  /* un objet qu'on vient d'accrocher quelque part se replace toujours */
+  const ad=O.add;O.add=function(o){const r=ad.apply(this,arguments);if(arguments.length>1)for(let i=0;i<arguments.length;i++)arguments[i]&&(arguments[i].matrixWorldNeedsUpdate=true);else if(o)o.matrixWorldNeedsUpdate=true;return r};
   /* pour l'image, ce qui est caché attend : il sera remis à jour quand il redeviendra visible */
   scene.updateMatrixWorld=function(force){SK=true;try{O.updateMatrixWorld.call(this,force)}finally{SK=false}};
   /* la sphère qui entoure un objet n'est recalculée que s'il a bougé ; un objet plus petit qu'un point de l'écran n'est pas dessiné */

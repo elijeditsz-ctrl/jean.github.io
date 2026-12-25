@@ -16,11 +16,11 @@ def pret():
 def dur(ep,i):
     D=json.load(open(E+'voix/durees.json'));k='%02d_%d'%(ep,i);return D[k][0] if k in D else 6.5
 def prep(p):
-    ev('REG.raz()');r=ev('(()=>{HUI();window.__cfE=null;%s})()'%p.get('js','return 1'))
+    t0=time.time();ev('REG.raz()');r=ev('(()=>{HUI();window.__cfE=null;%s})()'%p.get('js','return 1'));t1=time.time()
     if p.get('av'): ev('REG.av=%s;1'%p['av'])
     if p.get('cam'): ev('window.__camFn=(%s);1'%p['cam'])
     ev('(()=>{REG.u=0;REG.s=0;if(REG.av)REG.av(0,0,0);REG.pas(.02,1);for(let k=0;k<12;k++)updateTerrain(true);for(let i=0;i<2600;i++)CHUNKS.tick(.5);XVUE.cherche(true);REG.pas(.02,1);XVUE.cherche(true);REG.pas(.02,1);XVUE.cherche(true)})();1')
-    return r
+    print('      préparation : décor %.0f s, voisinage %.0f s'%(t1-t0,time.time()-t1),flush=True);return r
 def fond(k,p,s):
     """images vraies : k = dossier"""
     d=PL+k;ips=p.get('ips',12);n=int(s*ips)+2;m=d+'/meta.json'

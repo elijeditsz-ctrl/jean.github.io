@@ -24835,14 +24835,17 @@ const XVUE=(()=>{const T=THREE,O=T.Object3D.prototype,OBR=O.onBeforeRender,st={o
   O.updateMatrix=function(){um.call(this);this.__h=trace(this)};
   O.updateMatrixWorld=function(force){if(!st.mat)return base.call(this,force);
     if(this.matrixAutoUpdate){const p=this.position,e=this.matrix.elements;if(p.x!==e[12]||p.y!==e[13]||p.z!==e[14]||trace(this)!==this.__h)this.updateMatrix()}
-    if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
+    else{/* matrice posée à la main par un module, sans prévenir : on la reconnaît à sa signature */const e=this.matrix.elements,h=e[0]*1.31+e[1]*2.17+e[2]*3.71+e[4]*4.93+e[5]*5.77+e[6]*6.11+e[8]*7.43+e[9]*8.29+e[10]*9.53+e[12]*10.7+e[13]*11.9+e[14]*12.1;if(h!==this.__hm){this.__hm=h;this.matrixWorldNeedsUpdate=true}}
+    if(this.matrixWorldNeedsUpdate||force||this.__mp!==this.parent){this.__mp=this.parent;if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
     const c=this.children;for(let i=0;i<c.length;i++){const k=c[i];if(SK&&!k.visible){if(force)k.matrixWorldNeedsUpdate=true;continue}k.updateMatrixWorld(force)}};
+  /* un objet qu'on vient d'accrocher quelque part se replace toujours */
+  const ad=O.add;O.add=function(o){const r=ad.apply(this,arguments);if(arguments.length>1)for(let i=0;i<arguments.length;i++)arguments[i]&&(arguments[i].matrixWorldNeedsUpdate=true);else if(o)o.matrixWorldNeedsUpdate=true;return r};
   /* pour l'image, ce qui est caché attend : il sera remis à jour quand il redeviendra visible */
   scene.updateMatrixWorld=function(force){SK=true;try{O.updateMatrixWorld.call(this,force)}finally{SK=false}};
   /* la sphère qui entoure un objet n'est recalculée que s'il a bougé ; un objet plus petit qu'un point de l'écran n'est pas dessiné */
-  const FP=T.Frustum.prototype,ioB=FP.intersectsObject,sfB=FP.setFromProjectionMatrix;let FM=null,attend=false;
+  const FP=T.Frustum.prototype,ioB=FP.intersectsObject,sfB=FP.setFromProjectionMatrix;let FM=null,attend=false,ST=false,nx=0;/* ST : dans le métro, sous terre, la ville du dessus n'est pas dessinée */
   FP.setFromProjectionMatrix=function(m){sfB.call(this,m);const Q=this.__p||(this.__p=new Float64Array(24)),P=this.planes;for(let i=0,j=0;i<6;i++){const n=P[i].normal;Q[j++]=n.x;Q[j++]=n.y;Q[j++]=n.z;Q[j++]=P[i].constant}if(attend){attend=false;FM=this}else if(FM===this)FM=null;/* même objet pour les filtres plein écran : la règle des petits objets ne vaut que pour le monde */return this};
-  FP.intersectsObject=function(o){const Q=this.__p;if(!st.mat||!Q)return ioB.call(this,o);let x,y,z,R;const f=o.__fs;if(f){x=f[0];y=f[1];z=f[2];R=f[3]}else{const g=o.geometry;let b=g.boundingSphere;if(b===null){g.computeBoundingSphere();b=g.boundingSphere;if(b===null)return true}const c=b.center,e=o.matrixWorld.elements;let w=o.__ws;
+  FP.intersectsObject=function(o){const Q=this.__p;if(!st.mat||!Q)return ioB.call(this,o);if(ST&&o.__surf)return false;let x,y,z,R;const f=o.__fs;if(f){x=f[0];y=f[1];z=f[2];R=f[3]}else{const g=o.geometry;let b=g.boundingSphere;if(b===null){g.computeBoundingSphere();b=g.boundingSphere;if(b===null)return true}const c=b.center,e=o.matrixWorld.elements;let w=o.__ws;
       if(w===undefined||w[4]!==c.x||w[5]!==c.y||w[6]!==c.z||w[7]!==b.radius||w[8]!==e[12]||w[9]!==e[13]||w[10]!==e[14]||w[11]!==e[0]||w[12]!==e[5]||w[13]!==e[2]||w[14]!==e[6]||w[15]!==e[10]){if(w===undefined)w=o.__ws=new Float64Array(16);const X=c.x,Y=c.y,Z=c.z;w[0]=e[0]*X+e[4]*Y+e[8]*Z+e[12];w[1]=e[1]*X+e[5]*Y+e[9]*Z+e[13];w[2]=e[2]*X+e[6]*Y+e[10]*Z+e[14];
         w[3]=b.radius*Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10]));w[4]=X;w[5]=Y;w[6]=Z;w[7]=b.radius;w[8]=e[12];w[9]=e[13];w[10]=e[14];w[11]=e[0];w[12]=e[5];w[13]=e[2];w[14]=e[6];w[15]=e[10]}
       x=w[0];y=w[1];z=w[2];R=w[3]}
@@ -24872,21 +24875,21 @@ const XVUE=(()=>{const T=THREE,O=T.Object3D.prototype,OBR=O.onBeforeRender,st={o
     const lm=o.layers.mask;if(lm!==CACHE&&lm!==0){r.m=(lm&CACHE?r.m:0)|(lm&~CACHE);p.layers.mask=r.m;o.layers.mask=CACHE}
     if(!lm||!o.visible||!o.count||!im.array||im.array.length<o.count*16){p.visible=false;return}
     let ch=false;if(im.version!==r.v||o.count!==r.n||o.geometry!==r.g){if(p.geometry!==o.geometry)p.geometry=o.geometry;spheres(r);ch=true}if(p.material!==o.material)p.material=o.material;if(p.castShadow!==o.castShadow)p.castShadow=o.castShadow;
-    const n=r.n,B=r.B,S=r.S,I=r.I,mg=o.castShadow?MG:3;st.tous+=n;if(B[3]<0||!dans(PL,B[0],B[1],B[2],B[3]+mg)&&(B[0]-cx)**2+(B[1]-cy)**2+(B[2]-cz)**2>(B[3]+70)**2){p.visible=false;if(ch)r.k=-1;return}
-    let k=0,a1=1e30,a2=1e30,a3=1e30,b1=-1e30,b2=-1e30,b3=-1e30;for(let i=0,q=0;i<n;i++,q+=4){const x=S[q],y=S[q+1],z=S[q+2],R=S[q+3];if(!(R>0))continue;const d=(x-cx)*(x-cx)+(y-cy)*(y-cy)+(z-cz)*(z-cz);
+    const n=r.n,B=r.B,S=r.S,I=r.I,mg=o.castShadow?MG:3;st.tous+=n;if(B[3]<0||ST&&B[1]-B[3]>-4||!dans(PL,B[0],B[1],B[2],B[3]+mg)&&(B[0]-cx)**2+(B[1]-cy)**2+(B[2]-cz)**2>(B[3]+70)**2){p.visible=false;if(ch)r.k=-1;return}
+    let k=0,a1=1e30,a2=1e30,a3=1e30,b1=-1e30,b2=-1e30,b3=-1e30;for(let i=0,q=0;i<n;i++,q+=4){const x=S[q],y=S[q+1],z=S[q+2],R=S[q+3];if(!(R>0)||ST&&y-R>-4)continue;const d=(x-cx)*(x-cx)+(y-cy)*(y-cy)+(z-cz)*(z-cz);
       if(d>4900){if(d>R*R*KK)continue;const l=-(R+mg);if(PL[0]*x+PL[1]*y+PL[2]*z+PL[3]<l||PL[4]*x+PL[5]*y+PL[6]*z+PL[7]<l||PL[8]*x+PL[9]*y+PL[10]*z+PL[11]<l||PL[12]*x+PL[13]*y+PL[14]*z+PL[15]<l||PL[16]*x+PL[17]*y+PL[18]*z+PL[19]<l||PL[20]*x+PL[21]*y+PL[22]*z+PL[23]<l)continue}
       if(x-R<a1)a1=x-R;if(y-R<a2)a2=y-R;if(z-R<a3)a3=z-R;if(x+R>b1)b1=x+R;if(y+R>b2)b2=y+R;if(z+R>b3)b3=z+R;if(I[k]!==i){I[k]=i;ch=true}k++}
     if(k!==r.k){ch=true;r.k=k}st.vus+=k;p.count=k;p.visible=k>0;if(!k)return;{const f=p.__fs;f[0]=(a1+b1)/2;f[1]=(a2+b2)/2;f[2]=(a3+b3)/2;f[3]=Math.hypot(b1-a1,b2-a2,b3-a3)/2}
     const cc=ic&&ic.version!==r.vc;if(ch){const A=im.array,D=p.instanceMatrix.array;for(let q=0,t=0;q<k;q++){const s=I[q]*16;for(let z=0;z<16;z++)D[t++]=A[s+z]}const u=p.instanceMatrix.updateRange;u.offset=0;u.count=k*16;p.instanceMatrix.needsUpdate=true;st.env+=k}
     if(ic&&(ch||cc)){const A=ic.array,D=p.instanceColor.array;for(let q=0,t=0;q<k;q++){const s=I[q]*3;D[t++]=A[s];D[t++]=A[s+1];D[t++]=A[s+2]}const u=p.instanceColor.updateRange;u.offset=0;u.count=k*3;p.instanceColor.needsUpdate=true;r.vc=ic.version}}
-  const av=scene.onBeforeRender;scene.onBeforeRender=function(r,sc,cam){av.apply(this,arguments);if(!st.on)return;attend=true;{const a=sun.position,b=sun.target.position,l=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)||1;MG=Math.min(95,14+10/Math.max(.1,(a.y-b.y)/l))/* soleil bas : ombres longues */}plans(cam,PL);const e=cam.matrixWorld.elements;cx=e[12];cy=e[13];cz=e[14];
+  const av=scene.onBeforeRender;scene.onBeforeRender=function(r,sc,cam){av.apply(this,arguments);if(!st.on)return;attend=true;ST=ME.PL.mode==='metro'&&cam.matrixWorld.elements[13]<-6;{const a=sun.position,b=sun.target.position,l=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)||1;MG=Math.min(95,14+10/Math.max(.1,(a.y-b.y)/l))/* soleil bas : ombres longues */}plans(cam,PL);const e=cam.matrixWorld.elements;cx=e[12];cy=e[13];cz=e[14];
     if(cam.isPerspectiveCamera){const h=renderer.domElement.height||720,t=Math.tan(cam.fov*Math.PI/360);KK=(h/(1.3*t))**2}else KK=1e30;if(cam===camera){PM.set(PL);mx=cx;my=cy;mz=cz;main=true}st.vus=st.tous=st.env=0;for(let i=L.length-1;i>=0;i--)trie(L[i])};
   /* un véhicule (ou autre) est-il à l'image ? D'après la dernière image dessinée, avec de la marge */
   const vu=(x,y,z,R)=>!st.on||!main||(x-mx)*(x-mx)+(z-mz)*(z-mz)<8100||dans(PM,x,y,z,R+26);
   /* recherche des objets répétés : par petites tranches ; ceux qui changent à chaque image sont laissés à leur module */
   let pos=0,ta=0,tour=0;function visite(o){if(o.isInstancedMesh){if(o.__vue===undefined&&bon(o)){const v=o.instanceMatrix.version;if(o.__vt===undefined){o.__vt=tour;o.__vs=v}else if(tour>o.__vt){if(v-o.__vs>12){o.__vt=tour+12;o.__vs=v}else prend(o)}}}
     else if(o.children.length&&o.visible&&o.isGroup&&ident(o.matrixWorld))for(let i=o.children.length-1;i>=0;i--)visite(o.children[i])}
-  function cherche(tout){const C=scene.children;let n=tout?C.length:Math.ceil(C.length/9);while(n-->0){if(pos>=C.length){pos=0;tour++;if(!tout)break}const o=C[pos++];if(o&&(o.isInstancedMesh?!o.frustumCulled:o.children.length))visite(o)}}
+  function cherche(tout){for(;nx<XCHUNK.list.length;nx++)XCHUNK.list[nx].m.__surf=1;const C=scene.children;let n=tout?C.length:Math.ceil(C.length/9);while(n-->0){if(pos>=C.length){pos=0;tour++;if(!tout)break}const o=C[pos++];if(o&&(o.isInstancedMesh?!o.frustumCulled:o.children.length))visite(o)}}
   XT.ready.push(()=>{XT.frame.push(dt=>{ta-=dt;if(ta>0||!st.on)return;ta=.2;cherche(false)})});
   /* pour comparer : tout remettre comme avant */
   function coupe(v){st.on=!v;st.mat=!v;if(v)for(let i=L.length-1;i>=0;i--)rend(L[i])}
@@ -24900,7 +24903,7 @@ const XVUE=(()=>{const T=THREE,O=T.Object3D.prototype,OBR=O.onBeforeRender,st={o
 const XNUIT=(()=>{const H=SC('#d8b48a'),G=SC('#54402c'),S={k:0,v:.78};let ta=0,cible=0;
   function ou(){const c=camera.position;let k=0;for(const C of CITIES){const T=C.town;if(!T)continue;const dx=Math.max(0,Math.abs(c.x-T.x)-T.w/2),dy=Math.max(0,Math.abs(c.z-T.y)-T.h/2),d=Math.hypot(dx,dy);if(d<260)k=Math.max(k,1-d/260)}
     if(k<1)for(const t of TOWNS){if(t.type==='city')continue;const d=Math.hypot(c.x-t.x,c.z-t.y)-(t.r||250);if(d<140)k=Math.max(k,.8*(d<0?1:1-d/140))}return k*Math.max(0,Math.min(1,(300-c.y)/220))}
-  XT.postDay=XT.postDay||[];XT.postDay.push(()=>{const n=NIGHTU.value;if(n<.03){S.k=0;return}const m=ME.PL.mode;if((XT.modes[m]&&XT.modes[m].indoor)||m==='pubIn'||m==='dive'||m==='space'||(typeof UNDER!=='undefined'&&UNDER))return;
+  XT.postDay=XT.postDay||[];XT.postDay.push(()=>{const n=NIGHTU.value;if(n<.03){S.k=0;return}const m=ME.PL.mode;if((XT.modes[m]&&XT.modes[m].indoor)||m==='pubIn'||m==='dive'||m==='space'||m==='metro'||m==='inside'||m==='bizIn'||(typeof UNDER!=='undefined'&&UNDER)||ME.PL.view==='in'||(typeof TWALK!=='undefined'&&TWALK.S.on))return;/* dedans, chaque lieu a sa propre lumière */
     const t=performance.now();if(t>ta||t<ta-900){ta=t+300;cible=ou()}S.k+=(cible-S.k)*.12;const k=S.k*n;if(k<.01)return;hemi.color.lerp(H,.9*k);hemi.groundColor.lerp(G,.85*k);hemi.intensity+=(S.v-hemi.intensity)*k});
   /* l'eau des bassins et des fontaines bouge */XT.frame.push(dt=>{EAUF.U.uTe.value=(EAUF.U.uTe.value+dt)%6283});
   return S})();
