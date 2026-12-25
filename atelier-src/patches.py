@@ -720,4 +720,19 @@ PATCHES=[
 # 3.8j : routes jusqu'aux aéroports
 ('AIRPORTS[0].ring=addRing(11000,4750,90,{air:0});AIRPORTS[1].ring=addRing(-29650,4450,90,{air:1});',"AIRPORTS[0].ring=addRing(24596.7,10621.3,90,{air:0});AIRPORTS[1].ring=addRing(-66299.4,9950.5,90,{air:1});/* 3.8j : restés à leur ancienne place quand la carte a grandi : les routes n'arrivaient plus aux aéroports */"),
 ('  {a:{ring:ECH.AIR},b:{ring:AIRPORTS[0].ring},via:[[24932.2,9056.1]]},',"  {a:{ring:ECH.AIR},b:{ring:AIRPORTS[0].ring},via:[[24932.2,9056.1]]},\n  {a:{ring:AIRPORTS[0].ring},b:{deadEnd:[24596.7,12760]},via:[[24596.7,11700]],name:'route de l’aéroport'},{a:{ring:AIRPORTS[1].ring},b:{deadEnd:[-68448.3,10122.8]},via:[[-67373.8,10036.6]],name:'route de l’aéroport'},"),
+# 3.8k : quais et passerelles détaillés
+('  const cw=isl?30:15,cpts=pts.filter(','  const q0=D.children.length,cw=isl?30:15,cpts=pts.filter('),
+('  // écran des départs : train, destination, délai, prix du billet\n','  st.qv=D.children.slice(q0);/* 3.8k : anciens quais, gardés pour la vue de loin (97i_quais) */\n  // écran des départs : train, destination, délai, prix du billet\n'),
+('  if(isl){const L=Math.abs(st.bo)-18,mid=-L/2;','  if(isl){const g1=G.children.length,L=Math.abs(st.bo)-18,mid=-L/2;'),
+('G.add(box(10.4,.5,9.4,stSteel,0,DECK+5.6,0))}','G.add(box(10.4,.5,9.4,stSteel,0,DECK+5.6,0));st.fb=G.children.slice(g1)}'),
+# 3.8k : voyageurs dans l'escalier, passants cachés sous les quais
+("if(st.type==='island'){if(s<4.7)return Math.abs(l)<5.2?null:PQ3;L=cl(2.4);y=DECK+.6}","if(st.type==='island'){if(s<4.7){const al2=Math.abs(l),tl=p.tx==null?0:Math.abs((p.tx-st.x)*-ny+(p.ty-st.y)*nx);if(!st.fbN||tl<32||al2>=33)return al2<5.2?null:PQ3;/* 3.8k : par le grand escalier */const c=s<-1.9?-1.9:s>1.9?1.9:s,k=al2<=29?0:(al2-29)/4,S2=c+(s-c)*k;PQ3[0]=st.x+nx*S2-ny*l;PQ3[1]=al2<6.2?DECK+.6:al2<29?DECK+.6-(DECK+.6-py)*(al2-6.2)/22.8:py;PQ3[2]=st.y+ny*S2+nx*l;return PQ3}L=cl(2.4);y=DECK+.6}"),
+("for(const w of walkers){if(w.st==='inside')continue;if((w.x-cx)**2+(w.y-cz)**2>R2)continue;const mv=","for(const w of walkers){if(w.st==='inside')continue;if((w.x-cx)**2+(w.y-cz)**2>R2)continue;if(window.__quai&&window.__quai(w.x,w.y))continue;const mv="),
+# 3.8k : places des voyageurs sur les quais
+("l=(Math.random()*2-1)*(st.type==='island'?18:7),q=pointAt(st.ref,st.refS+a);return","l=st.type==='island'?(Math.random()<.2&&Math.abs(a)>38?(Math.random()*2-1)*3.6:(Math.random()<.5?-1:1)*(10.9+Math.random()*7)):(st.side||1)*(-7+Math.random()*10)/* 3.8k : à côté des bancs et des colonnes */,q=pointAt(st.ref,st.refS+a);return"),
+('  const draw=(o,x,y,z,hd,sw,ride)=>{const d2=(x-cx)**2+(z-cz)**2+(y-camera.position.y)**2;','  const draw=(o,x,y,z,hd,sw,ride)=>{if(y<2.4&&window.__quai&&window.__quai(x,z))return;const d2=(x-cx)**2+(z-cz)**2+(y-camera.position.y)**2;'),
+# 3.8k : la cage laisse passer sur le palier
+('G.add(box(10,DECK-PLAT+5.5,9,stGlass,0,PLAT+(DECK-PLAT+5.5)/2,0,false));','{const cg=box(10,DECK-PLAT+5.5,9,stGlass,0,PLAT+(DECK-PLAT+5.5)/2,0,false);cg.userData.noCol=1;G.add(cg)}'),
+# 3.8k : personne dans les marches
+('PQ3[2]=p.y;if(!al||st.priv)return PQ3;',"PQ3[2]=p.y;if(!al||st.priv){if(st.fbN){/* 3.8k : à côté de l'escalier, pas dedans */const ca=Math.cos(st.a),sa=Math.sin(st.a),dx=p.x-st.x,dy=p.y-st.y,u=Math.abs(dx*ca+dy*sa),v=-dx*sa+dy*ca;if(u>4.6&&u<30.5&&v>-3.2&&v<3.2){const d=(v<0?-3.6:3.6)-v;PQ3[0]-=sa*d;PQ3[2]+=ca*d}}return PQ3}"),
 ]
