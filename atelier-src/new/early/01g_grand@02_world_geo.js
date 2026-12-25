@@ -11,7 +11,8 @@
    ===================================================================== */
 const GX0=-436000,GX1=318000,GY0=-314000,GY1=342000,GCX=(GX0+GX1)/2,GCY=(GY0+GY1)/2;
 const XGM=(()=>{
-  const ON=(()=>{try{return !!globalThis.__GRAND||/[?&#]grand/.test(location.href)}catch(e){return !!globalThis.__GRAND}})();/* 3.5 : le grand monde s'allumera quand son relief sera dessiné partout */
+  /* 3.7 : le monde entier est ouvert partout, sauf sur les très petits appareils (2 Go) ou si le joueur a choisi « pays seul » */
+  const ON=(()=>{try{if(globalThis.__GRAND!=null)return !!globalThis.__GRAND;if(/[?&#]petit/.test(location.href))return false;const c=localStorage.getItem('tgvm_petit');if(c==='1')return false;const m=navigator.deviceMemory;return!(m&&m<=2&&c!=='0')}catch(e){return true}})();
   const hors=(x,y)=>x<WX0||x>WX1||y<WY0||y>WY1,dans=(x,y,m)=>{m=m||0;return x>GX0+m&&x<GX1-m&&y>GY0+m&&y<GY1-m};
   /* bord du monde jouable (marge m) : le grand monde s'il est allumé, sinon le cœur */
   const bord=(x,y,m)=>ON?x<GX0+m||x>GX1-m||y<GY0+m||y>GY1-m:x<WX0+m||x>WX1-m||y<WY0+m||y>WY1-m;
@@ -30,7 +31,7 @@ const XGM=(()=>{
       {a:'Q',aa:'S',b:'U',ba:'N1',via:[[-13500,166000],[-18000,190000],[-26000,216000],[-33000,244000],[-35000,264000]]},
       {a:'A',aa:'E',b:'Z',ba:'SW',via:[[108000,-27000],[134000,-12000],[164000,8000],[192000,27000]]});
     XMAP.LONG.push(['TGV Duplex',['K','W'],7,1],['Glacier Express',['G','Y'],6,.95],['Ouigo',['Q','U'],7,.98],['Shinkansen',['A','Z'],8,1]);XMAP.FRET.push([['K','W'],14]);
-    XGROW.W=[12,6];XGROW.Y=[9,5];XGROW.U=[12,6];XGROW.Z=[12,6];Object.assign(XPAYSV.P,P)}catch(e){console.warn('grand monde',e)}
+    XGROW.W=[12,6];XGROW.Y=[9,5];XGROW.U=[12,6];XGROW.Z=[12,6];Object.assign(XPAYSV.P,P);XPAYSV.P.home.d='Ton pays, le plus grand des neuf (près d’un tiers des terres) : plaines et grandes prairies, montagnes, savane, désert, forêts tropicales, lagune des palétuviers, côtes et treize villes.'}catch(e){console.warn('grand monde',e)}
   const M=(name,x,y,rx,ry,rot,h,kind,seed)=>({name,x,y,rx,ry,rot,h,kind,seed,gm:1});
   const MONTS=[M('Cordillère du Couchant',-344000,-26000,23000,82000,.05,4300,'alps',211),M('Aiguilles de Fer',-300000,-122000,30000,17000,.2,3200,'alps',217),M('Monts Cuivrés',-356000,120000,24000,20000,-.3,1900,'range',223),M('Canyon des Géants',-298000,152000,27000,15000,.12,1150,'range',227),M('Volcan du Ponant',-388000,62000,11000,11000,0,2300,'volcano',229),
     M('Chaîne Polaire',-150000,-214000,66000,15000,.05,3300,'alps',233),M('Fjords Boréaux',58000,-232000,31000,20000,-.15,2100,'alps',239),M('Dôme Blanc',-262000,-232000,40000,20000,.1,1700,'hills',241),M('Pic du Pôle',34000,-184000,17000,13000,.3,4800,'alps',251),M('Dents du Givre',-88000,-172000,16000,8000,.4,2300,'alps',253),

@@ -99,6 +99,15 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - `93b_arbres.js` : `viaduc(x,y)` garde les arbres plus bas que le tablier du maglev.
 - Grand monde (`01g_grand…`) : éteint (`XGM.ON` faux) tant que son relief n'est pas dessiné ; il s'allume avec `?grand` dans l'adresse ou `globalThis.__GRAND=true` (Node).
 
+## Étape 27 (nuit du 24 au 25 décembre, cache 3.7) — grandes villes, grand monde
+- **Interrupteurs** : `XVG` (grandes villes, `globalThis.__VG=false` pour l'éteindre), `XGM.ON` (monde entier ; éteint par `?petit`, `localStorage tgvm_petit==='1'`, `__GRAND===false` ou 2 Go de mémoire et moins). Réglages › « 🗺 Carte : monde entier / pays seul » (`99w_carte_monde.js`).
+- Surface des villes : Métropole × 2,5, les autres × 2 (`XGROW` dans patches.py ; quais et rues du bord : `01g_grand…`). Neuf pays, 100 161 km², capitale voisine : Fort-Ponant, Cap-Boréal, Port-Austral, Port-Levant.
+- **Mémoire** (bloc « 3.7 : régime mémoire ») : `LHash`, `PHash` en entiers × 1024, `class Bat` / `class Porte`, tables vidées après usage, `Raster.serre()`, `XMEM.inst()` (matrices des objets fixes rendues après l'envoi à la carte graphique), `98d_decoupe.js`. Mesuré après chargement : 3.6 = 702 + 817 Mo ; 3.7 = 662 + 506 Mo (monde entier compris).
+- **Sauvegardes** : `24y_agrandi` (`XVI`) déplace les magasins, terrains, maisons et le joueur vers les nouveaux bords (`vg:1` dans la sauvegarde) ; `XT.reloge()` retrouve appartements et tours ; `99z_agrandi.js` prévient le joueur.
+- **Tout le réseau** (`99y_vue_reseau.js`) : monde peint (couche 5 de la caméra), trains en direct, « Toi », pays. `99s_secours.js` ne retient plus la caméra devant la villa pendant cette vue.
+- **Chargement** (bloc « 3.7 : chargement plus rapide ») : cases vides retenues (`PHash.V`), maisons de village comparées village par village (`HL`), `auSec()`, `nearB` par la grille `BLD`. Monde vérifié identique : empreinte 3533494618 (`monde/somme.js`).
+- Banc : ne jamais lancer deux navigateurs et Node en même temps (8 Go).
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).

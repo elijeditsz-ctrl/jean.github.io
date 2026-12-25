@@ -99,8 +99,8 @@ const XRUE=(()=>{const T=THREE,TAU=Math.PI*2,PL=ME.PL,HV=!!XED.detail,LOW=(MOBIL
       if(pp(je?'fontaine':'musique',0,0,0,1,0,7))cb(je?5.4:6,je?2:2);for(const s of[-1,1]){for(const e of[-.35,.35])pp('banc',e,s*.09,s>0?0:Math.PI);pp('haie',s*.86,-.6,Math.PI/2);pp('haie',s*.86,.6,Math.PI/2);pp('haie',-.55,s*.86);pp('haie',.55,s*.86);for(const e of[-.24,.24])pp('lampe',e,s*.12)}
       for(const[u,v] of[[-.6,-.42],[.6,-.42],[-.6,.42],[.6,.42]])pp('parterre',u,v,0,1,0,4);if(je){if(pp('toboggan',.3,.55,0,1,0,3))cb(1.2,7);pp('balancoire',.62,.62,0);pp('cage',.0,.62,0);pp('tourniquet',.3,-.6);pp('bac',.62,-.68);pp('pique',-.3,.6);pp('pique',-.4,.66,1)}else{pp('statue',-.32,.5);pp('pingpong',.32,.56);pp('pingpong',.46,.56);pp('pique',-.3,-.6);pp('pique',.3,-.62);pp('glacier',.5,-.1,Math.PI/2);if(h(9)<.6)if(pp('foodtruck',-.5,.0,Math.PI/2,.85,'#7fd0c0',4))cb(3.2,5)}}
     return P}
-  const DHs=new Map();for(const D of DOORS){const k=Math.floor(D.x/20)+','+Math.floor(D.y/20);let a=DHs.get(k);if(!a)DHs.set(k,a=[]);a.push(D)}
-  function DOORS_near(x,y){const i=Math.floor(x/20),j=Math.floor(y/20),o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=DHs.get((i+a)+','+(j+b));if(L)o.push(...L)}return o}
+  const DHs=new LHash(DOORS,20,D=>D.x,D=>D.y);
+  function DOORS_near(x,y){const i=Math.floor(x/20),j=Math.floor(y/20),o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)DHs.get(i+a,j+b,o);return o}
   const LH=new Map();for(const l of LAMPS){const k=Math.floor(l[0]/200)+','+Math.floor(l[1]/200);let a=LH.get(k);if(!a)LH.set(k,a=[]);a.push(l)}
   /* ---------- affichage autour de la caméra ---------- */
   const m4=new T.Matrix4(),Q=new T.Quaternion(),UP=new T.Vector3(0,1,0),PV=new T.Vector3(),SV=new T.Vector3(),CC=new T.Color(),WHT=new T.Color(1,1,1),st={n:0,ms:0,b:0};let lx=1e9,ly=1e9,ltn=-1,blk=null;
