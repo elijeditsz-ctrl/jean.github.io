@@ -33,7 +33,7 @@ L('bijou',"return AI.sal('bijouterie',1,0,[.14,.1,5.2],[.72,.8,2],[.36,.14,4.6],
 L('voiture',"return CELROUTE('camp',55)","AI.obj(()=>CELO(),{a0:.95,a1:.55,d0:15,d1:12,h0:4.4,h1:3.2,lh:1.4,f:44})",av="(u,t)=>CELV()",s=9)
 L('conduite',"return CELROUTE('ville',40,1)","AI.obj(()=>CELO(),{a0:3.0,a1:3.3,d0:15,d1:13,h0:5.6,h1:4.8,lh:2,av:8,f:50})",av="(u,t)=>CELV()",s=9)
 L('volant',"return CELROUTE('ville2',40,2)",None,av="(u,t)=>{CELV();yawOff=.14*Math.sin(t*.7)}",s=8)
-L('celeste',"return CELROUTE('expo',0)","AI.obj(()=>CELO(),{a0:.35,a1:1.7,d0:13,d1:11,h0:3.4,h1:4.2,lh:1.5,f:42})",s=9,g=1,cles=6)
+L('celeste',"return CELROUTE('expo',0)","AI.obj(()=>CELO(),{a0:.35,a1:1.7,d0:13,d1:11,h0:3.4,h1:4.2,lh:1.5,f:42})",s=9,ips=8)
 L('bus',"const r=SUI(2,{ty:'bus',city:1,t:13,a:-.2,d:25,h:5.4,lh:3,f:46});for(let i=0;i<14;i++){SUIV();REG.sim(1,.04)}return r",None,av="SUIV",s=8)
 # ---------- trains
 L('tgv',"return TRX(FOLLOW[0],320,150,{h:16.4})","TRC({fw:120,sd:30,h:3,la:-10,lh:5,f:50},{fw:-10,sd:30,h:3,la:40,lh:5})",av="TRV",s=8,ips=15)
@@ -119,7 +119,7 @@ L('sorttel',"AI.pos(53290,5556,2.9,{h:12.6,n:26,ch:260});return 1","AI.per({a0:.
 # ---------- 5e série
 L('looks',"AI.pos(53296,5560,2.9,{h:12.4,n:30,ch:300});window.__lk=-1;return 1","AI.per({a0:-.35,a1:.35,d0:8.6,d1:7.4,h0:3.4,h1:3.2,lh:2.5,f:40})",av="LOOKV",s=9,ips=10)
 L('entree',"return ENTREE('mode',0)",av="ENTREV",s=7)
-L('fleches',"return FLECH()",None,av="FLECV",s=9)
+L('fleches',"return FLECH()","AI.per({a0:2.86,a1:3.24,d0:13,d1:12,h0:6.6,h1:6.2,lh:1.6,av:11,f:46})",av="FLECV",s=9)
 L('taxi',"const r=SUI(1,{vk:'taxi',city:1,t:13,a:-.3,d:16,h:4.2,lh:2,f:44});for(let i=0;i<14;i++){SUIV();REG.sim(1,.04)}return r",None,av="SUIV",s=8)
 L('paye',"AI.pos(53276,5560,2.6,{h:13.5,n:30,ch:300});return 1","AI.per({a0:.5,a1:.2,d0:8.4,d1:7,h0:3.4,h1:3.1,lh:2.7,f:40})",ips=10)
 L('bouche',"return BOUCHE()",None,av="BOUCHV",s=8)
@@ -127,7 +127,7 @@ L('quaiM',"return QUAIM(1)",s=9)
 L('metroIn',"return METIN()",None,av="(u,t)=>{yawOff=-.95+.85*u;pitchOff=.03}",s=9,ips=12)
 L('gareExt',"return GAREX({c:8})",s=8,g=1,cles=5)
 L('monte',"return MONTE()",None,av="MONTV",s=8)
-L('feu',"const r=CELROUTE('ville2',30,1);return r","AI.obj(()=>CELO(),{a0:.2,a1:-.1,d0:18,d1:14,h0:3.4,h1:2.8,lh:1.6,f:46})",av="(u,t)=>CELV()",s=8)
+L('feu',"const r=CELROUTE('ville2',30,1);return r","AI.obj(()=>CELO(),{a0:-.24,a1:-.06,d0:18,d1:14,h0:3.4,h1:2.8,lh:1.6,f:46})",av="(u,t)=>CELV()",s=8)
 
 # ---------- 6e série
 L('appart',"return LOGIS(0,{lev:2,a:[.32,.18,4.8],b:[.66,.72,2],c:[.44,.24,4.5],d:[.50,.74,2]})",ips=10)

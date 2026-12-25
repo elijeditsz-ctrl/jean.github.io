@@ -15,7 +15,7 @@ const XMM=(()=>{if(typeof XGM==='undefined'||!XGM.ON)return{on:false};
   function peint(ms){const t0=performance.now(),p=PAS[st.pas],D=p/S0;while(j<H){while(i<W){const x=GX0+(i+p/2)/S0,y=GY0+(j+p/2)/S0;if(XGM.hors(x,y)){const q=point(x,y,D);g.fillStyle='rgb('+(clamp(q[0],0,255)|0)+','+(clamp(q[1],0,255)|0)+','+(clamp(q[2],0,255)|0)+')';g.fillRect(i,j,p,p)}i+=p;if(((++st.k)&15)===0&&performance.now()-t0>ms){st.ms=performance.now()-t0;return}}i=0;j+=p}
     j=0;i=0;compose();if(++st.pas>=PAS.length)st.fini=true}
   /* par-dessus la peinture : rivières, rails, routes, villes, villages, sommets, noms des pays */
-  function compose(){b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.drawImage(C,0,0);b.save();b.setTransform(S0,0,0,S0,-GX0*S0,-GY0*S0);b.lineCap='round';b.lineJoin='round';
+  function compose(){b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.drawImage(C,0,0);try{b.filter='blur(1.3px)';b.drawImage(C,0,0)}catch(e){}b.filter='none';b.save();b.setTransform(S0,0,0,S0,-GX0*S0,-GY0*S0);b.lineCap='round';b.lineJoin='round';
     b.strokeStyle='#3d7fa8';for(const R of XGM.FLEUVES){if(!R.path)continue;b.lineWidth=Math.max(900,R.w1*2);b.beginPath();for(let k=0;k<R.path.N;k+=20)k?b.lineTo(R.path.xs[k],R.path.ys[k]):b.moveTo(R.path.xs[k],R.path.ys[k]);b.stroke()}
     b.fillStyle='#3d7fa8';for(const l of XGM.LACS){b.beginPath();b.ellipse(l.x,l.y,l.rx,l.ry,l.r,0,7);b.fill()}
     b.strokeStyle='rgba(240,200,80,.8)';b.lineWidth=420;for(const r of roadNet){if(!r.hw&&!r.gm&&r.pts.length<40)continue;const p0=r.pts[0],p1=r.pts[r.pts.length-1];if(!XGM.hors(p0[0],p0[1])&&!XGM.hors(p1[0],p1[1]))continue;b.beginPath();r.pts.forEach((p,k)=>k%6===0&&(k?b.lineTo(p[0],p[1]):b.moveTo(p[0],p[1])));b.stroke()}
@@ -24,13 +24,11 @@ const XMM=(()=>{if(typeof XGM==='undefined'||!XGM.ON)return{on:false};
     for(const s of STATIONS){if(!XGM.hors(s.x,s.y))continue;b.fillStyle='#fff';b.strokeStyle='rgba(0,0,0,.8)';b.lineWidth=260;b.beginPath();b.arc(s.x,s.y,900,0,7);b.fill();b.stroke()}
     b.restore();
     // le cœur : la mini-carte habituelle, déjà complète
-    b.drawImage(mBmp,X(WX0),Y(WY0));b.strokeStyle='rgba(255,255,255,.18)';b.lineWidth=1;b.strokeRect(X(WX0),Y(WY0),mBmp.width,mBmp.height);
+    b.drawImage(mBmp,X(WX0),Y(WY0));
     const T=(t,x,y,f,c,w)=>{b.font=f;b.textAlign='center';b.lineWidth=w||3;b.strokeStyle='rgba(0,0,0,.65)';b.strokeText(t,X(x),Y(y));b.fillStyle=c;b.fillText(t,X(x),Y(y))};
-    for(const M of XGM.MONTS){const x=X(M.x),y=Y(M.y);b.fillStyle=M.h>2400?'#fff':'#e8dcc8';b.beginPath();b.moveTo(x,y-5);b.lineTo(x+5,y+3);b.lineTo(x-5,y+3);b.fill();T(M.name,M.x,M.y+9200,'600 10px "Barlow Condensed",Arial Narrow,sans-serif','#f2ece0',2.5)}
+    for(const M of XGM.MONTS){const x=X(M.x),y=Y(M.y);b.fillStyle=M.h>2400?'#fff':'#e8dcc8';b.beginPath();b.moveTo(x,y-5);b.lineTo(x+5,y+3);b.lineTo(x-5,y+3);b.fill();}
     for(const t of TOWNS){if(t.type==='city'||!XGM.hors(t.x,t.y))continue;b.fillStyle='#f4efe4';b.beginPath();b.arc(X(t.x),Y(t.y),1.6,0,7);b.fill()}
-    for(const I of XGM.ILES)if(!I.g)T(I.n,I.x,I.y-I.r-3500,'600 10px "Barlow Condensed",Arial Narrow,sans-serif','#d8f5ff',2.5);for(const l of XGM.LACS)T(l.n,l.x,l.y+l.ry+7000,'italic 600 9px "Barlow Condensed",Arial Narrow,sans-serif','#cfeaff',2.2);
-    for(const c of XGM.C)T(c.name,c.cx,c.cy-10000,'700 15px "Barlow Condensed",Arial Narrow,sans-serif','#ffe9a8');
-    for(const[t,x,y,c] of[['PONANTIE',-330000,-60000,'#ffd9b0'],['BORÉALIE',-60000,-190000,'#e2f4ff'],['MÉRIDIA',-60000,200000,'#d2f7dc'],['LÉVANIE',222000,62000,'#ffd2c8']])T(t,x,y,'bold 15px Arial',c)}
+  }
   /* fenêtre affichée : le cœur si on y est, sinon une fenêtre de même taille centrée sur le joueur ; ou le monde entier */
   function vise(){const P=ME.PL,suivi=typeof follow!=='undefined'&&follow&&P.mode==='walk'&&!P.ctrl,x=suivi?cs.tx:P.x,y=suivi?cs.ty:P.y,w=mm.width/S0,h=mm.height/S0;if(V.tout){V.k=Math.min(mm.width/W,mm.height/H);V.x=GX0-(mm.width/V.k-W)/2/S0;V.y=GY0-(mm.height/V.k-H)/2/S0;return}V.k=1;
     if(!XGM.hors(x,y)){V.x=WX0;V.y=WY0}else{V.x=clamp(x-w/2,GX0,GX1-w);V.y=clamp(y-h/2,GY0,GY1-h)}}

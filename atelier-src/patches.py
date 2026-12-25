@@ -630,4 +630,26 @@ PATCHES=[
 ("[{t:'🎬 Tutoriel vidéo',fn:()=>{D.closeDlg();try{XTUTO.start()}catch(e){}}},","[{t:'📺 La série : 25 épisodes',fn:()=>{D.closeDlg();try{XAPPREND.menu()}catch(e){}}},{t:'🎬 Visite filmée',fn:()=>{D.closeDlg();try{XTUTO.start()}catch(e){}}},"),
 # 3.8 : pas de bêtes sauvages sur les aéroports
 ('(t.r||250)+90)return false;return Math.hypot(x-vz[0],y-vz[1])>380',"(t.r||250)+90)return false;/* 3.8 : pas de bisons sur les pistes d'aéroport */for(const a of AIRPORTS)if(Math.abs(x-a.x)<1500&&Math.abs(y-a.y)<1100)return false;return Math.hypot(x-vz[0],y-vz[1])>380"),
+# 3.8 : le personnage ne peut plus disparaître
+('  function pose(I,G,dt){\n    const u=G.userData;if(!u||!u.legs||!u.arms)return;',"  function pose(I,G,dt){\n    /* 3.8 : une valeur invalide (position, vitesse) rendait ton personnage invisible dès qu'il marchait, jusqu'au prochain chargement : on repart de zéro */\n    if(!(dt>=0))dt=0;for(const k of['v','wr','ph','k','sitK','t'])if(!(I[k]===I[k]&&Math.abs(I[k])<1e9))I[k]=0;if(I.lp&&I.lp.x!==I.lp.x)I.lp=null;\n    const u=G.userData;if(!u||!u.legs||!u.arms)return;"),
+# 3.8e : reflets de la piscine moins éblouissants en plein jour
+('P.cs.opacity=.42+.14*Math.sin(t*1.7)}','P.cs.opacity=night?.42+.14*Math.sin(t*1.7):.2+.06*Math.sin(t*1.7)}'),
+# 3.8e : l'eau des piscines ne vire plus au blanc en plein soleil
+('normalScale:new T.Vector2(.55,.55),envMap:envOf(),envMapIntensity:1.3,','normalScale:new T.Vector2(.55,.55),envMap:envOf(),envMapIntensity:.4,'),
+('window.__poolM=tileM;',"window.__poolM=tileM;tileM.color.set('#a4d3e3');"),
+# 3.8e : piscine de la villa
+('envMap:WATER_ENV,envMapIntensity:1.1,depthWrite:false});window.__poolW=wn;','envMap:WATER_ENV,envMapIntensity:.3,depthWrite:false});window.__poolW=wn;'),
+# 3.8f : mini-carte lisible (plan de rues)
+('  // mini-carte\n  {const W=mm.width,H=mm.height,S=W/(WX1-WX0);','  // mini-carte (3.8f : vrai plan de rues, voir 99w_plan)\n  if(window.__MC)window.__MC.image(now);else{const W=mm.width,H=mm.height,S=W/(WX1-WX0);'),
+("if(P.icon!=='✈'){g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.7)';g.strokeText(P.name,x,y-8);g.fillText(P.name,x,y-8)}",''),
+('  g.font=\'700 15px "Barlow Condensed",Arial Narrow,sans-serif\';g.textAlign=\'center\';for(const c of CITIES){const x=(c.cx-WX0)*S,y=(c.cy-WY0)*S;g.lineWidth=3;g.strokeStyle=\'rgba(0,0,0,.7)\';g.strokeText(c.name,x,y-14);g.fillStyle=\'#ffe9a8\';g.fillText(c.name,x,y-14)}}','}'),
+("g.lineWidth=2.5;g.strokeStyle='rgba(0,0,0,.6)';g.strokeText(M.name,x,y+13);g.fillText(M.name,x,y+13)}",'}'),
+("if(W>300){g.lineWidth=2.2;g.strokeStyle='rgba(0,0,0,.55)';g.strokeText(t.name,x,y-4);g.fillStyle='#f4efe4';g.fillText(t.name,x,y-4)}",''),
+("  // boussole et échelle\n  g.fillStyle='rgba(10,12,16,.6)';g.beginPath();g.arc(W-18,18,12,0,7);g.fill();g.fillStyle='#ff5a5a';g.beginPath();g.moveTo(W-18,8);g.lineTo(W-14,19);g.lineTo(W-22,19);g.fill();g.fillStyle='#fff';g.font='700 9px Arial';g.fillText('N',W-18,27);\n  const km=10,px=km*1000/.45*S;g.fillStyle='rgba(10,12,16,.6)';g.fillRect(8,H-20,px+16,14);g.fillStyle='#fff';g.fillRect(16,H-11,px,3);g.font='600 9px Arial';g.textAlign='left';g.fillText(km+' km',18,H-13)}",'}'),
+("g.font='bold 12px Arial';g.textAlign='center';g.lineWidth=3;for(const[t,x,y,c] of [['NORVALIE',-30000,-128000,'#cfeaff'],['ARCHIPEL DES ALIZÉS',90000,-12500,'#bff5e6'],['ÉQUATORIA',42000,112500,'#d8f5c8'],['ALTAVIE',-236000,-55000,'#f1dcb8']]){g.strokeStyle='rgba(0,0,0,.6)';g.strokeText(t,X(x),Y(y));g.fillStyle=c;g.fillText(t,X(x),Y(y))}",''),
+("g.font='bold 11px Arial';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.6)';g.strokeText('Centre spatial',X,Y+14);g.fillStyle='#ffd27a';g.fillText('Centre spatial',X,Y+14);","(window.__NO||(window.__NO=[])).push({t:'Centre spatial',x:S.site.x,y:S.site.y,p:3.5,c:'#ffd27a',s:10,d:17});"),
+('window.__MM?window.__MM.px(c.x,c.y):[(c.x-WX0)/(WX1-WX0)*mm.width,(c.y-WY0)/(WY1-WY0)*mm.height],cw=150,ch=cw*h/w','window.__MC?window.__MC.px(c.x,c.y):window.__MM?window.__MM.px(c.x,c.y):[(c.x-WX0)/(WX1-WX0)*mm.width,(c.y-WY0)/(WY1-WY0)*mm.height],cw=window.__MC?window.__MC.cw():150,ch=cw*h/w'),
+# 3.8f : carte du pays sans grains
+("g.fillStyle=v.farm?'rgba(120,80,40,.55)':'rgba(60,40,30,.75)';g.beginPath();g.arc(X,Y,v.farm?.8:v.n>=16?1.8:1.2,0,TAU);g.fill()}","if(v.n>=16&&!v.farm&&(ci+cj&3)===0){g.fillStyle='rgba(250,244,230,.5)';g.beginPath();g.arc(X,Y,.8,0,TAU);g.fill()}}"),
+("g.fillStyle='rgba(0,0,0,.15)';g.fillRect(WX0,WY0,WX1-WX0,WY1-WY0);",''),
 ]
