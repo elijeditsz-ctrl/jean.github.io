@@ -71,7 +71,7 @@ vec3 scl=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length
 vec3 scl=vec3(1.);vSeed=vec2(0.);vec3 cl=cameraPosition;
 #endif
 vec3 lp=position*scl;bool sx=abs(normal.x)>.5;float fW=sx?scl.z:scl.x,fN=max(1.,floor(fW/${B.toFixed(2)}+.02));vFac=vec3((sx?lp.z:lp.x)+fN*${B.toFixed(2)}*.5,lp.y,abs(normal.y)>.5?1.:0.);vUv=vec2(vFac.x/${B.toFixed(2)},vFac.y);
-vec3 vl=lp-cl;vRay=vec3(sx?vl.z:vl.x,vl.y,-dot(vl,normal)>0.?-dot(vl,normal):.001);vDim=vec3(sx?scl.z:scl.x,scl.y,sx?1.:0.);`);
+vec3 vl=lp-cl;vRay=vec3(sx?vl.z:vl.x,vl.y,-dot(vl,normal)>0.?-dot(vl,normal):.001);vDim=vec3(sx?scl.z:scl.x,scl.y,(sx?1.:0.)+(normal.x>.5||normal.z<-.5?.25:0.));`);
     const FR=`uniform float uNight,uLitK,uTm;uniform sampler2D uWall;float nd;float oA;
 #define OPD ${glassy?'52.':'34.'}
 #define OPH0 ${glassy?'24.':'17.'}
@@ -98,7 +98,7 @@ vec2 cuv=vec2(vUv.x,vUv.y/${FLOOR.toFixed(2)}*.5);vec2 fuv=vec2(fract(vUv.x),gr?
 #endif
 float side=0.;{float fN=max(1.,floor(vDim.x/${B.toFixed(2)}+.02));${glassy?'':`if(vUv.x<0.||vUv.x>fN){side=1.;float wl=max(.1,(gr?${fx(Math.max(10,noG?20:WR[1][0]))}:${fx(WR[0][0])})/256.*.92);fuv.x=mod(abs(vUv.x<0.?vUv.x:vUv.x-fN),wl);}`}}
 ${HOLE_GLSL_F}${nearC}
-gF=fuv;gC=cuv;vec4 texelColor=FTX(map);texelColor=mapTexelToLinear(texelColor);vec4 rmT=FTX(roughnessMap);
+${st===0?'if(gr&&side<.5&&fract(vDim.z)>.1)fuv.x=1.-fuv.x;/* 3.8f : sur deux faces sur quatre, les noms des boutiques se lisaient à l\'envers */':''}gF=fuv;gC=cuv;vec4 texelColor=FTX(map);texelColor=mapTexelToLinear(texelColor);vec4 rmT=FTX(roughnessMap);
 if(vFac.z>.5){texelColor=vec4(vec3(.36,.36,.37),1.);rmT=vec4(1.,.9,0.,1.);}
 if(revS>0.){texelColor=vec4(vec3(.72,.69,.63)*revS,1.);rmT=vec4(.6,.92,0.,1.);}
 diffuseColor*=texelColor;

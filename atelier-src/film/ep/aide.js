@@ -84,7 +84,7 @@ window.ILV=(n,o)=>{o=o||{};const I=XMAP.ISLES[n];ME.PL.money=5e9;MAP2.ST.isles[I
 window.JOUR=()=>{AI.pos(6,-34,1.2,{h:7,n:30,ch:500,moi:false});return 1};
 window.JOURV=(u,t)=>{DAY.t=6.2+u*15.6;for(let i=0;i<2;i++)REG.sim(1,.045)};
 /* un ami en portrait, qui parle */
-window.AMI=(id,o)=>{o=o||{};const n=ME.NPCS.find(q=>q.id===id);if(!n)return 'absent '+ME.NPCS.map(q=>q.id+':'+q.name).join(', ');REG.decor({p:[o.x||10,(o.y||-40)+30],h:o.h||16.4,n:14,ch:300,moi:false});const r=POR(id,o.d||3.4,{t:o.h||16.4,i:o.i||0,r:o.r||0});return r};
+window.AMI=(id,o)=>{/* portrait d'un ami sur la place, loin des voitures */o=o||{};const n=ME.NPCS.find(q=>q.id===id);if(!n)return 'absent';const bx=o.x||53296,by=o.y||5560;REG.decor({p:[bx,by+30],h:o.h||16.4,n:14,ch:300,moi:false});window.__rang=[[n,bx,by,Math.PI/2+(o.r||0)]];const P=ME.PL;P.mode='walk';P.x=bx+40;P.y=by+30;P.h=null;REG.ME3V(false);REG.sim(6,.04);const h=ME._d.floorH(bx,by,0),q=o.d||3.4;__cam3(bx+.5,h+4.1,by+q,bx,h+3.75,by,34);return n.name};
 /* le joueur et un ami, face à face */
 window.DUO=(id,x,y,o)=>{o=o||{};const n=ME.NPCS.find(q=>q.id===id);AI.pos(x,y,0,Object.assign({h:16,n:16,ch:300},o));window.__rang=[[n,x+3.1,y,Math.PI]];REG.sim(8,.04);const h=ME._d.floorH(x,y,0);window.__camFn=AI.orb(x+1.5,y,h,{a0:1.95,a1:1.2,d0:8.4,d1:7.2,h0:3.7,h1:3.4,lh:2.9,f:42,cs:40});return n?n.name:'absent'};
 /* une bande d'amis qui marchent vers la caméra */
@@ -123,7 +123,7 @@ window.MONTV=(u,t)=>{const M=window.__mo,c=M.c,P=ME.PL,a=c.hd;if(t<2.6){const X=
 /* changer d'apparence plusieurs fois */
 window.LOOKV=(u,t)=>{const k=Math.floor(t/1.35);if(window.__lk!==k){window.__lk=k;const L=[null,{hair:'afro',hairCol:'#3a2414',top:'#d4237a',bottom:'#1f2a44',shoes:'#ffffff'},{hair:'locs',beard:1,top:'#2f9e44',bottom:'#c9a27a'},{hair:'braids',female:1,build:'slim',top:'#f2b33d',bottom:'#2b3a55',earrings:1},{hair:'short',glasses:1,build:'strong',top:'#2c6fd6',bottom:'#222831'},{hair:'bun',female:1,top:'#8e5bd4',bottom:'#1d1f24',glasses:1}];const o=L[k%L.length];LOOKSET(o&&Object.assign({tee:null,teeBg:o.top},o))}};
 window.LOOKSET=o=>{if(!window.__lkOn){window.__lkOn=1;window.__lk0=[AVATAR.C.on,ME.PL.look2]}AVATAR.C.on=!o;ME.PL.look2=o||null;LIFE2.relook?LIFE2.relook():window.RELOOK&&RELOOK()};
-if(!REG.__rz){REG.__rz=REG.raz;REG.raz=()=>{/* on se lève (lit, chaise) avant de changer de lieu */if(ME.PL.sit||ME.PL.sitI){try{faire('Se lever');REG.sim(4,.05)}catch(e){}ME.PL.sit=null;ME.PL.sitI=null}ME.PL.carIn=false;const r=REG.__rz();if(window.__lkOn){window.__lkOn=0;AVATAR.C.on=true;ME.PL.look2=null;LIFE2.relook?LIFE2.relook():window.RELOOK&&RELOOK()}return r}}1
+if(!REG.__rz){REG.__rz=REG.raz;REG.raz=()=>{/* on se lève (lit, chaise) avant de changer de lieu */if(ME.PL.sit||ME.PL.sitI){try{faire('Se lever');REG.sim(4,.05)}catch(e){}ME.PL.sit=null;ME.PL.sitI=null}ME.PL.carIn=false;ME.PL.auto=null;const r=REG.__rz();ME.PL.auto=null;ME.PL.vx=ME.PL.vy=0;if(window.__lkOn){window.__lkOn=0;AVATAR.C.on=true;ME.PL.look2=null;LIFE2.relook?LIFE2.relook():window.RELOOK&&RELOOK()}return r}}1
 
 /* ===== 6e série ===== */
 ;window.LOGIS=(n,o)=>{o=o||{};const L=BUILDINGS.filter(b=>b.city===1&&!b.village&&!b.tower&&b.door&&(b.front==='N'||b.front==='S'?b.w:b.h)>=20&&b.fl>=4);let p=null;for(let i=(n||0)*5;i<L.length;i++){p=INTX.PLACES.find(q=>q.b===L[i])||INTX.mkPlace(L[i]);if(p&&p.kind==='immeuble'&&p.W>=19)break}return AI.sal(()=>p,0,o.lev||2,o.a||[.14,.14,5.2],o.b||[.7,.7,2],o.c||[.36,.2,4.6],o.d||[.62,.7,2],{fov:66,t:o.t||16})};
