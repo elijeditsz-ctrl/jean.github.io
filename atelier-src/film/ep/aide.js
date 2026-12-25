@@ -161,7 +161,7 @@ window.REQ=()=>{const r=PLON(null,{n:5,d:22,h:8,a:.6,f:60,lh:3,tour:.12}),c=wind
 window.REQV=(u,t)=>{const s=window.__rq,q=window.__rq0;if(!s||!q)return;const dx=q[3]-q[0],dz=q[5]-q[2],L=Math.hypot(dx,dz)||1,nx=-dz/L,nz=dx/L,k=-15+27*u;s.x=q[0]+dx*.66+nx*k;s.y=q[2]+dz*.66+nz*k;s.hd=Math.atan2(nz,nx)+.10*Math.sin(t*1.3);s.dp=SEA_LEVEL-(q[1]-2.2);s.bk=-1};1
 /* ===== 3.8 : villes agrandies et pleines de monde ===== */
 try{XALENT.q[0]=90;XALENT.q[1]=48}catch(e){}
-window.VILC=(ci,q)=>{const C=CITIES[ci],T=C.town,X=T.x,Y=T.y,g=gH(X,Y),D=Math.min(3800,T.w*.36);let h,a,b,t,u,f=40,nu=.24,p=[X+24,Y+24];
+window.VILC=(ci,q)=>{const C=CITIES[ci],G=C.grid,T=C.town,X=T.x,Y=T.y,g=gH(X,Y),D=Math.min(3800,T.w*.36);let h,a,b,t,u,f=40,nu=.24,p=[X+24,Y+24];
   if(q==='jour'){h=10.4;a=[X-D*.86,g+620,Y-D*.80];b=[X-D*.66,g+520,Y-D*.74];t=[X,g+150,Y];u=[X+80,g+140,Y];f=38}
   else if(q==='soir'){h=19.15;a=[X+D*.74,g+380,Y+D*.90];b=[X+D*.60,g+340,Y+D*.96];t=[X-100,g+170,Y-260];u=[X-160,g+170,Y-260];nu=.35}
   else if(q==='nuit'){h=21.6;a=[X+D*.62,g+760,Y-T.h*.72-500];b=[X+D*.48,g+690,Y-T.h*.72-420];t=[X,g+190,Y];u=[X,g+190,Y];f=40;nu=.1}
@@ -169,5 +169,5 @@ window.VILC=(ci,q)=>{const C=CITIES[ci],T=C.town,X=T.x,Y=T.y,g=gH(X,Y),D=Math.mi
   else if(q==='gare'){const L=STATIONS.filter(s=>s.city===ci&&!s.mag&&!s.priv),s=L.find(s=>/Centrale/.test(s.name))||L[0],A=axeGare(s,-150,-250),B=axeGare(s,-120,-190),M=axeGare(s,10,40),z=gH(s.x,s.y);h=ci===5?16.2:9.6;a=[A[0],z+96,A[1]];b=[B[0],z+78,B[1]];t=[M[0],z+10,M[1]];u=t;f=46;p=[M[0],M[1]]}
   else if(q==='mairie'||q==='mairieN'){const m=INTX.byKind('mairie').find(k=>k.city===ci),A=INTX.toW(m,15,-48),B=INTX.toW(m,27,-44),M=INTX.toW(m,-3,4),N=INTX.toW(m,2,4),z=m.y0;h=q==='mairieN'?21.4:12.4;a=[A[0],z+7.6,A[1]];b=[B[0],z+7.2,B[1]];t=[M[0],z+9,M[1]];u=[N[0],z+9,N[1]];f=50;nu=q==='mairieN'?.1:.24;p=INTX.toW(m,0,-20)}
   else if(q==='rue'){const pr=(V,v)=>{let b=0;for(let i=1;i<V.length;i++)if(Math.abs(V[i]-v)<Math.abs(V[b]-v))b=i;return b},k=pr(G.VX,X),j=pr(G.HY,Y);let kk=k,jj=j-2;for(const[m,n]of[[1,-2],[-1,-2],[2,-3],[-2,-3],[1,1],[-1,1],[3,-1],[-3,-1],[2,2],[-2,2]])if(G.hasV[k+m]&&G.hasV[k+m][j+n]&&G.hasV[k+m][j+n+1]){kk=k+m;jj=j+n;break}
-    const x=G.VX[kk],y=G.HY[jj];h=ci===5||CITIES[ci].cold?11:15.6;a=[x+7.6,5.6,y+16];b=[x+7.2,5.2,y+44];t=[x-4,7.5,y+150];u=[x-4,8,y+178];f=54;p=[x+9,y+34]}
+    const x=G.VX[kk],y=G.HY[jj];h=ci===5||CITIES[ci].cold?11:15.6;a=[x+5.3,8.6,y+16];b=[x+5.0,8.2,y+44];t=[x-3,8,y+150];u=[x-3,8.4,y+178];f=54;p=[x+9,y+34]}
   REG.decor({p,h,n:q==='gare'||q==='mairie'||q==='mairieN'||q==='rue'?40:14,ch:300,moi:false,nu,zone:'immense'});try{XNUIT.k=q==='mairieN'?1:0}catch(e){}window.__camFn=AI.va([...a,...t],[...b,...u],f,q==='gare'?400:q[0]==='m'||q==='rue'?70:1500);return JSON.stringify([C.name,X|0,Y|0,D|0])};1

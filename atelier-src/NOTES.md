@@ -137,6 +137,14 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - Vidéos : `film/ep/ote.py plan i,j-k` retire d'un plan filmé les images gênées par un mur ou un arbre (le plan reste marqué « ok »). `grande.py` fait `galerie/grande.html` (tous les épisodes à la suite). Ne jamais écrire `import assemble` : cela lance l'assemblage.
 - Tournage : `REG.start` fixe la qualité (`GFX.C.sel='haute'`), sinon la qualité automatique descend et les ombres disparaissent. `assemble.py` garde les réglages lus au départ : le relancer après toute modification de `plans.py`.
 
+## Étape 31 (25 décembre, cache 3.8g) — centre spatial, mémoire graphique, série terminée
+- `new/97f_pas_de_tir.js` (`XPAS`) : refait tout le centre spatial dans le groupe créé par `XSPACE.build` (dalle, table, tour, bras `S.br` qui s'écartent quand `fly.t > -4`, mâts, réservoirs, hall, contrôle, musée, tribune, horloge `heure()`, projecteurs, parabole) et la fusée (`fusee()`, même structure que l'ancienne : `g, boost, flames, lt, core` ; propulseurs à ±9,4, flammes 2 à 5 = propulseurs). `window.__sol0(x,y)` = endroits bétonnés où rien ne pousse (lu par `libre` dans 93h et par `grassOk`).
+- `new/early/00q_compact@01_core.js` (`XQZ`) : au moment de l'envoi à la carte graphique, normales sur 4 octets (2_10_10_10) et coordonnées de texture entre 0 et 1 sur 4 octets. Les tableaux du jeu ne changent pas. La bibliothèque three r128 de chaque page est corrigée une fois par `lib()` dans `build.py` (liste `LIB`). Un attribut marqué `__nq` n'est pas touché. Mesure (chromebook, après chargement) : tampons 706 → 572 Mo.
+- `98h` : `ME.PL.view` restait « in » après être descendu de voiture, et la lumière des rues ne s'allumait plus à pied.
+- `kitBuild` : l'enseigne d'un lieu est un panneau épais, placé devant les corniches.
+- Banc : mémoire graphique mesurée avec `/tmp/gpu.js` (compteur posé avant la page : `python3 lv.py xload`) ; le rendu logiciel s'arrête vers 4 Go (sortie 11), le jeu se recharge alors tout seul.
+- Vidéo : `esp:a-b` = images a à b du film de l'espace. Grande vidéo : jonction sans réencodage (`longue.py tout`), puis `grand_encode.sh` pour rester sous la limite d'envoi de 500 Mio.
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).

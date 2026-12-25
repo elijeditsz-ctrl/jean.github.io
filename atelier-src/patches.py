@@ -692,4 +692,6 @@ PATCHES=[
 ('p.sp.scale.set(sc,sc,1);p.sp.material.opacity=.85*(1-k)}}','p.sp.scale.set(sc,sc,1);p.sp.material.opacity=.85*(1-k);const c=Math.min(1,p.t*.8);p.sp.material.color.setRGB(1,.80+.20*c,.58+.42*c)}}'),
 # 3.8g : enseigne des lieux devant les corniches
 ('sm.position.set(0,dh+1.4+sw*112/512/2,-.22);sm.rotation.y=Math.PI;G.add(sm);','sm.position.set(0,dh+1.4+sw*112/512/2,-.62);sm.rotation.y=Math.PI;G.add(sm);bx(sw+.22,sw*112/512+.22,.6,0,dh+1.4+sw*112/512/2,-.31,frameM);/* 3.8g : panneau épais, devant les corniches qui le traversaient */'),
+# 3.8h : pierres des chalets grises et brunes (elles étaient roses et vertes)
+("rectP(g,x+2,y+2,44,22,F(L,`rgb(${160+Math.random()*40|0},${155+Math.random()*35|0},${140+Math.random()*30|0})`,'','#a8a8a8'))}","const v=Math.random()*42|0,t=Math.random()*9|0;rectP(g,x+2,y+2,44,22,F(L,`rgb(${152+v+t},${146+v},${133+v-t})`,'','#a8a8a8'))}"),
 ]

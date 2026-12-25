@@ -18,7 +18,8 @@ def film(ci,ordre,durees,sortie=None):
     tot=t+X;T0=titre(n,SUB.get(n,['',''])[0]);BA=[bande(LAB[q]) if LAB[q] else None for q in ordre];o=sortie or E+'out/villes/%s-TGVM-3.8.mp4'%slug(n);os.makedirs(os.path.dirname(o),exist_ok=True);wv=o+'.wav'
     subprocess.run([sys.executable,B+'son2.py','%.2f'%tot,SUB.get(n,['','ville'])[1],wv],check=True,cwd=B,stdout=subprocess.DEVNULL)
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r',str(FPS),'-i','-','-i',wv,'-map','0:v','-map','1:a','-c:v','libx264','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-g','60','-c:a','aac','-b:a','160k','-ar','48000','-ac','2','-movflags','+faststart','-t','%.3f'%tot,o],stdin=subprocess.PIPE)
-    def plan(i,u): s=S[i];return plein(s.get(min(s.dur,u*min(1.,s.dur/durees[i]))))
+    CL=np.array([min(255,int(255*(x/255.)**(1/1.28)*1.03)) for x in range(256)],np.uint8)   # la nuit : un peu plus claire à l'écran
+    def plan(i,u): s=S[i];r=plein(s.get(min(s.dur,u*min(1.,s.dur/durees[i]))));return cv2.LUT(r,CL) if ordre[i]=='nuit' else r
     for k in range(int(tot*FPS)):
         t=k/FPS;i=max(0,sum(a<=t for a in st)-1);u=t-st[i];fr=plan(i,u)
         fr=cv2.addWeighted(plan(i-1,t-st[i-1]),1-ez(u/X),fr,ez(u/X),0) if i and u<X else fr.copy()
