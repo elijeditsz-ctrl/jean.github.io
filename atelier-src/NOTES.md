@@ -108,6 +108,14 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - **Chargement** (bloc « 3.7 : chargement plus rapide ») : cases vides retenues (`PHash.V`), maisons de village comparées village par village (`HL`), `auSec()`, `nearB` par la grille `BLD`. Monde vérifié identique : empreinte 3533494618 (`monde/somme.js`).
 - Banc : ne jamais lancer deux navigateurs et Node en même temps (8 Go).
 
+## Étape 28 (25 décembre, cache 3.7a) — défauts vus en préparant les vidéos
+- `98e_trottoirs.js` (`XTROT`) : hauteur du sol des villes (chaussée 0,30 ; trottoir 0,50 ; places 0,12) donnée à `XT.sol` ; `XTROT.lisse` adoucit la marche. `B.sd` (bits) = trottoirs réellement posés autour d'un îlot.
+- `98f_feuillage.js` : `LEAFU.uNe` = distance sous laquelle les feuilles s'effacent (matière `leafMat`, module `04a_relief0`).
+- `99c_mer.js` : les fleuves (`riverMat`) prennent la matière de l'eau, variante 2 ; `riv()` coupe la nappe de la mer sur les fleuves (canal vert des fenêtres de profondeur) ; loin de la caméra, les lacs et fleuves gardent une profondeur minimale.
+- Gares : `axeGare`, `facadeGare`, `sortieGare`, `personP` (ascenseur, passerelle, marches). `newcomer` fait entrer les voyageurs par le bâtiment.
+- `okLand` (bêtes sauvages) exclut les villes et villages ; `window.__clair` = cercles sans arbres (pas de tir).
+- `bld.sh` construit et s'arrête net si une correction ne trouve pas son texte ; `tf.sh` construit et relance le banc du tournage. `/tmp/addp.py` (`ajoute`) met une correction au bon endroit (module « new » ou patches.py).
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).

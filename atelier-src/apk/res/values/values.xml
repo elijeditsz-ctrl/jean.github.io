@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">TGV M — Le Monde</string>
+  <color name="fond">#0b1220</color>
+  <style name="Jeu" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/fond</item>
+    <item name="android:windowFullscreen">true</item>
+    <item name="android:statusBarColor">@color/fond</item>
+    <item name="android:navigationBarColor">@color/fond</item>
+    <item name="android:colorAccent">#e0307f</item>
+  </style>
+</resources>
