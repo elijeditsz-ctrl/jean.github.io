@@ -8,4 +8,5 @@ mkdir -p $D/film/ep/yt; cp film/ep/*.py film/ep/*.js $D/film/ep/ 2>/dev/null || 
 mkdir -p $D/film/plans $D/ultimate; cp film/*.py film/*.js film/vue.c $D/film/ 2>/dev/null || true; cp film/plans/* $D/film/plans/ 2>/dev/null || true; cp -r ultimate/*.py ultimate/LISEZ-MOI.txt ultimate/base $D/ultimate/ 2>/dev/null || true
 P="CREA-";P="${P}BYUK";if grep -rl "$P" $D /home/claude/jean.github.io --include=* -s | grep -v "/.git/"; then echo "SECRET TROUVÉ : arrêt"; exit 1; fi
 A=-A;if [ "$1" = "--src" ]; then shift;A=atelier-src;fi
-cd /home/claude/jean.github.io && git add $A && git commit -qm "${1:-atelier 3.3}" && git push -q origin HEAD 2>&1 | tail -2; git log --oneline | head -1
+# SANS="galerie" bash pub.sh … : publie tout sauf ce dossier
+cd /home/claude/jean.github.io && if [ -n "$SANS" ]; then git add -A -- . ":(exclude)$SANS"; else git add $A; fi && git commit -qm "${1:-atelier 3.3}" && git push -q origin HEAD 2>&1 | tail -2; git log --oneline | head -1

@@ -61,26 +61,29 @@
 {
 "id": "Sable-dOr",
 "t": "Sable-d’Or, une ville géante en plein désert | TGV M — Le Monde",
-"d": "Des tours au milieu des dunes, sous un soleil doré. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Des tours au milieu des dunes, sous un soleil doré. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "désert, dunes",
-"img": "mini/Sable-dOr-TGVM-3.7.webp",
-"nom": "Sable-d’Or"
+"img": "mini/villes/Sable-dOr.webp",
+"nom": "Sable-d’Or",
+"n": "video/villes/Sable-dOr.mp4"
 },
 {
 "id": "Savane-Royale",
 "t": "Savane-Royale, une ville au milieu de la savane | TGV M — Le Monde",
-"d": "Des girafes et des lions à quelques minutes des gratte-ciel. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Des girafes et des lions à quelques minutes des gratte-ciel. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "savane, animaux",
-"img": "mini/Savane-Royale-TGVM-3.7.webp",
-"nom": "Savane-Royale"
+"img": "mini/villes/Savane-Royale.webp",
+"nom": "Savane-Royale",
+"n": "video/villes/Savane-Royale.mp4"
 },
 {
 "id": "Lagon-Bleu",
 "t": "Lagon-Bleu, une ville au bord du lagon | TGV M — Le Monde",
-"d": "Une eau turquoise, des plages et une ville entière à explorer. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Une eau turquoise, des plages et une ville entière à explorer. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "lagon, plage",
-"img": "mini/Lagon-Bleu-TGVM-3.7.webp",
-"nom": "Lagon-Bleu"
+"img": "mini/villes/Lagon-Bleu.webp",
+"nom": "Lagon-Bleu",
+"n": "video/villes/Lagon-Bleu.mp4"
 },
 {
 "id": "Glacebourg",

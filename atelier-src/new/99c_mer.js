@@ -23,12 +23,12 @@ const XMER=(()=>{const T=THREE,PL=ME.PL,W=WEATHER,SL=SEA_LEVEL,HI=!!XED.detail,L
   const sol=(x,y)=>{const F=FF,a=Math.floor(x/F.c),b=Math.floor(y/F.c),p=(((b%F.n)+F.n)%F.n)*F.n+((a%F.n)+F.n)%F.n;return F.I[p]===a&&F.J[p]===b?F.V[p]:gH(x,y)};
   /* ---------- le programme ---------- */
   const CU=XCIEL&&XCIEL.U||{uDay:{value:1},uDusk:{value:0},uRn:{value:0},uCl:{value:.2},uSun:{value:new T.Vector3(.4,.7,.4)},uF:{value:new T.Color(.7,.8,.9)},uN:{value:null}};
-  const U={tF:{value:FF.t},tM:{value:FM.t},tN:MERN.U.tN,uCF:{value:new T.Vector4(0,0,0,0)},uCM:{value:new T.Vector4(0,0,0,0)},uT:{value:0},uA:{value:.9},uLv:{value:SL},uDA:{value:.05},uO:{value:[0,1,2,3].map(()=>new T.Vector2())},uJ:{value:new T.Color(1,1,1)},uFc:{value:new T.Color()},uFd:{value:1e-4},uDay:CU.uDay,uDusk:CU.uDusk,uRn:CU.uRn,uCl:CU.uCl,uSun:CU.uSun,uSc:{value:new T.Color(1,1,1)},uN:CU.uN,uKa:{value:.105},uEc:{value:1},
+  const U={tF:{value:FF.t},tM:{value:FM.t},tN:MERN.U.tN,uCF:{value:new T.Vector4(0,0,0,0)},uCM:{value:new T.Vector4(0,0,0,0)},uT:{value:0},uA:{value:.9},uLv:{value:SL},uDA:{value:.05},uO:{value:[0,1,2,3].map(()=>new T.Vector2())},uJ:{value:new T.Color(1,1,1)},uFc:{value:new T.Color()},uFd:{value:1e-4},uDay:CU.uDay,uDusk:CU.uDusk,uRn:CU.uRn,uCl:CU.uCl,uSun:CU.uSun,uSc:{value:new T.Color(1,1,1)},uN:CU.uN,uKa:{value:.105},uEc:{value:1},uMg:{value:0},
     uBo:{value:[0,1,2].map(()=>new T.Vector4(0,0,1,0))},uBp:{value:[0,1,2].map(()=>new T.Vector4(0,0,0,0))}};
   /* couches de vaguelettes : taille, angle, vitesse, force */
   const CO=[[23,.35,[.020,.006],.50],[9.3,-.62,[-.016,.030],.36],[71,1.15,[.0045,.0060],.55],[3.9,.9,[.05,-.03],.22]].map(q=>({s:q[0],c:Math.cos(q[1]),d:Math.sin(q[1]),v:q[2],f:q[3]}));
   const uvc=(i,P)=>{const q=CO[i];return`(vec2(${n2(q.c/q.s)}*${P}.x+${n2(q.d/q.s)}*${P}.y,${n2(-q.d/q.s)}*${P}.x+${n2(q.c/q.s)}*${P}.y)+uO[${i}])`};
-  const COM=`precision highp float;uniform sampler2D tF,tM,tN,uN;uniform vec4 uCF,uCM,uBo[3],uBp[3];uniform vec2 uO[4];uniform float uT,uA,uLv,uDA,uFd,uDay,uDusk,uRn,uCl,uKa,uEc;uniform vec3 uJ,uFc,uSun,uSc;
+  const COM=`precision highp float;uniform sampler2D tF,tM,tN,uN;uniform vec4 uCF,uCM,uBo[3],uBp[3];uniform vec2 uO[4];uniform float uT,uA,uLv,uDA,uFd,uDay,uDusk,uRn,uCl,uKa,uEc,uMg;uniform vec3 uJ,uFc,uSun,uSc;
 float sol(vec2 r){vec2 q=abs(r+uCM.xy)/${n2(FM.n*FM.c)};float g=mix(${n2(SL-60)},texture2D(tM,r/${n2(FM.n*FM.c)}+uCM.zw).r,1.-smoothstep(.42,.485,max(q.x,q.y)));q=abs(r+uCF.xy)/${n2(FF.n*FF.c)};float w=1.-smoothstep(.40,.475,max(q.x,q.y));return w>0.?mix(g,texture2D(tF,r/${n2(FF.n*FF.c)}+uCF.zw).r,w):g;}
 float riv(vec2 r){vec2 q=abs(r+uCM.xy)/${n2(FM.n*FM.c)};float g=texture2D(tM,r/${n2(FM.n*FM.c)}+uCM.zw).g*(1.-smoothstep(.42,.485,max(q.x,q.y)));q=abs(r+uCF.xy)/${n2(FF.n*FF.c)};float w=1.-smoothstep(.40,.475,max(q.x,q.y));return w>0.?mix(g,texture2D(tF,r/${n2(FF.n*FF.c)}+uCF.zw).g,w):g;}
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
@@ -72,7 +72,7 @@ float nv=max(dot(N,V),.0),loin=smoothstep(60.,1800.,di);
 /* reflet : au loin les vagues renvoient un ciel plus haut, l'horizon reste net */
 vec3 R=reflect(-V,N);R.y=abs(R.y)+.035+.17*loin;R=normalize(R);float F=.02+.98*pow(1.-nv,5.);F=min(F,mix(.92,.62,loin));vec3 re=ciel(R,1.-loin*.7);
 /* corps de l'eau : turquoise au bord, bleu profond au large */
-float dp=max(d,0.),Lp=dp/max(.34,V.y+.10);float al=1.-exp(-Lp*uKa);vec3 alb=${lac===2?'mix(vec3(.050,.34,.29),vec3(.008,.080,.098),1.-exp(-dp*.10))':lac?'mix(vec3(.060,.20,.16),vec3(.010,.045,.055),1.-exp(-dp*.12))':'mix(vec3(.040,.50,.47),vec3(.0036,.052,.142),1.-exp(-dp*.046))'};alb*=.90+.22*bri;
+float dp=max(d,0.),Lp=dp/max(.34,V.y+.10);float mg=uMg*smoothstep(7.,1.5,dp)*smoothstep(1300.,500.,di);float al=1.-exp(-Lp*mix(uKa,1.9,mg));vec3 alb=${lac===2?'mix(vec3(.050,.34,.29),vec3(.008,.080,.098),1.-exp(-dp*.10))':lac?'mix(vec3(.060,.20,.16),vec3(.010,.045,.055),1.-exp(-dp*.12))':'mix(vec3(.040,.50,.47),vec3(.0036,.052,.142),1.-exp(-dp*.046))'};alb=mix(alb,vec3(.052,.066,.026),mg*.94);/* 3.8i : eau verte et brune des mangroves */alb*=.90+.22*bri;
 vec3 co=alb*uJ;
 vec3 L=normalize(uSun);float tr=pow(max(dot(normalize(-V.xz+1e-4),normalize(L.xz+1e-4)),0.),2.)*max(0.,vCr)*(1.-nv);co+=${lac?'0.*tr':'vec3(.03,.42,.36)*tr*.55'}*uJ;
 vec3 c=mix(co,re,F);
@@ -83,7 +83,7 @@ vec3 c=mix(co,re,F);
 float fo=0.;${lac?'':`{float lace=a1.a*.55+texture2D(tN,P*.17+uO[0]*2.).a*.45,gros=texture2D(tN,P*.031+uO[2]).b;
 float f=smoothstep(.70,1.05,vCr+(uA-1.)*.16)*smoothstep(.45,.70,gros)*.62*smoothstep(6.,14.,d);
 if(d<15.&&d>-1.2){vec2 r=roul(vW.xz-vec2(0.),d-(vW.y-uLv)*.0);float u=r.x,br=smoothstep(4.6,2.1,d)*smoothstep(-.7,.25,d),b1=smoothstep(${n2(CR-.13)},${n2(CR-.02)},u)*smoothstep(${n2(CR+.12)},${n2(CR+.03)},u),tr2=u>${CR}?exp(-(u-${CR})*3.4):0.;f=max(f,r.y*(br*(b1*1.15+tr2*.86)+b1*.42*smoothstep(7.5,4.2,d)*smoothstep(-.5,.2,d)));f=max(f,(1.-smoothstep(.05,.62,abs(d-.10)))*.62*(.6+.4*gros));}
-f=max(f*uEc,eb);float la=clamp(lace*1.25+.22*(gros-.5),0.,1.);fo=smoothstep(1.-f*.98,1.32-f*.95,la+.10*f)*step(.02,f);fo=clamp(fo*(.72+.42*la),0.,1.);}`}
+f=max(f*uEc*(1.-mg),eb);float la=clamp(lace*1.25+.22*(gros-.5),0.,1.);fo=smoothstep(1.-f*.98,1.32-f*.95,la+.10*f)*step(.02,f);fo=clamp(fo*(.72+.42*la),0.,1.);}`}
 vec3 blanc=vec3(.90,.945,.955)*(uJ*(.80+.34*max(dot(N,L),0.))+uFc*.18);c=mix(c,blanc,fo);
 al=max(max(al,F*smoothstep(0.,.5,dp)),fo);al*=smoothstep(-.12,.10,d)+fo*step(d,-.02);
 if(des){/* vu de dessous : fenêtre claire au-dessus de soi, miroir turquoise autour */float w=smoothstep(.62,.74,-V.y);c=mix(vec3(.02,.24,.30)*uJ,ciel(normalize(vec3(-V.x*1.2+sl.x,max(-V.y,.05),-V.z*1.2+sl.y)),1.)*vec3(.75,.95,1.),w)+uSc*pow(max(dot(-V,L),0.),60.)*.8;al=1.;}

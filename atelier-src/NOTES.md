@@ -143,7 +143,21 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - `98h` : `ME.PL.view` restait « in » après être descendu de voiture, et la lumière des rues ne s'allumait plus à pied.
 - `kitBuild` : l'enseigne d'un lieu est un panneau épais, placé devant les corniches.
 - Banc : mémoire graphique mesurée avec `/tmp/gpu.js` (compteur posé avant la page : `python3 lv.py xload`) ; le rendu logiciel s'arrête vers 4 Go (sortie 11), le jeu se recharge alors tout seul.
-- Vidéo : `esp:a-b` = images a à b du film de l'espace. Grande vidéo : jonction sans réencodage (`longue.py tout`), puis `grand_encode.sh` pour rester sous la limite d'envoi de 500 Mio.
+- Vidéo : `esp:a-b` = images a à b du film de l'espace. Grande vidéo : jonction sans réencodage (`longue.py tout`), puis `grand_encode.sh` pour rester sous la limite d'envoi de la conversation (400 Mio par fichier, constatée).
+
+## Étape 32 (25 décembre, caches 3.8h et 3.8i) — villes de nuit, abords des gares, films des villes
+- `new/early/15a_facade@16_r_city.js` : vues de loin la nuit, les fenêtres éclairées sont regroupées par cases au lieu de disparaître (façades non vitrées). `98h` : `loin(m,k)` = lueur orange des rues vue de loin.
+- 3.8i, `patches.py` (« places des gares ») : arbres sur les îlots `plaza` (allées) et `vide` (bosquets), et `BANDES[ville]` = terrains entre les voies et la première rue (rangée d'arbres côté rue + bosquets). Semis par `hash2`, donc sans changer le tirage du reste du monde. `93d_rues.js` : massifs, bancs, vélos et tables sur ces terrains.
+- Vidéo : `film/ep/villes_site.py` surveille le tournage, monte chaque ville (`out/villes/`), prépare la version légère (`galerie/video/villes/`), le bloc `<!--VILLES-->` de la galerie et le kit ; s'arrête avec `/tmp/stop_villes`. `shorts_site.py` : versions verticales 1080×1920 (`galerie/video/shorts/`). Pause du tournage : `/tmp/pause_film` (lu entre deux lots). Refaire un plan : effacer `plans/F_<plan>` et `out/villes/<Ville>…`.
+
+- `new/98j_aurore.js` (`XAUR`) : aurores refaites (rubans ondulants, programme de carte graphique) ; l'ancien groupe est exposé par `window.__AUR` (correction dans `patches.py`), l'ancienne animation est coupée par `window.__aur2`. Elles suivent la caméra, au nord de y = -78000, la nuit ; la neige se teinte de vert (`XT.postDay`).
+- Palétuviers : espèce `paletuvier` dans `93b_arbres.js` (racines-échasses, racines aériennes) ; `99p_mangrove.js` : `window.__pal(L,P)` dessine en détail les plus proches et rend le reste à l'ancien module 89e. Eau des mangroves : `XMER.U.uMg` (0 à 1).
+- Flocons : `SNOWF`, taille limitée à l'écran.
+
+## Étape 33 (25 décembre, cache 3.8j) — gares
+- `new/97g_gares.js` (`XGARE`) : `fait(1)` gare centrale (dôme, tour-horloge), `fait(0)` autres gares, `faitMag()` gares du TGV M ; trois modèles partagés par toutes les gares, posés dans `st.detail` par `pose(st)` ; l'ancien volume (`st.old`, repéré dans `patches.py`) reste pour la vue de loin. Région → pierre et toit (`PAL`, `region`). Petites pièces (`sd`, `v`, `ver`) cachées au-delà de `userData.lim`. Horloges : une seule image (`ckT`) redessinée à chaque minute du jeu.
+- Le plan de la porte du hall est à 18 du centre du bâtiment, côté voies : la façade avant (`F`=17,7 ; verrière à 17,9) laisse un passage libre au milieu (`av`). La salle `LAY.gare` n'a plus de mur avant (`front:false`) : on voit dehors par la verrière (les vitres `gl` n'ont qu'une face).
+- Contrôle hors du jeu : `/tmp/tg.js` compte sommets et triangles (bibliothèque : `lib/three.min.js` du site).
 
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.

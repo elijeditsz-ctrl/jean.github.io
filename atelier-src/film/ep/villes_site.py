@@ -3,7 +3,7 @@ import os,sys,json,re,time,subprocess,shutil
 E='/home/claude/atelier/film/ep/';G='/home/claude/jean.github.io/galerie/';sys.path[:0]=[E,E+'yt/']
 import villes_film as V
 from plans import LIB
-O4=(['jour','rue','gare','nuit'],[7.4,7.2,6.8,8.2]);O5=(['jour','rue','mairie','gare','nuit'],[6.8,6.6,6.4,6.2,7.6])
+O4=(['jour','rue','gare','x','nuit'],[6.8,6.4,6.0,5.8,7.2]);O5=(['jour','rue','mairie','gare','x','nuit'],[6.2,5.8,5.6,5.4,5.4,6.8])
 C=[2,3,4,6,7,9,10,11,12,13,14,15,16,17,18,19,20,0,1,5,8];CHOIX={c:(O5 if c in(0,1,5,8) else O4) for c in C}
 def fait(k):
     d=E+'plans/F_'+k;l=LIB[k]
@@ -34,7 +34,7 @@ if __name__=='__main__':
     while True:
         R=[c for c in C if not os.path.exists(sortie(c))]
         if os.path.exists('/tmp/stop_villes') or not R: break
-        L=[c for c in R if all(fait('v%d_%s'%(c,q)) for q in CHOIX[c][0])]
+        L=[c for c in R if all(fait(V.EXTRA[c][0] if q=='x' else 'v%d_%s'%(c,q)) for q in CHOIX[c][0])]
         if not L:
             if len(sys.argv)>1: break
             time.sleep(30);continue

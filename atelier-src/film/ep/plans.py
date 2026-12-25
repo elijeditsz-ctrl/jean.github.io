@@ -400,3 +400,10 @@ P[(0,0)]=dict(seg=['L:singe','L:soir'])  # tournés en premier (film de la natur
 # ---------- films des grandes villes (villes_film.py) : quatre plans par ville
 for _c in range(21):
     L('v%d_jour'%_c,"return VILC(%d,'jour')"%_c,None,g=1,cles=4,s=7.2);L('v%d_rue'%_c,"return VILC(%d,'rue')"%_c,None,ips=8,s=7);L('v%d_gare'%_c,"return VILC(%d,'gare')"%_c,None,g=1,cles=5,s=6.6);L('v%d_mairie'%_c,"return VILC(%d,'mairie')"%_c,None,ips=8,s=6.6);L('v%d_soir'%_c,"return VILC(%d,'soir')"%_c,None,g=1,cles=4,s=6.6);L('v%d_nuit'%_c,"return VILC(%d,'nuit')"%_c,None,g=1,cles=4,s=8)
+# un plan de la région, propre à certaines villes
+L('v10_x',"return VILC(10,'aurore')",None,g=1,cles=4,s=6)
+L('v18_x',"return AI.betes(['oursblanc','oursblanc'],{c:18,e:6.4,t:9.2,d:19,h:5,lh:2.0,m:1.3,g:13,f0:0,f1:.12,a0:1.35,a1:1.8})",av="BETV",ips=8,s=6)
+L('v14_x',"return MANG(-24960,160680)",None,ips=8,s=6)
+L('v3_x',"return GARM('Maglev Bellerive',[-104,40,-138],[-66,30,-120],[2,15,0],[4,17,0],15.4,52)",None,ips=8,s=6)
+L('v4_x',"return AERO(0,[-420,74,-1060],[-300,56,-1010],[60,16,-740],[90,20,-740],10.2,52)",None,g=1,cles=4,s=6)
+
