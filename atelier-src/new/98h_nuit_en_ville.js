@@ -7,4 +7,5 @@ const XNUIT=(()=>{const H=SC('#d8b48a'),G=SC('#54402c'),S={k:0,v:.78};let ta=0,c
     if(k<1)for(const t of TOWNS){if(t.type==='city')continue;const d=Math.hypot(c.x-t.x,c.z-t.y)-(t.r||250);if(d<140)k=Math.max(k,.8*(d<0?1:1-d/140))}return k*Math.max(0,Math.min(1,(300-c.y)/220))}
   XT.postDay=XT.postDay||[];XT.postDay.push(()=>{const n=NIGHTU.value;if(n<.03){S.k=0;return}const m=ME.PL.mode;if((XT.modes[m]&&XT.modes[m].indoor)||m==='pubIn'||m==='dive'||m==='space'||(typeof UNDER!=='undefined'&&UNDER))return;
     const t=performance.now();if(t>ta||t<ta-900){ta=t+300;cible=ou()}S.k+=(cible-S.k)*.12;const k=S.k*n;if(k<.01)return;hemi.color.lerp(H,.9*k);hemi.groundColor.lerp(G,.85*k);hemi.intensity+=(S.v-hemi.intensity)*k});
+  /* l'eau des bassins et des fontaines bouge */XT.frame.push(dt=>{EAUF.U.uTe.value=(EAUF.U.uTe.value+dt)%6283});
   return S})();
