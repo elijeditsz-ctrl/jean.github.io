@@ -15,7 +15,7 @@ const XREL=(()=>{
     for(let j=0;j<RHH;j++)for(let i=0;i<RW;i++){const x=WX0+i*RS,y=WY0+j*RS,k=(j*RW+i)*6;
       GR[k]=255*clamp((fbm(x*.00009+31,y*.00009-17,2)-.3)/.4,0,1);GR[k+1]=255*wk('desert',x,y);GR[k+2]=255*wk('savane',x,y);GR[k+3]=255*wk('jungle',x,y);GR[k+4]=255*coldAt(y);GR[k+5]=255*Math.max(wk('prairie',x,y),wk('lagon',x,y))}}
   let r0=0,rD=0,rS=0,rJ=0,rC=0,rP=0;
-  function smp(x,y){let u=(x-WX0)/RS,v=(y-WY0)/RS;u=u<0?0:u>RW-1.001?RW-1.001:u;v=v<0?0:v>RHH-1.001?RHH-1.001:v;const i=u|0,j=v|0,fu=u-i,fv=v-j,k=(j*RW+i)*6,q=k+RW*6,a=(1-fu)*(1-fv)/255,b=fu*(1-fv)/255,c=(1-fu)*fv/255,d=fu*fv/255;
+  function smp(x,y){if(XGM.ON&&(x<WX0||x>WX1||y<WY0||y>WY1)){const g=XGM.reg(x,y);r0=g[0];rD=g[1];rS=g[2];rJ=g[3];rC=g[4];rP=g[5];return}let u=(x-WX0)/RS,v=(y-WY0)/RS;u=u<0?0:u>RW-1.001?RW-1.001:u;v=v<0?0:v>RHH-1.001?RHH-1.001:v;const i=u|0,j=v|0,fu=u-i,fv=v-j,k=(j*RW+i)*6,q=k+RW*6,a=(1-fu)*(1-fv)/255,b=fu*(1-fv)/255,c=(1-fu)*fv/255,d=fu*fv/255;
     r0=GR[k]*a+GR[k+6]*b+GR[q]*c+GR[q+6]*d;rD=GR[k+1]*a+GR[k+7]*b+GR[q+1]*c+GR[q+7]*d;rS=GR[k+2]*a+GR[k+8]*b+GR[q+2]*c+GR[q+8]*d;rJ=GR[k+3]*a+GR[k+9]*b+GR[q+3]*c+GR[q+9]*d;rC=GR[k+4]*a+GR[k+10]*b+GR[q+4]*c+GR[q+10]*d;rP=GR[k+5]*a+GR[k+11]*b+GR[q+5]*c+GR[q+11]*d}
   /* ---------- zones gardées comme avant ---------- */
   function mask(x,y){let k=1;const ex=x-ESTATE.x,ey=y-ESTATE.y;if(ex<4400&&ex>-4400&&ey<4400&&ey>-4400)k=sstep(2300,4200,Math.hypot(ex,ey));

@@ -106,9 +106,18 @@ vec4 tri3(sampler2D m,vec3 p,vec3 b,float s,vec3 gx,vec3 gy){gx*=s;gy*=s;p*=s;ve
 #endif
 void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   if(xBk>.01){vec3 pS=-vViewPosition,sx=dFdx(pS),sy=dFdy(pS),R1=cross(sy,normal),R2=cross(normal,sx);float fd=dot(sx,R1);vec2 dH=vec2(dFdx(xBump),dFdy(xBump))*2.6*xBk;vec3 vg=sign(fd)*(dH.x*R1+dH.y*R2);normal=normalize(abs(fd)*normal-vg);}`)};
+/* grand monde (3.5) : hors du cœur, la même matière prend sa couleur dans les sommets (XGM.col) au lieu de la grande peinture */
+const GOUT=XGM.ON?(x,y)=>XGM.hors(x,y):()=>false;
+const matG=XGM.ON?(()=>{const m=std(null,{vertexColors:true,roughness:1});m.onBeforeCompile=(sh,r)=>{terrMat.onBeforeCompile(sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  diffuseColor.rgb*=vColor;').replace('#include <color_fragment>','')};m.customProgramCacheKey=()=>'terrG';return m})():null;
+const LIN=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;LIN[i]=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}
+function gCol(g,x0,y0,size,n){const d=size/n,q=d<40?Math.max(2,Math.round(size/40)):n,Q1=q+1,L=new Float32Array(Q1*Q1*3),c=[0,0,0],N1=n+1,C=new Float32Array(g.attributes.position.count*3),lin=v=>{v=v<0?0:v>254.9?254.9:v;const i=v|0;return LIN[i]+(LIN[i+1]-LIN[i])*(v-i)};
+  for(let j=0;j<Q1;j++)for(let i=0;i<Q1;i++){XGM.col(x0+i*size/q,y0+j*size/q,c);const k=(j*Q1+i)*3;L[k]=lin(c[0]);L[k+1]=lin(c[1]);L[k+2]=lin(c[2])}
+  if(q===n)C.set(L);else for(let j=0;j<N1;j++)for(let i=0;i<N1;i++){const fx=Math.min(q-1e-4,i*q/n),fy=Math.min(q-1e-4,j*q/n),a=fx|0,b=fy|0,u=fx-a,v=fy-b,o=(b*Q1+a)*3,k=(j*N1+i)*3;for(let e=0;e<3;e++)C[k+e]=(L[o+e]*(1-u)+L[o+3+e]*u)*(1-v)+(L[o+Q1*3+e]*(1-u)+L[o+Q1*3+3+e]*u)*v}
+  const ring=[];for(let i=0;i<n;i++)ring.push(i);for(let j=0;j<n;j++)ring.push(j*N1+n);for(let i=n;i>0;i--)ring.push(n*N1+i);for(let j=n;j>0;j--)ring.push(j*N1);ring.forEach((v,r)=>{const k=(N1*N1+r)*3;C[k]=C[v*3];C[k+1]=C[v*3+1];C[k+2]=C[v*3+2]});
+  g.setAttribute('color',new THREE.BufferAttribute(C,3));g.deleteAttribute('uv');return g}
 /* ---------- tuiles : LOD0 (près) 2400u@40u, LOD1 2400u@120u, LOD2 super-tuile 9600u@240u ---------- */
 const TCH=2400,TSUP=4,TX0=WX0-9600,TY0G=WY0-9600,NSX=Math.ceil((WX1+9600-TX0)/(TCH*TSUP)),NSY=Math.ceil((WY1+9600-TY0G)/(TCH*TSUP));
-const edgeFade=(x,y)=>{const e=Math.max(WX0-x,x-WX1,WY0-y,y-WY1,0);return 1-sstep(0,4000,e)};
+const edgeFade=(x,y)=>{if(XGM.ON)return 1;const e=Math.max(WX0-x,x-WX1,WY0-y,y-WY1,0);return 1-sstep(0,4000,e)};
 function terrH(x,y){return epad(carveH(hillsH(x,y)*flatW(x,y)*edgeFade(x,y)+massifH(x,y),x,y),x,y)}
 // hauteur du sol telle qu'elle est DESSINÉE (triangles du maillage proche) : le personnage ne s'enfonce plus et ne flotte plus
 // maille fine autour du joueur : 6 u (éditions fortes), 8 u, ou 12 u (téléphones, gratuite)
@@ -116,7 +125,7 @@ const FCELL=XED.detail?6:(MOBILE||XED.k==='mobile'||XED.k==='gratuite')&&!XED.he
 const GHM=new Map();
 function gHm(x,y){const I=Math.floor((x-TX0)/TCH),J=Math.floor((y-TY0G)/TCH),x0=TX0+I*TCH,y0=TY0G+J*TCH,n=FNT,d=TCH/n;
   let i=Math.floor((x-x0)/d),j=Math.floor((y-y0)/d);if(i>=n)i=n-1;if(j>=n)j=n-1;if(i<0)i=0;if(j<0)j=0;const fx=(x-x0)/d-i,fy=(y-y0)/d-j;
-  const v=(a,b)=>{const k=((((n*256+I)*256+J)*256+a)*256+b);let h=GHM.get(k);if(h===undefined){if(GHM.size>60000)GHM.clear();h=terrH(x0+a*d,y0+b*d);GHM.set(k,h)}return h};
+  const v=(a,b)=>{const k=((((n*1024+I+300)*1024+J+300)*512+a)*512+b);let h=GHM.get(k);if(h===undefined){if(GHM.size>60000)GHM.clear();h=terrH(x0+a*d,y0+b*d);GHM.set(k,h)}return h};
   const ha=v(i,j),hb=v(i+1,j),hc=v(i,j+1),he=v(i+1,j+1);if(Math.abs(ha-he)<Math.abs(hb-hc))return fy>fx?ha+fy*(hc-ha)+fx*(he-hc):ha+fx*(hb-ha)+fy*(he-hb);
   if(fx+fy<=1)return ha+fx*(hb-ha)+fy*(hc-ha);return he+(1-fx)*(hc-he)+(1-fy)*(hb-he)}
 function terrGeo(x0,y0,size,n,skirt,blocks,H0){const d=size/n,B=n+3,H=H0||new Float32Array(B*B);if(!H0)for(let j=0;j<B;j++)for(let i=0;i<B;i++)H[j*B+i]=terrH(x0+(i-1)*d,y0+(j-1)*d);
@@ -135,31 +144,32 @@ function terrGeo(x0,y0,size,n,skirt,blocks,H0){const d=size/n,B=n+3,H=H0||new Fl
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setIndex(nv>65000?new THREE.Uint32BufferAttribute(idx,1):new THREE.Uint16BufferAttribute(idx,1));g.computeBoundingSphere();if(blocks)g.userData.q=6*(n/blocks)*(n/blocks);return g}
 const TSUPS=[];
-for(let J=0;J<NSY;J++)for(let I=0;I<NSX;I++){const x0=TX0+I*TCH*TSUP,y0=TY0G+J*TCH*TSUP,S={I,J,x0,y0,cx:x0+TCH*TSUP/2,cy:y0+TCH*TSUP/2,lod2:null,ch:[],open:false};
-  for(let j=0;j<TSUP;j++)for(let i=0;i<TSUP;i++){const cx0=x0+i*TCH,cy0=y0+j*TCH;S.ch.push({x0:cx0,y0:cy0,cx:cx0+TCH/2,cy:cy0+TCH/2,l0:null,l1:null,cur:null})}TSUPS.push(S)}
-const terrMesh=(g,cast)=>{const m=new THREE.Mesh(g,terrMat);m.receiveShadow=true;m.castShadow=!!cast;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);return XMEM.reg(m)};
-for(const S of TSUPS){S.lod2=terrMesh(terrGeo(S.x0,S.y0,TCH*TSUP,MOBILE?24:32,60),false)}
+const mkSup=(I,J,x0,y0)=>{const out=GOUT(x0+TCH*TSUP/2,y0+TCH*TSUP/2),S={I,J,x0,y0,cx:x0+TCH*TSUP/2,cy:y0+TCH*TSUP/2,lod2:null,ch:[],open:false,out};
+  for(let j=0;j<TSUP;j++)for(let i=0;i<TSUP;i++){const cx0=x0+i*TCH,cy0=y0+j*TCH;S.ch.push({x0:cx0,y0:cy0,cx:cx0+TCH/2,cy:cy0+TCH/2,l0:null,l1:null,cur:null,out})}return S};
+for(let J=0;J<NSY;J++)for(let I=0;I<NSX;I++)TSUPS.push(mkSup(I,J,TX0+I*TCH*TSUP,TY0G+J*TCH*TSUP));
+const terrMesh=(g,cast,out)=>{const m=new THREE.Mesh(g,out?matG:terrMat);m.receiveShadow=true;m.castShadow=!!cast;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);return XMEM.reg(m)};
+const N2S=MOBILE?24:32;for(const S of TSUPS){const g=terrGeo(S.x0,S.y0,TCH*TSUP,N2S,60);S.lod2=terrMesh(S.out?gCol(g,S.x0,S.y0,TCH*TSUP,N2S):g,false,S.out)}
 await PROG(.42,'Relief des montagnes…');
 let terrBudget=0;
 // ton domaine : maillage 4× plus fin (routes, terrasse et piste nivelées nettes)
 const hiRes=c=>(c.x0<EBB[2]&&c.x0+TCH>EBB[0]&&c.y0<EBB[3]&&c.y0+TCH>EBB[1])||XDUNE.hit(c.x0,c.y0,TCH);
 const hideMat=new THREE.MeshBasicMaterial({visible:false});
-function chunkLod(c,want){if(want===0&&!c.l0){if(terrBudget<=0)want=1;else{terrBudget--;c.l0=terrMesh(terrGeo(c.x0,c.y0,TCH,(MOBILE?44:60)*(hiRes(c)?4:1),25,4),true)}}
-  if(want===1&&!c.l1)c.l1=terrMesh(terrGeo(c.x0,c.y0,TCH,(MOBILE?16:20)*(hiRes(c)?3:1),40),true);const m=want===0?c.l0:c.l1;if(c.cur!==m){if(c.cur)c.cur.visible=false;if(c.cur===c.l0&&c.fin)fineOff(c);m.visible=true;c.cur=m}}
+function chunkLod(c,want){if(want===0&&!c.l0){if(terrBudget<=0)want=1;else{terrBudget--;const n=(MOBILE?44:60)*(hiRes(c)?4:1),g=terrGeo(c.x0,c.y0,TCH,n,25,4);c.l0=terrMesh(c.out?gCol(g,c.x0,c.y0,TCH,n):g,true,c.out)}}
+  if(want===1&&!c.l1){const n=(MOBILE?16:20)*(hiRes(c)?3:1),g=terrGeo(c.x0,c.y0,TCH,n,40);c.l1=terrMesh(c.out?gCol(g,c.x0,c.y0,TCH,n):g,true,c.out)}const m=want===0?c.l0:c.l1;if(c.cur!==m){if(c.cur)c.cur.visible=false;if(c.cur===c.l0&&c.fin)fineOff(c);m.visible=true;c.cur=m}}
 /* ---------- tuiles fines (3.4) : 600 u de côté, fabriquées un peu à chaque image, à la place du quart de tuile grossier ---------- */
 const FQ=[];let fineN=0;const fineSt={n:0,q:0,ms:0};
-function fineOff(c){for(const t of c.fin)if(t.m)t.m.visible=false;if(Array.isArray(c.l0.material)){c.l0.material=terrMat;c.l0.geometry.clearGroups()}c.fk=''}
+function fineOff(c){for(const t of c.fin)if(t.m)t.m.visible=false;if(Array.isArray(c.l0.material)){c.l0.material=c.out?matG:terrMat;c.l0.geometry.clearGroups()}c.fk=''}
 function fineFree(t){if(t.m){scene.remove(t.m);t.m.geometry.dispose();t.m=null;fineN--}t.H=null;t.row=0;t.st=0}
 function fineInit(c){c.fin=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x0=c.x0+i*FSUB,y0=c.y0+j*FSUB;let site=false;if(typeof XREL!=='undefined')for(const px of [x0,x0+FSUB/2,x0+FSUB])for(const py of [y0,y0+FSUB/2,y0+FSUB]){const a=XREL.SH.at(px,py);if(a&&a.some(S=>Math.hypot(S.x-(x0+FSUB/2),S.y-(y0+FSUB/2))<S.R*.8+FSUB*.6))site=true}
     c.fin.push({x0,y0,cx:x0+FSUB/2,cy:y0+FSUB/2,m:null,H:null,row:0,st:0,site,d:0,c})}}
 function fineStep(ms){const t0=performance.now(),n=FNS,B=n+3;FQ.sort((a,b)=>b.d-a.d);while(FQ.length){const t=FQ[FQ.length-1];if(t.st!==1){FQ.pop();continue}if(!t.H)t.H=new Float32Array(B*B);
     while(t.row<B){const y=t.y0+(t.row-1)*FCELL,o=t.row*B;for(let i=0;i<B;i++)t.H[o+i]=terrH(t.x0+(i-1)*FCELL,y);t.row++;if(ms&&performance.now()-t0>ms){fineSt.ms=performance.now()-t0;return}}
-    const g=terrGeo(t.x0,t.y0,FSUB,n,9,0,t.H);t.H=null;t.row=0;const m=new THREE.Mesh(g,terrMat);m.receiveShadow=m.castShadow=true;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);for(const k in g.attributes)g.attributes[k].onUpload(fineArr);g.index.onUpload(fineArr);t.m=m;t.st=2;fineN++;FQ.pop();if(ms&&performance.now()-t0>ms)return}}
+    const g=terrGeo(t.x0,t.y0,FSUB,n,9,0,t.H);t.H=null;t.row=0;if(t.c.out)gCol(g,t.x0,t.y0,FSUB,n);const m=new THREE.Mesh(g,t.c.out?matG:terrMat);m.receiveShadow=m.castShadow=true;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);for(const k in g.attributes)g.attributes[k].onUpload(fineArr);g.index.onUpload(fineArr);t.m=m;t.st=2;fineN++;FQ.pop();if(ms&&performance.now()-t0>ms)return}}
 const fineArr=function(){this.array=null};
 function fineUpd(c,px,pz,py,force){if(!c.fin)fineInit(c);let k='';for(const t of c.fin){const d=t.d=Math.hypot(Math.max(0,Math.abs(px-t.cx)-FSUB/2),Math.max(0,Math.abs(pz-t.cy)-FSUB/2),py),R=t.site?Math.max(FRAD,FCELL===12?700:1700):FRAD;
       if(d<R){if(!t.st){t.st=1;FQ.push(t)}}else if(d>R*1.7&&t.st)fineFree(t);
       const on=t.st===2&&d<R*1.25;k+=on?1:0;if(t.m)t.m.visible=on}
-  if(k!==c.fk){c.fk=k;const l=c.l0,g=l.geometry,q=g.userData.q,tot=g.index.count;g.clearGroups();if(k.indexOf('1')<0)l.material=terrMat;else{if(!Array.isArray(l.material))l.material=[terrMat,hideMat];for(let i=0;i<16;i++)g.addGroup(i*q,q,k[i]==='1'?1:0);g.addGroup(16*q,tot-16*q,0)}}}
+  if(k!==c.fk){c.fk=k;const l=c.l0,g=l.geometry,q=g.userData.q,tot=g.index.count;g.clearGroups();if(k.indexOf('1')<0)l.material=c.out?matG:terrMat;else{if(!Array.isArray(l.material))l.material=[c.out?matG:terrMat,hideMat];for(let i=0;i<16;i++)g.addGroup(i*q,q,k[i]==='1'?1:0);g.addGroup(16*q,tot-16*q,0)}}}
 // le sol a changé (terrain nivelé) : on refait les tuiles touchées
 function terrDirty(x,y,r){GHM.clear();try{gOkC.clear();treeCache.clear();treeKey=''}catch(e){}for(const S of TSUPS)for(const c of S.ch){if(c.cx+TCH/2<x-r||c.cx-TCH/2>x+r||c.cy+TCH/2<y-r||c.cy-TCH/2>y+r)continue;if(c.fin){if(c.l0)fineOff(c);for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}for(const k of ['l0','l1'])if(c[k]){scene.remove(c[k]);c[k].geometry.dispose();c[k]=null}c.cur=null}}
 function updateTerrain(force){terrBudget=force?999:1;const px=camera.position.x,pz=camera.position.z,cy=camera.position.y,py=Math.max(0,Math.min(cy-80,cy>140?cy-gH(px,pz)-80:0));
@@ -168,12 +178,33 @@ function updateTerrain(force){terrBudget=force?999:1;const px=camera.position.x,
     if(!S.open){S.lod2.visible=d<125000;continue}
     for(const c of S.ch){const dc=Math.hypot(Math.max(0,Math.abs(px-c.cx)-TCH/2),Math.max(0,Math.abs(pz-c.cy)-TCH/2),py);const cur0=c.cur&&c.cur===c.l0;chunkLod(c,(cur0?dc<3600:dc<3000)?0:1);
       if(c.cur===c.l0&&c.l0){if(dc<1800||c.fin)fineUpd(c,px,pz,py,force);if(c.fin&&dc>3200){fineOff(c);for(const t of c.fin)if(t.st)fineFree(t);c.fin=null}}}}
-  if(FQ.length)fineStep(force?0:XED.detail?5:3.2);fineSt.n=fineN;fineSt.q=FQ.length;if(force)for(const S of TSUPS)if(S.open)for(const c of S.ch)if(c.cur===c.l0&&c.fin)fineUpd(c,px,pz,py)}
+  if(FQ.length)fineStep(force?0:XED.detail?5:3.2);fineSt.n=fineN;fineSt.q=FQ.length;if(force)for(const S of TSUPS)if(S.open)for(const c of S.ch)if(c.cur===c.l0&&c.fin)fineUpd(c,px,pz,py);if(GTER)GTER.tick(px,pz,py,force)}
+/* ---------- grand monde : autour du cœur, des tuiles de 38 400 u (une hauteur tous les 1 200 u) fabriquées petit à petit, de la plus proche à la plus
+   lointaine ; à moins de 30 000 u, chacune laisse la place à 16 grandes tuiles normales (détail comme dans le cœur), rendues à la mémoire quand on s'éloigne ---------- */
+const GTER=XGM.ON?(()=>{const SZ=TCH*TSUP,X1=TX0+NSX*SZ,Y1=TY0G+NSY*SZ,L=[],n4=MOBILE&&!XED.heavy?24:32,st={far:0,sea:0,near:0,ms:0,q:0},NEAR=MOBILE&&!XED.heavy?22000:30000,VUE=MOBILE&&!XED.heavy?110000:170000;
+  const bande=(x0,y0,x1,y1)=>{for(let y=y0;y<y1-1;){const hy=y1-y>=SZ*4-1?4:2;for(let x=x0;x<x1-1;){const K=Math.min(hy,x1-x>=SZ*4-1?4:2);for(let q=0;q<hy/K;q++)L.push({x0:x,y0:y+q*K*SZ,K,FS:K*SZ,cx:x+K*SZ/2,cy:y+q*K*SZ+K*SZ/2,m:null,st:0,row:0,H:null,mx:-1e9,S:null,k:0,on:false,d:0});x+=K*SZ}y+=hy*SZ}};
+  const rnd=(v,o)=>o+Math.ceil(v/(SZ*4))*SZ*4,W0=TX0-Math.ceil((TX0-GX0+9000)/(SZ*4))*SZ*4,E1=X1+Math.ceil((GX1+9000-X1)/(SZ*4))*SZ*4,N0=TY0G-Math.ceil((TY0G-GY0+9000)/(SZ*4))*SZ*4,S1=Y1+Math.ceil((GY1+9000-Y1)/(SZ*4))*SZ*4;
+  bande(W0,N0,TX0,S1);bande(X1,N0,E1,S1);bande(TX0,N0,X1,TY0G);bande(TX0,Y1,X1,S1);
+  /* une tuile se calcule rangée par rangée ; renvoie vrai quand elle est prête */
+  function monter(t,FS,n,jupe,t0,ms){const B=n+3,d=FS/n;if(!t.H){t.H=new Float32Array(B*B);t.row=0;t.mx=-1e9}while(t.row<B){const y=t.y0+(t.row-1)*d,o=t.row*B;for(let i=0;i<B;i++){const h=t.H[o+i]=terrH(t.x0+(i-1)*d,y);if(h>t.mx)t.mx=h}t.row++;if(performance.now()-t0>ms)return null}
+    const H=t.H;t.H=null;if(t.mx<SEA_LEVEL-46)return false;return terrMesh(gCol(terrGeo(t.x0,t.y0,FS,n,jupe,0,H),t.x0,t.y0,FS,n),false,true)}
+  const vide=m=>{if(m){scene.remove(m);m.geometry.dispose()}};
+  function fermer(t){for(const S of t.S){const i=TSUPS.indexOf(S);if(i>=0)TSUPS.splice(i,1);vide(S.lod2);for(const c of S.ch){if(c.fin){for(const f of c.fin)if(f.st)fineFree(f);c.fin=null}vide(c.l0);vide(c.l1)}}t.S=null;t.on=false;t.k=0;st.near--}
+  function tick(px,pz,py,force){const t0=performance.now(),ms=force?400:XED.detail?4:2.6;let best=null,bs=1e18;for(const t of L){const h=t.FS/2,d=t.d=Math.hypot(Math.max(0,Math.abs(px-t.cx)-h),Math.max(0,Math.abs(pz-t.cy)-h),py);
+      if(t.S&&d>NEAR*1.45)fermer(t);if(t.m)t.m.visible=!t.on&&d<VUE;
+      if(d<NEAR&&t.st!==3&&!t.on){if(d-1e6<bs){bs=d-1e6;best=t}}else if(!t.st&&d<VUE+30000&&d<bs){bs=d;best=t}}
+    let w=0;while(best&&w++<64){const t=best;if(t.d<NEAR&&t.st!==3){/* les 16 grandes tuiles détaillées */if(!t.S){t.S=[];for(let j=0;j<t.K;j++)for(let i=0;i<t.K;i++)t.S.push(mkSup(-1,-1,t.x0+i*SZ,t.y0+j*SZ));t.k=0;st.near++}
+        while(t.k<t.S.length){const S=t.S[t.k],m=monter(S,SZ,N2S,60,t0,ms);if(m===null)break;if(m)S.lod2=m;else S.lod2=new THREE.Object3D();t.k++}
+        if(t.k>=t.S.length){t.on=true;for(const S of t.S){S.H=null;if(S.lod2.isMesh)TSUPS.push(S)}if(t.m)t.m.visible=false;best=null;if(force)for(const u of L)if(u.d<NEAR&&u.st!==3&&!u.on){best=u;break}}}
+      else{const m=monter(t,t.FS,t.K===4?n4:n4/2,260,t0,ms);if(m===null)break;if(m){t.m=m;t.st=2;st.far++;t.m.visible=t.d<VUE}else{t.st=3;st.sea++}best=null}
+      if(performance.now()-t0>ms)break}
+    st.ms=performance.now()-t0}
+  return{L,st,tick,n:()=>L.length,NEAR,VUE}})():null;
 /* ---------- sol au-delà (ouest, nord, sud) et mer à l'est ---------- */
-{const m=std('#5f7c3d',{roughness:1}),ms=std('#dfe6ee',{roughness:1}),X1=TX0+NSX*TCH*TSUP,Y1=TY0G+NSY*TCH*TSUP,F=581378,YC=(COLD_Y0+COLD_Y1)/2,rect=(x0,y0,x1,y1,mat)=>{const g=new THREE.PlaneGeometry(x1-x0,y1-y0).rotateX(-Math.PI/2);const o=new THREE.Mesh(g,mat||m);o.position.set((x0+x1)/2,-1,(y0+y1)/2);o.receiveShadow=true;scene.add(o)};
+if(!XGM.ON){const m=std('#5f7c3d',{roughness:1}),ms=std('#dfe6ee',{roughness:1}),X1=TX0+NSX*TCH*TSUP,Y1=TY0G+NSY*TCH*TSUP,F=581378,YC=(COLD_Y0+COLD_Y1)/2,rect=(x0,y0,x1,y1,mat)=>{const g=new THREE.PlaneGeometry(x1-x0,y1-y0).rotateX(-Math.PI/2);const o=new THREE.Mesh(g,mat||m);o.position.set((x0+x1)/2,-1,(y0+y1)/2);o.receiveShadow=true;scene.add(o)};
   rect(-F,YC,TX0,F);rect(-F,-F,TX0,YC,ms);rect(TX0,-F,81616,TY0G,ms);rect(TX0,Y1,73790,F)}
 /* ---------- montagnes lointaines (pas du côté de la mer) ---------- */
-{const A=MOBILE?180:320,Rr=[190400,217600,248200,285600,329800,380800],env=[0,.45,.9,1,.8,.3],pos=[],col=[],idx=[],c=new THREE.Color(),lo=SC('#566d42'),mid=SC('#6f7f6a'),hi=SC('#8b9296'),sn=SC('#eef2f5');
+if(!XGM.ON){const A=MOBILE?180:320,Rr=[190400,217600,248200,285600,329800,380800],env=[0,.45,.9,1,.8,.3],pos=[],col=[],idx=[],c=new THREE.Color(),lo=SC('#566d42'),mid=SC('#6f7f6a'),hi=SC('#8b9296'),sn=SC('#eef2f5');
   for(let k=0;k<Rr.length;k++)for(let j=0;j<A;j++){const a=j/A*Math.PI*2,r=Rr[k],x=WCX+Math.cos(a)*r*1.2,z=WCY+Math.sin(a)*r,sea=1-sstep(.35,.62,Math.cos(a)),n=fbm(Math.cos(a)*3.2+k*.35+10,Math.sin(a)*3.2+k*.22,5),m=Math.pow(Math.max(0,n-.22),1.25)*2.4,nor=Math.max(0,-Math.sin(a)),h=env[k]*(380+5200*m)*(1+.8*nor)*sea-(1-sea)*30;
     pos.push(x,h,z);const t=Math.min(1,Math.max(0,h)/3000),sl=2300-2500*sstep(.25,.7,nor);c.copy(lo).lerp(mid,Math.min(1,t*2)).lerp(hi,Math.max(0,t*2-1));if(h>sl)c.lerp(sn,Math.min(1,(h-sl)/600));col.push(c.r,c.g,c.b)}
   for(let k=0;k<Rr.length-1;k++)for(let j=0;j<A;j++){const a=k*A+j,b=k*A+(j+1)%A,cc=(k+1)*A+j,d=(k+1)*A+(j+1)%A;idx.push(a,b,cc,b,d,cc)}

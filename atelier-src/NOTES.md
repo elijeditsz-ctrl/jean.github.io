@@ -87,6 +87,18 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - `override/11_r_terrain.js` : rides du sable plus fines (elles faisaient des rayures de zèbre quand le soleil est bas).
 - `99t_mesure.js` (`XVIT`) : temps de démarrage et images par seconde, endroit par endroit ; Réglages › 📏 Vitesse du jeu, bouton « Copier le résultat ».
 
+## Étape 25 (24 décembre, caches 3.4s à 3.4y) — corrections demandées dans la soirée
+- Maisons à construire (`99p_chantier.js`), neige qui fond quand on quitte le froid, pelouse plus profonde, piscine turquoise ; les fenêtres gardent leur défilement. Nez : versions 3.4v, 3.4x et 3.4y (remplacées par l'étape 26).
+
+## Étape 26 (24 décembre, cache 3.5) — SYMPHOR « au max »
+- **Seule la SYMPHOR change** ; tous les autres trains gardent leur nez d'avant (`94_trains3d.js`, branche `SY`).
+- `new/early/19a_nez_symphor@20_r_trains.js` (`XNEZ`) : peinture complète de la motrice (blanche jusqu'au menton, sans point), vitre d'une pièce (`bord(q)`, de Q0 à Q1), filet doré sur le vrai bord, rampe de LED en volume (`ledGeo`) dans une gorge noire ; `trait(q)` suit une courbe en hauteur réelle, horizontale à la pointe.
+- `patches.py`, bloc « 3.5 » : `o.lis` (section sans arête), `XTIP` (calotte raccordée sans cassure), poussière coupée sur la SYMPHOR.
+- `new/96z_spectacle.js` (`XSPEC`) : LED animées, jour qui baisse (`jour()`, posé après `98c_ciel.js` grâce à XT.ready), aurores (`XCIEL.U.uEM`), torsade, rideaux, projecteurs, portails (tous les 600 u), cône de vapeur, compteur, chaîne de portails (record dans `tgvm_portails`), son. Réglages › « ⚡ Boost : effets à fond / doux » (`tgvm_emdoux`).
+- Le train suivi est `FOLLOW[sel]`, jamais `trains[sel]`. À 950 km/h le train parcourt 1 520 unités par seconde (KMH = 1,6).
+- `93b_arbres.js` : `viaduc(x,y)` garde les arbres plus bas que le tablier du maglev.
+- Grand monde (`01g_grand…`) : éteint (`XGM.ON` faux) tant que son relief n'est pas dessiné ; il s'allume avec `?grand` dans l'adresse ou `globalThis.__GRAND=true` (Node).
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).
