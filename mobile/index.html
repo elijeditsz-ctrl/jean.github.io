@@ -7378,8 +7378,8 @@ let tlT=0;function updateLights(){tlT-=1;if(tlT>0)return;tlT=6;const key=Math.ro
   tlNear.forEach((p,i)=>{const st=sigState(p.n,p.e.axis),c=TLC[st];for(let k=0;k<3;k++)tlLamp.setColorAt(i*3+k,c[k])});if(tlLamp.instanceColor)tlLamp.instanceColor.needsUpdate=true}
 /* réverbères des villes */
 {const lpM=std('#3f444a',{metalness:.6,roughness:.5}),lhM=std('#fff7da',{emissive:SC('#ffe9b0'),emissiveIntensity:.25});window.__lampM=lhM;for(const c of CITIES){const L=LAMPS.filter(l=>l[3]===c.idx);if(!L.length)continue;const t=c.town,bx=[t.x-t.w/2-100,t.y-t.h/2-100,t.x+t.w/2+100,t.y+t.h/2+100,6,20];
-  const lp=instB(new THREE.CylinderGeometry(.2,.28,1,6,1,true).translate(0,.5,0),lpM,L.length,true,bx),la=instB(new THREE.BoxGeometry(1,1,1),lpM,L.length,false,bx),lh=instB(new THREE.BoxGeometry(1,1,1),lhM,L.length,false,bx);
-  L.forEach(([x,y,o],i)=>{setI(lp,i,x,.5,y,1,10.5,1);if(o){setI(la,i,x,11,y-1.6,.25,.25,3.4);setI(lh,i,x,10.75,y-3,.9,.4,1.6)}else{setI(la,i,x-1.6,11,y,3.4,.25,.25);setI(lh,i,x-3,10.75,y,1.6,.4,.9)}})}}
+  const lp=instB(new THREE.CylinderGeometry(.2,.28,1,6,1,true).translate(0,.5,0),lpM,L.length,true,bx),/* 3.8l : bras fin, coque sombre et plaque lumineuse mince ; lanterne dans les villes de charme (avant : un gros bloc beige) */an=[1,2,3,5,8,9,11,14,17,19].includes(c.idx)?'B':'A',LG=window.__lampG||(window.__lampG={A:[mergeGeos([new THREE.BoxGeometry(2.5,.17,.17).translate(-1.2,11.12,0),new THREE.BoxGeometry(1.7,.15,.62).translate(-3.05,11.06,0)]),new THREE.BoxGeometry(1.35,.07,.5).translate(-3.1,10.95,0)],B:[mergeGeos([new THREE.BoxGeometry(3.0,.12,.12).translate(-1.5,11.12,0),new THREE.BoxGeometry(.7,.16,.7).translate(-3.05,10.52,0),new THREE.BoxGeometry(.08,.6,.08).translate(-3.05,10.8,0)]),new THREE.BoxGeometry(.52,.86,.52).translate(-3.05,9.96,0)]}),la=instB(LG[an][0],lpM,L.length,false,bx),lh=instB(LG[an][1],lhM,L.length,false,bx);
+  L.forEach(([x,y,o],i)=>{setI(lp,i,x,.5,y,1,10.5,1);for(const q of[la,lh])setI(q,i,x,0,y,1,1,1,o?-Math.PI/2:0)})}}
 
 
 /* ==== 15y_embleme.js ==== */
@@ -7427,7 +7427,7 @@ function setHoles(L){for(let i=0;i<4;i++){const q=L&&L[i];if(q){HOLEU.c.value[i]
    - murs usés : grain, joints, coulures sous les fenêtres, mousse en bas, fissures, peinture écaillée ;
    - quatre familles de plus : pierre de pays, hôtel de bord de mer, loft en brique, résidence en bois.
    ===================================================================== */
-const FACU={uLitK:{value:.5},uTm:{value:0}};
+const FACU={uLitK:{value:.5},uTm:{value:0},uNA:{value:null},uNB:{value:null},uNF:{value:0}};/* uN… : carte des nuages (98c_ciel), pour les reflets dans les tours de verre */
 const wallTex=rawTex(XED.detail?512:256,(u,v,D,k)=>{const f=TNOISE.f,n=TNOISE.n;const g=f(u*24,v*24,24,4),s=n(u*40,v*3,120)*.6+n(u*90,v*5,450)*.4,c1=Math.abs(f(u*4+.3,v*4+.7,4,4)*2-1),b=f(u*5+.1,v*5+.9,5,4);D[k]=g*255;D[k+1]=s*255;D[k+2]=255*Math.min(1,c1/.03);D[k+3]=b*255});
 function FACNEW(){const wood=(g,L,y0,y1,c)=>{for(let y=y0;y<y1;y+=17)for(let x=-40+(y*7%60);x<256;x+=96){const v=Math.random()*26-13;rectP(g,x,y,94,15,F(L,`rgb(${c[0]+v|0},${c[1]+v|0},${c[2]+v|0})`,'rgb(30,185,0)','#a4a4a4'))}};
   return[
@@ -7494,7 +7494,7 @@ vec3 scl=vec3(1.);vSeed=vec2(0.);vec3 cl=cameraPosition;
 #endif
 vec3 lp=position*scl;bool sx=abs(normal.x)>.5;float fW=sx?scl.z:scl.x,fN=max(1.,floor(fW/${B.toFixed(2)}+.02));vFac=vec3((sx?lp.z:lp.x)+fN*${B.toFixed(2)}*.5,lp.y,abs(normal.y)>.5?1.:0.);vUv=vec2(vFac.x/${B.toFixed(2)},vFac.y);
 vec3 vl=lp-cl;vRay=vec3(sx?vl.z:vl.x,vl.y,-dot(vl,normal)>0.?-dot(vl,normal):.001);vDim=vec3(sx?scl.z:scl.x,scl.y,(sx?1.:0.)+(normal.x>.5||normal.z<-.5?.25:0.));`);
-    const FR=`uniform float uNight,uLitK,uTm;uniform sampler2D uWall;float nd;float oA;
+    const FR=`uniform float uNight,uLitK,uTm,uNF;uniform sampler2D uWall,uNA,uNB;float nd;float oA;
 #define OPD ${glassy?'52.':'34.'}
 #define OPH0 ${glassy?'24.':'17.'}
 #define OPH1 ${glassy?'95.':'26.'}
@@ -7548,7 +7548,10 @@ vec3 fcol=vec3(.62,.74,.88);
 fcol=fogColor;
 #endif
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.062,.080)*tv,kF*wmk*.82*(1.-uNight));
-emR+=fcol*tv*(.030+.22*pow(1.-c2,3.)+.15*hh*hh)*(.62+.95*so)*kF*(.30+.70*wmk)*(.95+.10*fract(rnd*5.9)-.30*step(.93,rnd))*(1.-uNight);}
+/* 3.8l : les tours de verre renvoient le vrai ciel et ses nuages, chaque vitre un peu de travers (avant : un grand pan blanc au soleil) */
+vec3 rv=normalize(vec3(vRay.xy,max(vRay.z,1e-3)));float fg=step(.1,fract(vDim.z)),sg=vDim.z>.5?fg*2.-1.:1.-fg*2.;vec3 r2=vDim.z>.5?vec3(sg*rv.z,abs(rv.y),rv.x):vec3(rv.x,abs(rv.y),sg*rv.z);r2=normalize(r2+(fract(rnd*vec3(17.3,31.7,47.9))-vec3(.5,.35,.5))*.055);
+vec3 sk=mix(fcol,fcol*vec3(.30,.52,.94),smoothstep(0.,.60,r2.y));vec2 cu=r2.xz/(1.+r2.y)*.5+.5;vec4 nu=mix(texture2D(uNA,cu),texture2D(uNB,cu),uNF);sk=sk*(1.-nu.a)+nu.rgb;
+emR+=sk*tv*(.065+.35*pow(1.-c2,2.7)+.05*hh)*(.82+.30*so)*kF*(.24+.76*wmk)*(.95+.10*fract(rnd*5.9)-.30*step(.93,rnd))*(1.-uNight);}
 if(uNight>.01)emR+=uNight*kF*(1.-step(.5,vFac.z))*vec3(.115,.062,.026)*exp(-vFac.y*.016);/* la nuit : la lueur des rues monte au pied des tours */`:''}
 // usure des murs
 wBm=0.;{float wm=rmT.r*(vFac.z<.5?1.:0.)*(1.-step(.001,revS)),nk=1.-smoothstep(70.,${LITE?'150.':'420.'},nd),age=fract(vSeed.x*.0137+vSeed.y*.0071);vec2 wp=vec2(vFac.x+vDim.z*37.,vFac.y);
@@ -7563,7 +7566,7 @@ wBm=0.;{float wm=rmT.r*(vFac.z<.5?1.:0.)*(1.-step(.001,revS)),nk=1.-smoothstep(7
   // la nuit : lueur des lampadaires au pied des murs, lueur de la ville au-dessus
   if(uNight>.01){float al=vDim.z>.5?vHW.z:vHW.x,lp=.5+.5*cos(al*.2094);emR+=uNight*diffuseColor.rgb*(1.-inW)*(vec3(1.,.70,.40)*(.18+.62*lp*lp)*exp(-vFac.y*.085)*.62+vec3(.040,.052,.088));}}`)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emR;')
-      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectSpecular*=1.-oA;')
+      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectSpecular*=1.-oA;'+(glassy?'reflectedLight.indirectSpecular*=1.-kF*.82;reflectedLight.directSpecular*=1.-kF*.75;reflectedLight.directDiffuse*=1.-kF*.35;':''))
       .replace('#include <color_fragment>','#if defined(USE_COLOR)||defined(USE_INSTANCING_COLOR)\ndiffuseColor.rgb*=mix(vec3(1.),vColor,rmT.r);\n#endif')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*rmT.g;')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*rmT.b;')
@@ -21919,6 +21922,36 @@ const XIMM=(()=>{const T=THREE,TAU=Math.PI*2,PL=ME.PL;const LOW=(MOBILE||XED.k==
   {const g=(()=>{const k=Kit();k.bx(-.5,.5,-.08,1,0,.08,'#17181b');return k.geo()})(),H=mk(g,24,null,false);let w=0;XT.frame.push(dt=>{jetT.offset.y=(jetT.offset.y+dt*.9)%1;w-=dt;if(w>0)return;w=.6;H.count=0;const c=camera.position,t=DAY.t,mt=new T.Matrix4(),mr=new T.Matrix4(),mz=new T.Matrix4();for(const q of PCLK){if(H.count>22)break;if(Math.abs(q[0]-c.x)>700||Math.abs(q[2]-c.z)>700)continue;for(const[a,l,wd] of[[t/12*TAU,.56,.17],[(t%1)*TAU,.84,.11]]){mt.makeTranslation(q[0],q[1],q[2]);mr.makeRotationY(q[3]);mz.makeRotationZ(-a);mt.multiply(mr).multiply(mz);mt.scale(V.set(wd*q[4]/2.6,l*q[4],1));H.setMatrixAt(H.count,mt);H.setColorAt(H.count++,C.set('#ffffff'))}}H.instanceMatrix.needsUpdate=true;H.visible=H.count>0})}
   return{st,near,roofs,Kit,mk,kmat,put,M,X,RM,kit,KITS,refresh(){lx=1e9;rx=1e9}}})();
 
+/* ==== 93d2_lampadaires.js ==== */
+/* =====================================================================
+   LAMPADAIRES 3.8l — près de toi, chaque lampadaire de rue devient un vrai objet : pied mouluré, mât conique,
+   crosse courbe, tête LED profilée (villes modernes) ou lanterne ancienne à volutes (villes de charme).
+   De loin, le modèle simple (mât, bras, tête fine) reste affiché : il est caché dans le modèle détaillé.
+   ===================================================================== */
+const XLAMP=(()=>{if(typeof LAMPS==='undefined'||!LAMPS.length)return{on:false};const T=THREE,PI=Math.PI,LOW=MOBILE&&!XED.heavy||XED.k==='gratuite',HV=!!XED.detail,RN=LOW?70:HV?300:170,CAP=LOW?24:HV?170:80,ANC=new Set([1,2,3,5,8,9,11,14,17,19]),V=(x,y,z)=>new T.Vector3(x,y,z);
+  const tube=(o,P,r,c,n)=>o.g(new T.TubeGeometry(new T.CatmullRomCurve3(P),n||10,r,LOW?5:7),c);
+  const M=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.5}),L=lumi(new T.MeshStandardMaterial({color:'#fff3d6',roughness:.25}),.30,2.3);
+  function moderne(){const o=KB(),l=KB(),c='#39434b',d='#2a3238',s='#8f9aa1';
+    o.l([[.62,0],[.62,.62],[.62,.66],[.50,.78],[.46,1.45],[.38,1.6],[.33,1.8],[.30,5],[.245,9.6],[.24,10.2]],0,0,0,c,14);o.c(.385,.385,.12,0,2.4,0,s,14);o.c(.345,.345,.09,0,2.62,0,s,14);o.b(.30,.75,.06,0,3.2,.33,d);
+    tube(o,[V(0,10,0),V(-.10,10.9,0),V(-.75,11.32,0),V(-1.7,11.30,0),V(-2.4,11.12,0)],.165,c,14);o.s(.26,0,10.25,0,c,null,10);
+    // tête profilée : coque sombre, dessous en verre
+    const g=new T.SphereGeometry(1,18,10,0,PI*2,0,PI*.5);g.scale(1.18,.34,.56);o.g(g,c,-3.05,10.92,0);o.b(2.1,.10,1.0,-3.05,10.93,0,d);for(let i=-2;i<=2;i++)o.b(.05,.12,.66,-3.0+i*.26,11.24-Math.abs(i)*.028,0,s);l.b(1.55,.07,.72,-3.12,10.855,0,'#ffffff');for(let i=0;i<4;i++)l.s(.10,-3.62+i*.33,10.83,.18,'#ffffff',null,6).s(.10,-3.62+i*.33,10.83,-.18,'#ffffff',null,6);
+    return[o.geo(),l.geo()]}
+  function ancien(){const o=KB(),l=KB(),c='#20463a',d='#173328',g='#c79a3c';
+    o.l([[.78,0],[.78,.62],[.64,.80],[.60,1.4],[.70,1.52],[.58,1.7],[.44,2.1],[.38,2.6],[.46,2.74],[.36,2.9],[.31,5.2],[.38,5.32],[.29,5.46],[.25,9.7],[.34,9.85],[.24,10.05],[.22,11.6],[.30,11.72],[.14,11.95],[.05,12.35]],0,0,0,c,14);for(let i=0;i<8;i++){const a=i/8*PI*2;o.b(.10,1.0,.10,Math.cos(a)*.50,2.15,Math.sin(a)*.50,d,0,-a,0)}for(const y of[2.76,5.33,9.86])o.t(.37,.055,0,y,0,g,PI/2);o.s(.13,0,12.35,0,g,null,10);
+    tube(o,[V(0,10.95,0),V(-1.0,11.5,0),V(-2.1,11.42,0),V(-2.75,11.08,0),V(-3.05,11.0,0)],.105,c,16);
+    /* volute sous la crosse */const P=[];for(let i=0;i<=26;i++){const t=i/26,a=-.2+t*PI*3.1,r=.78*(1-t*.78);P.push(V(-1.18+Math.cos(a)*r,10.55+Math.sin(a)*r*.95,0))}tube(o,P,.062,c,LOW?18:34);tube(o,[V(-.15,9.9,0),V(-.35,10.2,0),V(-.42,10.52,0)],.07,c,8);o.s(.10,-1.18,10.55,0,g,null,8);
+    // lanterne suspendue
+    o.c(.05,.05,.32,-3.05,10.92,0,g,6);o.l([[.06,.62],[.16,.56],[.30,.40],[.72,.20],[.80,.10],[.80,.02],[.66,.0]],-3.05,10.42,0,c,12);o.l([[.62,.04],[.46,-1.02],[.40,-1.10],[.14,-1.20],[.03,-1.36]],-3.05,10.40,0,d,6);for(let i=0;i<6;i++){const a=i/6*PI*2;tube(o,[V(-3.05+Math.cos(a)*.66,10.42,Math.sin(a)*.66),V(-3.05+Math.cos(a)*.49,9.38,Math.sin(a)*.49)],.035,c,2)}
+    l.l([[.63,0],[.475,-1.0]],-3.05,10.41,0,'#ffffff',6);return[o.geo(),l.geo()]}
+  const H=new SHash(160);for(const l of LAMPS)H.add(l[0],l[1],l);
+  const mk=(f)=>{const[a,b]=f(),q=[[a,M],[b,L]].map(([g,m])=>{const i=new T.InstancedMesh(g,m,CAP);i.count=0;i.frustumCulled=false;i.castShadow=m===M&&!LOW;i.receiveShadow=false;scene.add(i);return i});return q},A=[mk(moderne),mk(ancien)],st={n:0,on:true};
+  const MM=new T.Matrix4(),Q=new T.Quaternion(),UP=V(0,1,0),P=V(0,0,0),S=V(1,1,1);let tk=0,kx=1e9,ky=1e9;
+  function maj(x,y){const N=[];H.each(x,y,RN,l=>{const d=(l[0]-x)**2+(l[1]-y)**2;if(d<RN*RN)N.push([d,l])});N.sort((a,b)=>a[0]-b[0]);const n=[0,0];for(const[,l]of N){const k=ANC.has(l[3])?1:0;if(n[k]>=CAP)continue;Q.setFromAxisAngle(UP,l[2]?-PI/2:0);MM.compose(P.set(l[0],0,l[1]),Q,S);for(const q of A[k])q.setMatrixAt(n[k],MM);n[k]++}
+    for(const k of[0,1])for(const q of A[k]){q.count=n[k];q.instanceMatrix.needsUpdate=true}st.n=n[0]+n[1]}
+  XT.frame.push(dt=>{tk-=dt;if(tk>0)return;tk=.3;const x=camera.position.x,y=camera.position.z,h=camera.position.y>RN+40||typeof UNDER!=='undefined'&&UNDER;for(const k of[0,1])for(const q of A[k])q.visible=!h&&q.count>0;if(h){kx=1e9;return}if(Math.hypot(x-kx,y-ky)<(LOW?14:22))return;kx=x;ky=y;maj(x,y);for(const k of[0,1])for(const q of A[k])q.visible=q.count>0});
+  return Object.assign(st,{A,maj})})();
+
 /* ==== 93d_rues.js ==== */
 /* =====================================================================
    RUES ET QUARTIERS 3.4 — chaque quartier a son rôle et ça se voit : terrasses, kiosques et guirlandes au
@@ -25364,7 +25397,7 @@ const XCIEL=(()=>{const T=THREE;if(typeof sky==='undefined'||!sky)return{on:fals
     const s=(v,x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);let fx=x-xi,fy=y-yi;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=(yi%L)*L,b=((yi+1)%L)*L,i=xi%L,j=(xi+1)%L;return(v[a+i]*(1-fx)+v[a+j]*fx)*(1-fy)+(v[b+i]*(1-fx)+v[b+j]*fx)*fy};
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=(y*N+x)*4;for(let q=0;q<3;q++)D[k+q]=255*s(V[q],x/8,y/8);D[k+3]=255}g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t})();
   const U={sunPosition:{value:new T.Vector3(0,1,0)},turbidity:{value:4},rayleigh:{value:1},mieCoefficient:{value:.004},mieDirectionalG:{value:.8},up:{value:new T.Vector3(0,1,0)},
-    uN:{value:noise},uF:{value:new T.Color(.72,.83,.93)},uDay:{value:1},uDusk:{value:0},uCl:{value:.2},uRn:{value:0},uSt:{value:0},uT:{value:0},uFl:{value:0},uAlt:{value:0},uSun:{value:new T.Vector3(0,1,0)},uEM:{value:0},uEt:{value:0},uNA:{value:null},uNB:{value:null},uNF:{value:0}};
+    uN:{value:noise},uF:{value:new T.Color(.72,.83,.93)},uDay:{value:1},uDusk:{value:0},uCl:{value:.2},uRn:{value:0},uSt:{value:0},uT:{value:0},uFl:{value:0},uAlt:{value:0},uSun:{value:new T.Vector3(0,1,0)},uEM:{value:0},uEt:{value:0},uNA:FACU.uNA,uNB:FACU.uNB,uNF:FACU.uNF};
   const m=new T.ShaderMaterial({uniforms:U,side:T.BackSide,depthWrite:false,depthTest:true,fog:false,toneMapped:false,
     vertexShader:'varying vec3 vD;void main(){vD=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
     fragmentShader:`precision highp float;varying vec3 vD;uniform sampler2D uN;uniform vec3 uF,uSun;uniform float uDay,uDusk,uCl,uRn,uSt,uT,uFl,uAlt,uEM,uEt,uNF;uniform sampler2D uNA,uNB;

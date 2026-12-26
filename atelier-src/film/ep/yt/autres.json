@@ -133,10 +133,11 @@
 {
 "id": "Altavie",
 "t": "Altavie, une ville perchée dans les montagnes | TGV M — Le Monde",
-"d": "Des sommets tout autour et un train qui grimpe jusqu’au centre. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Des sommets tout autour et un train qui grimpe jusqu’au centre. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "montagne, train",
-"img": "mini/Altavie-TGVM-3.7.webp",
-"nom": "Altavie"
+"img": "mini/villes/Altavie.webp",
+"nom": "Altavie",
+"n": "video/villes/Altavie.mp4"
 },
 {
 "id": "Equatoria",

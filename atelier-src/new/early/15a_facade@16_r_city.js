@@ -5,7 +5,7 @@
    - murs usés : grain, joints, coulures sous les fenêtres, mousse en bas, fissures, peinture écaillée ;
    - quatre familles de plus : pierre de pays, hôtel de bord de mer, loft en brique, résidence en bois.
    ===================================================================== */
-const FACU={uLitK:{value:.5},uTm:{value:0}};
+const FACU={uLitK:{value:.5},uTm:{value:0},uNA:{value:null},uNB:{value:null},uNF:{value:0}};/* uN… : carte des nuages (98c_ciel), pour les reflets dans les tours de verre */
 const wallTex=rawTex(XED.detail?512:256,(u,v,D,k)=>{const f=TNOISE.f,n=TNOISE.n;const g=f(u*24,v*24,24,4),s=n(u*40,v*3,120)*.6+n(u*90,v*5,450)*.4,c1=Math.abs(f(u*4+.3,v*4+.7,4,4)*2-1),b=f(u*5+.1,v*5+.9,5,4);D[k]=g*255;D[k+1]=s*255;D[k+2]=255*Math.min(1,c1/.03);D[k+3]=b*255});
 function FACNEW(){const wood=(g,L,y0,y1,c)=>{for(let y=y0;y<y1;y+=17)for(let x=-40+(y*7%60);x<256;x+=96){const v=Math.random()*26-13;rectP(g,x,y,94,15,F(L,`rgb(${c[0]+v|0},${c[1]+v|0},${c[2]+v|0})`,'rgb(30,185,0)','#a4a4a4'))}};
   return[
@@ -72,7 +72,7 @@ vec3 scl=vec3(1.);vSeed=vec2(0.);vec3 cl=cameraPosition;
 #endif
 vec3 lp=position*scl;bool sx=abs(normal.x)>.5;float fW=sx?scl.z:scl.x,fN=max(1.,floor(fW/${B.toFixed(2)}+.02));vFac=vec3((sx?lp.z:lp.x)+fN*${B.toFixed(2)}*.5,lp.y,abs(normal.y)>.5?1.:0.);vUv=vec2(vFac.x/${B.toFixed(2)},vFac.y);
 vec3 vl=lp-cl;vRay=vec3(sx?vl.z:vl.x,vl.y,-dot(vl,normal)>0.?-dot(vl,normal):.001);vDim=vec3(sx?scl.z:scl.x,scl.y,(sx?1.:0.)+(normal.x>.5||normal.z<-.5?.25:0.));`);
-    const FR=`uniform float uNight,uLitK,uTm;uniform sampler2D uWall;float nd;float oA;
+    const FR=`uniform float uNight,uLitK,uTm,uNF;uniform sampler2D uWall,uNA,uNB;float nd;float oA;
 #define OPD ${glassy?'52.':'34.'}
 #define OPH0 ${glassy?'24.':'17.'}
 #define OPH1 ${glassy?'95.':'26.'}
@@ -126,7 +126,10 @@ vec3 fcol=vec3(.62,.74,.88);
 fcol=fogColor;
 #endif
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.062,.080)*tv,kF*wmk*.82*(1.-uNight));
-emR+=fcol*tv*(.030+.22*pow(1.-c2,3.)+.15*hh*hh)*(.62+.95*so)*kF*(.30+.70*wmk)*(.95+.10*fract(rnd*5.9)-.30*step(.93,rnd))*(1.-uNight);}
+/* 3.8l : les tours de verre renvoient le vrai ciel et ses nuages, chaque vitre un peu de travers (avant : un grand pan blanc au soleil) */
+vec3 rv=normalize(vec3(vRay.xy,max(vRay.z,1e-3)));float fg=step(.1,fract(vDim.z)),sg=vDim.z>.5?fg*2.-1.:1.-fg*2.;vec3 r2=vDim.z>.5?vec3(sg*rv.z,abs(rv.y),rv.x):vec3(rv.x,abs(rv.y),sg*rv.z);r2=normalize(r2+(fract(rnd*vec3(17.3,31.7,47.9))-vec3(.5,.35,.5))*.055);
+vec3 sk=mix(fcol,fcol*vec3(.30,.52,.94),smoothstep(0.,.60,r2.y));vec2 cu=r2.xz/(1.+r2.y)*.5+.5;vec4 nu=mix(texture2D(uNA,cu),texture2D(uNB,cu),uNF);sk=sk*(1.-nu.a)+nu.rgb;
+emR+=sk*tv*(.065+.35*pow(1.-c2,2.7)+.05*hh)*(.82+.30*so)*kF*(.24+.76*wmk)*(.95+.10*fract(rnd*5.9)-.30*step(.93,rnd))*(1.-uNight);}
 if(uNight>.01)emR+=uNight*kF*(1.-step(.5,vFac.z))*vec3(.115,.062,.026)*exp(-vFac.y*.016);/* la nuit : la lueur des rues monte au pied des tours */`:''}
 // usure des murs
 wBm=0.;{float wm=rmT.r*(vFac.z<.5?1.:0.)*(1.-step(.001,revS)),nk=1.-smoothstep(70.,${LITE?'150.':'420.'},nd),age=fract(vSeed.x*.0137+vSeed.y*.0071);vec2 wp=vec2(vFac.x+vDim.z*37.,vFac.y);
@@ -141,7 +144,7 @@ wBm=0.;{float wm=rmT.r*(vFac.z<.5?1.:0.)*(1.-step(.001,revS)),nk=1.-smoothstep(7
   // la nuit : lueur des lampadaires au pied des murs, lueur de la ville au-dessus
   if(uNight>.01){float al=vDim.z>.5?vHW.z:vHW.x,lp=.5+.5*cos(al*.2094);emR+=uNight*diffuseColor.rgb*(1.-inW)*(vec3(1.,.70,.40)*(.18+.62*lp*lp)*exp(-vFac.y*.085)*.62+vec3(.040,.052,.088));}}`)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emR;')
-      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectSpecular*=1.-oA;')
+      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectSpecular*=1.-oA;'+(glassy?'reflectedLight.indirectSpecular*=1.-kF*.82;reflectedLight.directSpecular*=1.-kF*.75;reflectedLight.directDiffuse*=1.-kF*.35;':''))
       .replace('#include <color_fragment>','#if defined(USE_COLOR)||defined(USE_INSTANCING_COLOR)\ndiffuseColor.rgb*=mix(vec3(1.),vColor,rmT.r);\n#endif')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*rmT.g;')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*rmT.b;')
