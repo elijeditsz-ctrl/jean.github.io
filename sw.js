@@ -1,5 +1,5 @@
 // TGVM : garde l'application en cache (hors ligne) et isole Forge pour qu'elle utilise tous les cœurs.
-const CACHE = "tgvm-site-3.8v";
+const CACHE = "tgvm-site-3.8w";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -11,6 +11,8 @@ function coi(r) {
 self.addEventListener("fetch", e => {
   const q = e.request; if (q.method !== "GET") return;
   const u = new URL(q.url); if (u.origin !== location.origin) return;
+  // les vidéos, les applications et les dossiers zip passent tout droit : ni copie dans l'appareil, ni double téléchargement
+  if (/\.(mp4|webm|apk|zip)$/i.test(u.pathname)) return;
   const forgeDoc = u.pathname.includes("/forge/") && (q.mode === "navigate" || q.destination === "document");
   e.respondWith((async () => {
     const hit = await caches.match(q, { ignoreSearch: true });
