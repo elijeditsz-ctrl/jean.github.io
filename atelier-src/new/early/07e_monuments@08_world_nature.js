@@ -1,3 +1,7 @@
 /* 3.9 : dans chaque grande ville, le parc le plus proche du centre devient la place du monument (dessiné par 97j_monuments) */
 const XMOP=[];for(const c of CITIES){if(!c.idx)continue;const G=c.grid,gx=(G.VX[0]+G.VX[G.NK])/2,gy=(G.HY[0]+G.HY[G.NJ])/2;let b=null,bd=1e9;for(const p of PARKS){if(p.city!==c.idx||p.kind==='lineaire')continue;const dx=p.x+p.w/2-gx,dy=p.y+p.h/2-gy,d=Math.hypot(dx,dy)-120*Math.cos(Math.atan2(dy,dx)-2.79);/* de préférence du côté du soleil */if(d<bd){bd=d;b=p}}
   if(b){b.kind='monument';const x=b.x+b.w/2,y=b.y+b.h/2;XMOP[c.idx]={ci:c.idx,x,y,a:Math.atan2(y-gy,x-gx),gx,gy}}}
+/* les passants font le tour de la place, s'arrêtent et lèvent les yeux vers le monument */
+for(const q of XMOP){if(!q)continue;const R=[9,10,19].includes(q.ci)?47.6:43,N=[];for(let i=0;i<12;i++){const a=i/12*6.28319,n={id:SWN.length,x:q.x+Math.cos(a)*R,y:q.y+Math.sin(a)*R,k:0,j:0,sx:0,sy:0,nb:[],city:q.ci,mo:[q.x,q.y]};SWN.push(n);N.push(n)}
+  const li=(a,b)=>{const L={a,b,kind:'walk',axis:0,node:null,doors:[],len:Math.hypot(b.x-a.x,b.y-a.y)};a.nb.push({c:b,L});b.nb.push({c:a,L})};for(let i=0;i<12;i++)li(N[i],N[(i+1)%12]);q.co=[];
+  for(const sx of[-1,1])for(const sy of[-1,1]){const cx=q.x+sx*66,cy=q.y+sy*54;let b=null,bd=24;for(const n of SWN){if(n.city!==q.ci||n.mo)continue;const d=Math.hypot(n.x-cx,n.y-cy);if(d<bd){bd=d;b=n}}if(!b)continue;let c=N[0];for(const n of N)if(Math.hypot(n.x-b.x,n.y-b.y)<Math.hypot(c.x-b.x,c.y-b.y))c=n;li(b,c);q.co.push([b.x,b.y])}}

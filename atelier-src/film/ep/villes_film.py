@@ -10,14 +10,15 @@ SUB=json.load(open(B+'plans/villes.json',encoding='utf-8'));SUB.update({'Métrop
 EXTRA={0:('lev','La SYMPHOR n° 1'),1:('mer','Au large'),2:('ours','Dans la forêt'),3:('v3_x','La gare du TGV M'),4:('v4_x','L’aéroport'),5:('loup','Dans la montagne'),6:('tgvB','Le TGV'),7:('savane','Dans la savane'),8:('jaguar','Dans la jungle'),9:('corail','Au fond du lagon'),10:('v10_x','Les aurores boréales'),11:('yacht','Dans la baie'),12:('tgvA','Le TGV'),13:('cerf','Dans la prairie'),14:('v14_x','Dans la mangrove'),15:('camp','Une nuit au camp'),16:('singe','Dans la jungle'),17:('cargo','Au large'),18:('v18_x','Les ours polaires'),19:('paquebot','Au large'),20:('requin','Sous la mer')}
 LAB={'jour':'','monu':'','rue':'Le centre-ville','gare':'La gare','mairie':'La mairie','soir':'Le soir','nuit':'La nuit'}
 def slug(t): return re.sub(r'[^A-Za-z0-9]+','-',unicodedata.normalize('NFD',t).encode('ascii','ignore').decode()).strip('-')
-def titre(a,b):
-    im=Image.new('RGBA',(W,360),(0,0,0,0));d=ImageDraw.Draw(im);d.text((W/2,120),a,font=F(136),fill=(255,255,255,255),anchor='mm',stroke_width=8,stroke_fill=(9,13,24,235));d.text((W/2,244),b,font=F(54),fill=(79,227,255,255),anchor='mm',stroke_width=5,stroke_fill=(9,13,24,235));return cal(im,0,H/2-190)
+MONU={int(a):b.replace('\\u2019','’') for a,b in re.findall(r"  M\[(\d+)\]=\{.*?\bn:'([^']+)'",open('/home/claude/atelier/new/97j_monuments.js',encoding='utf-8').read())}
+def titre(a,b,y=None):
+    im=Image.new('RGBA',(W,360),(0,0,0,0));d=ImageDraw.Draw(im);d.text((W/2,120),a,font=F(136),fill=(255,255,255,255),anchor='mm',stroke_width=8,stroke_fill=(9,13,24,235));d.text((W/2,244),b,font=F(54),fill=(79,227,255,255),anchor='mm',stroke_width=5,stroke_fill=(9,13,24,235));return cal(im,0,H/2-190 if y is None else y)
 def bande(t):
     f=F(48);w=int(f.getlength(t))+76;im=Image.new('RGBA',(w,86),(0,0,0,0));d=ImageDraw.Draw(im);d.rounded_rectangle((0,0,w-1,85),20,fill=(9,13,24,190));d.rounded_rectangle((0,18,8,68),4,fill=(212,35,122,255));d.text((38,43),t,font=f,fill=(255,255,255,255),anchor='lm');return cal(im,64,H-64-86)
 def film(ci,ordre,durees,sortie=None):
     n=NOMS[ci];X=.45;S=[source('L:'+EXTRA[ci][0] if q=='x' else 'L:v%d_%s'%(ci,q)) for q in ordre];st=[];t=0
     for d in durees: st.append(t);t+=d-X
-    tot=t+X;T0=titre(n,SUB.get(n,['',''])[0]);BA=[bande(EXTRA[ci][1]) if q=='x' else bande(LAB[q]) if LAB[q] else None for q in ordre];o=sortie or E+'out/villes/%s-TGVM-3.8.mp4'%slug(n);os.makedirs(os.path.dirname(o),exist_ok=True);wv=o+'.wav'
+    tot=t+X;mo=ordre[0]=='monu';T0=titre(n,SUB.get(n,['',''])[0],H-400 if mo else None);MO=bande(MONU[ci]) if mo else None;BA=[bande(EXTRA[ci][1]) if q=='x' else bande(LAB[q]) if LAB[q] else None for q in ordre];o=sortie or E+'out/villes/%s-TGVM-3.8.mp4'%slug(n);os.makedirs(os.path.dirname(o),exist_ok=True);wv=o+'.wav'
     subprocess.run([sys.executable,B+'son2.py','%.2f'%tot,SUB.get(n,['','ville'])[1],wv],check=True,cwd=B,stdout=subprocess.DEVNULL)
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r',str(FPS),'-i','-','-i',wv,'-map','0:v','-map','1:a','-c:v','libx264','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-g','60','-c:a','aac','-b:a','160k','-ar','48000','-ac','2','-movflags','+faststart','-t','%.3f'%tot,o],stdin=subprocess.PIPE)
     CL=np.array([min(255,int(255*(x/255.)**(1/1.36)*1.04)) for x in range(256)],np.uint8)   # la nuit : un peu plus claire à l'écran
@@ -28,8 +29,11 @@ def film(ci,ordre,durees,sortie=None):
         t=k/FPS;i=max(0,sum(a<=t for a in st)-1);u=t-st[i];fr=plan(i,u)
         fr=cv2.addWeighted(plan(i-1,t-st[i-1]),1-ez(u/X),fr,ez(u/X),0) if i and u<X else fr.copy()
         if i==0:
-            q=min(ez((t-.4)/.5),ez((durees[0]-.7-t)/.5))
+            q=min(ez((t-.4)/.5),ez(((3.7 if mo else durees[0]-.7)-t)/.5))
             if q>0: pose(fr,T0,q,0,(1-ez((t-.4)/.6))*36)
+            if mo:
+                q=min(ez((t-3.8)/.35),ez((durees[0]-.5-t)/.35))
+                if q>0: pose(fr,MO,q,(1-q)*-24,0)
         elif BA[i]:
             q=min(ez((u-.6)/.35),ez((durees[i]-.5-u)/.35))
             if q>0: pose(fr,BA[i],q,(1-q)*-24,0)

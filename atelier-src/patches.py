@@ -765,4 +765,6 @@ PATCHES=[
 ('if(clearM(x,y,8)&&!nearPillar(x,y,6))STREET_TREES.push({x,y,r:6+Math.random()*5})}}',"if(p.kind==='monument'&&Math.hypot(x-p.x-p.w/2,y-p.y-p.h/2)<55)continue;if(clearM(x,y,8)&&!nearPillar(x,y,6))STREET_TREES.push({x,y,r:6+Math.random()*5})}}"),
 ("for(const p of PARKS){if(p.kind==='lineaire')continue;for(let k=0;k<4;k++)COL.box(","for(const p of PARKS){if(p.kind==='lineaire'||p.kind==='monument')continue;for(let k=0;k<4;k++)COL.box("),
 ("for(const p of PARKS){if(p.kind==='lineaire')continue;scene.add(box(p.w*.9,.12,3,pathM","for(const p of PARKS){if(p.kind==='lineaire'||p.kind==='monument')continue;scene.add(box(p.w*.9,.12,3,pathM"),
+# 3.9 : les passants regardent le monument
+('w.b=nx.c;w.L=nx.L;if(Math.random()<.05)w.wait=1+Math.random()*4;continue}','w.b=nx.c;w.L=nx.L;if(w.a.mo&&Math.random()<.42){w.wait=3+Math.random()*11;w.hd=Math.atan2(w.a.mo[1]-w.y,w.a.mo[0]-w.x)}else if(Math.random()<.05)w.wait=1+Math.random()*4;continue}'),
 ]

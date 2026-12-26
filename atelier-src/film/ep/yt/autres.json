@@ -2,10 +2,11 @@
 {
 "id": "Metropole",
 "t": "Métropole, la plus grande ville de mon jeu 3D | TGV M — Le Monde",
-"d": "Des avenues, des centaines de tours, la mairie, la Tour Céleste, le coucher du soleil et la nuit. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Des avenues, des centaines de tours, la mairie, la Tour Céleste, le coucher du soleil et la nuit. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "gratte-ciel",
-"img": "mini/Metropole-TGVM-3.7.webp",
-"nom": "Métropole"
+"img": "mini/villes/Metropole.webp",
+"nom": "Métropole",
+"n": "video/villes/Metropole.mp4"
 },
 {
 "id": "Valneige",
