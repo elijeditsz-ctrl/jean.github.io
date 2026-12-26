@@ -230,5 +230,6 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
+- Une extension Chrome charge le jeu trois fois plus lentement que le site (170 s contre 60 s sur le banc) : mêmes fichiers, mais le ramasse-miettes tourne beaucoup plus souvent dans une page d'extension. Mesurer : `tests/vues/chargement_reel.py <url> <s>`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).
 - Banc : 6 Go de mémoire d'échange (`/swapf`) évitent les coupures en ville.

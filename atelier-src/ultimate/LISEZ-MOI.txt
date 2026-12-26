@@ -18,6 +18,7 @@ CHARGER UNE EXTENSION
 4. Clique sur l'icône de l'extension : le jeu s'ouvre dans sa propre fenêtre.
 
 BON À SAVOIR
+- L'extension met environ trois fois plus de temps à démarrer que TGVM Studio : c'est Chrome qui veut ça. Laisse la barre avancer jusqu'à 100 %.
 - Le jeu en ligne a besoin d'Internet.
 - Chaque façon d'ouvrir le jeu garde sa propre partie : celle de TGVM Studio et celle de l'extension sont séparées. Pour déplacer ta partie, utilise l'export et l'import de sauvegarde dans le jeu.
 - Les deux applis Android sont dans « 1 - TGVM STUDIO », dossier « android ». Elles n'ont pas encore été essayées sur un vrai téléphone.
