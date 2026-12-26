@@ -1,5 +1,5 @@
 // TGVM : garde l'application en cache (hors ligne) et isole Forge pour qu'elle utilise tous les cœurs.
-const CACHE = "tgvm-site-3.8z";
+const CACHE = "tgvm-site-3.9a";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 // les sites séparés (vidéos, fichiers, jeu) partagent la même adresse : chacun n'efface que ses propres copies

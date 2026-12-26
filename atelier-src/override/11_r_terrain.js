@@ -87,6 +87,8 @@ terrMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,MERN.U);sh.uniforms.detai
   {float hu=texture2D(detailMap,vWP.xz*.00047+.31).g,hv=texture2D(detailMap,vWP.xz*.0074+.13).b;float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(1.34,1.1,.8),vec3(.78,.98,.86),smoothstep(.36,.64,hu)),.62*gr);
     float te=smoothstep(.05,.2,sl+(hv-.5)*.16)*(1.-smoothstep(.22,.42,sl));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.205,.15,.092)*mix(.75,1.3,hv),te*mix(.20+.30*smoothstep(.52,.70,hv),.62,xAr)*step(vWP.y,900.));}
+  /* domaine de la villa : herbe entretenue, de la même famille que la pelouse, fondue vers la campagne */
+  {vec2 ed=vWP.xz-uPool.xy;float eX=ed.x*uPool.z+ed.y*uPool.w,eZ=-ed.x*uPool.w+ed.y*uPool.z,eM=smoothstep(-520.,-250.,eX)*(1.-smoothstep(330.,560.,abs(eZ)))*(1.-smoothstep(1400.,1700.,eX))*(1.-smoothstep(.10,.30,sl));if(eM>.003){float eg=mix(.5,gA.r,xNear)*.75+gB.b*.45,eh=texture2D(detailMap,vWP.xz*.0031+.2).g;vec3 ec=mix(vec3(.105,.205,.030),vec3(.165,.260,.052),smoothstep(.35,.65,eh))*(.42+eg*1.15);diffuseColor.rgb=mix(diffuseColor.rgb,ec,eM*.9*clamp(xGr*1.6,0.,1.));}}
   float rk=clamp(smoothstep(.20,.40,sl+(nz-.5)*.10)+smoothstep(430.,920.,vWP.y+nz*220.)*.85*mix(.10,1.,smoothstep(.055,.20,sl+(nz-.5)*.12+smoothstep(820.,1250.,vWP.y)*.16)),0.,1.);
   // alpage : l'herbe pâlit et jaunit avec l'altitude
   {float al=smoothstep(330.,900.,vWP.y+nz*200.)*xGr;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,.96,.80),al*.7);}

@@ -243,3 +243,7 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - Les quatre sites ont la même origine : même sauvegarde, même coffre « Mes fichiers ». Donc un `id` différent dans chaque manifeste (avec `"./"` Chrome les prenait pour la même application) et un nom de cache différent dans chaque `sw.js`, qui n'efface que les siens.
 - Un visiteur (ni `tgvm_studio`, ni `tgvm_crea` dans la mémoire de l'appareil) ne voit que la version gratuite sur `tgvm-jeu`, et aucun lien vers TGVM Studio sur `tgvm-videos` et `tgvm-jeu`.
 - Essai à la même adresse que sur GitHub : `python3 /home/claude/sites/serveur.py 8899` (copie dans `tests/vues/serveur_sites.py`), puis `tests/vues/sites.py` (vidéos, liens, identités, caches) et `tests/vues/jeu_seul.py visiteur,toi`.
+
+### 3.9a — entrée de la villa et livraison par camion (26 décembre)
+- Entrée de la villa : la cour pavée était désactivée par un commentaire resté sur la même ligne ; la rampe du terrain autour de la villa passe de 30 à 75 (plus de crevasse), la route suit le terrain (`gH`) et finit sur une dalle évasée ; herbe du domaine dans la matière du relief (`override/11_r_terrain.js`, « domaine de la villa »).
+- `new/99x3_livraison.js` (`XLIV`) : `neuve(o)`, `amener(o)`, `objet(id)` ; chemin au plus court sur une grille de 7, file d'attente `Q`, étapes va / pose / part. Sans passage, dépôt direct. Essai : `tests/vues/livraison_reel.py edition [mobile]`.
