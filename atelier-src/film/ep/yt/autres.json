@@ -142,18 +142,20 @@
 {
 "id": "Equatoria",
 "t": "Équatoria, la ville où il pleut presque tous les jours | TGV M — Le Monde",
-"d": "Une grande ville entourée de forêt tropicale, près du centre spatial. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Une grande ville entourée de forêt tropicale, près du centre spatial. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "jungle, pluie",
-"img": "mini/Equatoria-TGVM-3.7.webp",
-"nom": "Équatoria"
+"img": "mini/villes/Equatoria.webp",
+"nom": "Équatoria",
+"n": "video/villes/Equatoria.mp4"
 },
 {
 "id": "Fort-Ponant",
 "t": "Fort-Ponant, la capitale de la Ponantie | TGV M — Le Monde",
-"d": "Le grand pays de l’Ouest : des pampas sans fin et la Cordillère du Couchant. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Le grand pays de l’Ouest : des pampas sans fin et la Cordillère du Couchant. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "pampa, cordillère",
-"img": "mini/Fort-Ponant-TGVM-3.7.webp",
-"nom": "Fort-Ponant"
+"img": "mini/villes/Fort-Ponant.webp",
+"nom": "Fort-Ponant",
+"n": "video/villes/Fort-Ponant.mp4"
 },
 {
 "id": "Cap-Boreal",

@@ -83,6 +83,9 @@ varying vec3 vFac;varying vec2 vSeed;varying vec3 vRay;varying vec3 vDim;vec2 gF
 #define FB(u) texture2D(bumpMap,u)
 #endif
 ${ROOMS_GLSL}
+/* le vrai ciel et ses nuages, vus dans une vitre (3.8l) */
+vec3 cielV(vec3 ray,float dz,vec3 fc,vec3 til){vec3 rv=normalize(vec3(ray.xy,max(ray.z,1e-3)));float fg=step(.1,fract(dz)),sg=dz>.5?fg*2.-1.:1.-fg*2.;vec3 r2=dz>.5?vec3(sg*rv.z,abs(rv.y),rv.x):vec3(rv.x,abs(rv.y),sg*rv.z);r2=normalize(r2+til);
+vec3 sk=mix(fc,fc*vec3(.30,.52,.94),smoothstep(0.,.60,r2.y));vec2 cu=r2.xz/(1.+r2.y)*.5+.5;vec4 nu=mix(texture2D(uNA,cu),texture2D(uNB,cu),uNF);return sk*(1.-nu.a)+nu.rgb;}
 `;
     const nearC=`if(nd<${ND.toFixed(1)}&&vFac.z<.5&&side<.5){vec4 wr=gr?${rc(WR[1],1)}:${rc(WR[0],0)};vec2 pb=vec2(fract(vUv.x)*${B.toFixed(2)},gr?vFac.y:fract((vFac.y-${GF.toFixed(2)})/${FLOOR.toFixed(2)})*${FLOOR.toFixed(2)});
   if(${noG?'!gr&&':''}pb.x>wr.x&&pb.x<wr.z&&pb.y>wr.y&&pb.y<wr.w){vec3 rd=normalize(vRay);rd.z=max(rd.z,.06);float dr=${glassy?'.10':st===5||st===12?'.30':'.46'};vec2 p2=pb+rd.xy*(dr/rd.z);
@@ -112,7 +115,11 @@ float ms=step(.16,f2.x)*step(f2.x,.84)*step(.18,f2.y)*step(f2.y,.82);cl+=wg*step
 emF=mix(emF,uNight*cl*1.12,fa);}}`}
 vec3 dF=diffuseColor.rgb;if(wmk>.5&&!gr){dF=mix(dF,dF*vec3(2.4,2.1,1.6)+vec3(.05,.04,.02),step(.86,rnd)*.7);dF*=mix(1.,.6,step(rnd,.16));}
 if(wmk>.5&&inW>.5){float kd=gr?${WR[3]!=null?WR[3].toFixed(1):st===7||st===10?'0.':'2.'}:${WR[2].toFixed(1)};vec3 rm=roomC(pW,rD,vec2(${B.toFixed(2)},gr?${GF.toFixed(2)}:${FLOOR.toFixed(2)}),wR,rnd,kd,lit);float cz=clamp(vRay.z/max(length(vRay),1e-4),.02,1.),fz=pow(1.-cz,4.),fr=1.-.88*fz;
-  vec3 dayL=kd>1.5?vec3(1.,.95,.86)*.50:vec3(.92,.96,1.)*.30;emR=rm*(lc*lit*(.55+1.05*fract(rnd*7.3))+dayL*(1.-uNight)*${glassy?'.62':'1.'}+vec3(.012,.014,.022))*fr;vec4 op=opp(vDim.z>.5?vHW.z:vHW.x,vFac.y,normalize(vRay));oA=op.a*(1.-kF);emR=mix(emR,op.rgb*(.09+.80*fz)*1.35+emR*(1.-.09-.80*fz),oA);
+  vec3 dayL=kd>1.5?vec3(1.,.95,.86)*.50:vec3(.92,.96,1.)*.30;emR=rm*(lc*lit*(.55+1.05*fract(rnd*7.3))+dayL*(1.-uNight)*${glassy?'.62':'1.'}+vec3(.012,.014,.022))*fr;vec4 op=opp(vDim.z>.5?vHW.z:vHW.x,vFac.y,normalize(vRay));vec3 fc1=vec3(.62,.74,.88);
+#ifdef USE_FOG
+fc1=fogColor;
+#endif
+float rr=${glassy?'.30+.62*fz':'.10+.80*fz'};oA=1.-kF;emR=mix(emR,mix(cielV(vRay,vDim.z,fc1,(fract(rnd*vec3(17.3,31.7,47.9))-vec3(.5,.4,.5))*.022),op.rgb*1.25,op.a)*rr+emR*(1.-rr),oA);
   diffuseColor.rgb=mix(${glassy?'vec3(.25,.31,.36)':'vec3(.10,.115,.13)'},dF,kF);emR=mix(emR,emF,kF);rmT.g=mix(.07,rmT.g,kF);rmT.b=.95;}
 else{emR=emF;diffuseColor.rgb=dF;}
 ${glassy?`/* de loin, le jour : les vitres renvoient le ciel ; chaque tour a sa teinte (bleu, turquoise, bronze, argent) */
@@ -127,8 +134,7 @@ fcol=fogColor;
 #endif
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.062,.080)*tv,kF*wmk*.82*(1.-uNight));
 /* 3.8l : les tours de verre renvoient le vrai ciel et ses nuages, chaque vitre un peu de travers (avant : un grand pan blanc au soleil) */
-vec3 rv=normalize(vec3(vRay.xy,max(vRay.z,1e-3)));float fg=step(.1,fract(vDim.z)),sg=vDim.z>.5?fg*2.-1.:1.-fg*2.;vec3 r2=vDim.z>.5?vec3(sg*rv.z,abs(rv.y),rv.x):vec3(rv.x,abs(rv.y),sg*rv.z);r2=normalize(r2+(fract(rnd*vec3(17.3,31.7,47.9))-vec3(.5,.35,.5))*.055);
-vec3 sk=mix(fcol,fcol*vec3(.30,.52,.94),smoothstep(0.,.60,r2.y));vec2 cu=r2.xz/(1.+r2.y)*.5+.5;vec4 nu=mix(texture2D(uNA,cu),texture2D(uNB,cu),uNF);sk=sk*(1.-nu.a)+nu.rgb;
+vec3 sk=cielV(vRay,vDim.z,fcol,(fract(rnd*vec3(17.3,31.7,47.9))-vec3(.5,.35,.5))*.055);
 emR+=sk*tv*(.065+.35*pow(1.-c2,2.7)+.05*hh)*(.82+.30*so)*kF*(.24+.76*wmk)*(.95+.10*fract(rnd*5.9)-.30*step(.93,rnd))*(1.-uNight);}
 if(uNight>.01)emR+=uNight*kF*(1.-step(.5,vFac.z))*vec3(.115,.062,.026)*exp(-vFac.y*.016);/* la nuit : la lueur des rues monte au pied des tours */`:''}
 // usure des murs
