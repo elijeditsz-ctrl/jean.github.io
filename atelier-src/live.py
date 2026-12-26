@@ -2,6 +2,7 @@
 import asyncio,json,sys,os,time
 from playwright.async_api import async_playwright
 ARGS=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding','--js-flags=--max-old-space-size=4096']
+if os.environ.get('JSGC'): ARGS=ARGS[:-1]+['--js-flags=--max-old-space-size=4096 --expose-gc','--enable-precise-memory-info']  # mesure de la mémoire par module
 os.environ.setdefault('CHROMIUM_LAVAPIPE_THREADS','2')  # les deux cœurs pour le dessin
 PORT=int(os.environ.get('LVPORT','8790'));S={'logs':[],'pg':None,'b':None,'ctx':None,'p':None}
 async def load(ed,w=1280,h=720,mobile=False,url=None,extra='',d=1):
@@ -14,6 +15,8 @@ async def load(ed,w=1280,h=720,mobile=False,url=None,extra='',d=1):
     if os.path.exists(cf): init+="try{localStorage.setItem('tgvm_crea',%s)}catch(e){};"%json.dumps(open(cf).read().strip())
     await ctx.add_init_script(init);pg=await ctx.new_page();S['pg']=pg
     pg.on('console',lambda m:S['logs'].append(f'[{m.type}] {m.text}'[:600]));pg.on('pageerror',lambda e:S['logs'].append('PAGEERROR '+str(e)[:900]))
+    if os.environ.get('HSAMP'):
+        S['cdp']=await ctx.new_cdp_session(pg);await S['cdp'].send('HeapProfiler.enable');await S['cdp'].send('HeapProfiler.startSampling',{'samplingInterval':262144})
     t0=time.time();await pg.goto(url or f'http://localhost:{os.environ.get("SITEPORT","8772")}/{ed}/index.html',wait_until='load',timeout=600000)
     while time.time()-t0<600:
         if await pg.evaluate("()=>window.__err||null"): return 'INIT '+await pg.evaluate("()=>window.__err")
@@ -45,6 +48,14 @@ async def handle(r,w):
             elif c=='size': await pg.set_viewport_size({'width':q['w'],'height':q['h']});o='ok'
             elif c=='gc':
                 cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('HeapProfiler.collectGarbage');o=await cdp.send('Runtime.getHeapUsage');o={k:round(v/1e6) for k,v in o.items()};await cdp.detach()
+            elif c=='hs':
+                cd=S['cdp'];await cd.send('HeapProfiler.collectGarbage');P=(await cd.send('HeapProfiler.getSamplingProfile'))['profile'];A={}
+                def vis(n,ch):
+                    f=n['callFrame'];k=(f['functionName'] or '(anonyme)')+':'+str(f['lineNumber']+1);z=n.get('selfSize',0)
+                    if z:
+                        q0=A.setdefault(k,[0,{}]);q0[0]+=z;p=' < '.join(ch[-1:-4:-1]);q0[1][p]=q0[1].get(p,0)+z
+                    for x in n.get('children',[]): vis(x,ch+[k])
+                sys.setrecursionlimit(9000);vis(P['head'],[]);o=[[k,round(v[0]/1048576,1),[[p,round(z/1048576,1)] for p,z in sorted(v[1].items(),key=lambda e:-e[1])[:3]]] for k,v in sorted(A.items(),key=lambda e:-e[1][0])[:q.get('n',45)]]
             elif c=='heap':
                 cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.collectGarbage');chunks=[];cdp.on('HeapProfiler.addHeapSnapshotChunk',lambda e:chunks.append(e['chunk']));await cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False});open(q['path'],'w').write(''.join(chunks));await cdp.detach();o=q['path']
             elif c=='key': await pg.keyboard.press(q['k']);o='ok'

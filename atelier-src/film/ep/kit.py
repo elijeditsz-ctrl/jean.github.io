@@ -29,6 +29,6 @@ def page():
         if not os.path.exists(G+'video/serie/ep%02d.mp4'%n): continue
         r=REL.get('ep%02d'%n,{});b+=bloc('ep%d'%n,F.titre(n),desc(n),tags(n),('mini/yt/miniature-%02d.jpg'%n if os.path.exists(G+'mini/yt/miniature-%02d.jpg'%n) else 'mini/serie/ep%02d.webp'%n),[(x,r[k]) for x,k in (('Vidéo verticale (Short)','v'),('Vidéo normale','n'),('Miniature','m')) if r.get(k)] or [('Vidéo','video/serie/ep%02d.mp4'%n)])
     A=json.load(open(E+'yt/autres.json',encoding='utf-8')) if os.path.exists(E+'yt/autres.json') else []
-    if A: b+='<h2>Les villes et la nature</h2>'+''.join(bloc(a['id'],a['t'],a['d']+'\n\n▶ Pour essayer le jeu : '+F.LIEN+'\n#TGVM #jeuvideo #3D',F.BASE+', '+a['k'],a.get('img',''),[(x,(REL.get(a['id'],{}) or a).get(k)) for x,k in (('Télécharger la vidéo','n'),) if (REL.get(a['id'],{}) or a).get(k)]) for a in A)
+    if A: b+='<h2>Les villes et la nature</h2>'+''.join(bloc(a['id'],a['t'],a['d']+'\n\n▶ Pour essayer le jeu : '+F.LIEN+'\n#TGVM #jeuvideo #3D',F.BASE+', '+a['k'],a.get('img',''),[(x,(REL.get(a['id'],{}) or a).get(k)) for x,k in (('Vidéo verticale (Short)','v'),('Télécharger la vidéo','n')) if (REL.get(a['id'],{}) or a).get(k)]) for a in A)
     open(G+'youtube.html','w',encoding='utf-8').write(tete+css+js+'</head>'+b+'</main></body></html>');print('kit',len(b)//1024,'Ko')
 if __name__=='__main__': page()

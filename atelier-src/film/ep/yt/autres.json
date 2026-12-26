@@ -11,31 +11,34 @@
 {
 "id": "Valneige",
 "t": "Valneige, la ville de la neige | TGV M — Le Monde",
-"d": "Une grande ville au pied des montagnes du Nord, sous la neige. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Une grande ville au pied des montagnes du Nord, sous la neige. Son monument : Le Grand Flocon. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "neige, montagne",
-"img": "mini/Valneige-TGVM-3.7.webp",
-"nom": "Valneige"
+"img": "mini/villes/Valneige.webp",
+"nom": "Valneige",
+"n": "video/villes/Valneige.mp4"
 },
 {
 "id": "Port-Azur",
 "t": "Port-Azur, la grande ville au bord de l’eau | TGV M — Le Monde",
-"d": "La gare, la mairie, le coucher du soleil et la ville la nuit. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "La gare, la mairie, le coucher du soleil et la ville la nuit. Son monument : Le Phare d’Azur. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "port, mer",
-"img": "mini/Port-Azur-TGVM-3.7.webp",
-"nom": "Port-Azur"
+"img": "mini/villes/Port-Azur.webp",
+"nom": "Port-Azur",
+"n": "video/villes/Port-Azur.mp4"
 },
 {
 "id": "Tropica",
 "t": "Tropica, la ville sous les tropiques | TGV M — Le Monde",
-"d": "Des palmiers, des rues animées, la mairie et la nuit tropicale. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Des palmiers, des rues animées, la mairie et la nuit tropicale. Son monument : La Fleur de Tropica. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "tropiques, palmiers",
-"img": "mini/Tropica-TGVM-3.7.webp",
-"nom": "Tropica"
+"img": "mini/villes/Tropica.webp",
+"nom": "Tropica",
+"n": "video/villes/Tropica.mp4"
 },
 {
 "id": "Valmont",
 "t": "Valmont, la grande ville du pied des montagnes | TGV M — Le Monde",
-"d": "Le centre-ville, la mairie et la gare d’une ville entourée de forêts. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Le centre-ville, la mairie et la gare d’une ville entourée de forêts. Son monument : Le Belvédère des Cimes. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "montagne",
 "img": "mini/villes/Valmont.webp",
 "nom": "Valmont",
@@ -44,7 +47,7 @@
 {
 "id": "Bellerive",
 "t": "Bellerive, une ville au bord de l’eau | TGV M — Le Monde",
-"d": "Des avenues, une gare centrale et des quais : bienvenue à Bellerive. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des avenues, une gare centrale et des quais : bienvenue à Bellerive. Son monument : Le Grand Carillon. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "fleuve, ville",
 "img": "mini/villes/Bellerive.webp",
 "nom": "Bellerive",
@@ -53,7 +56,7 @@
 {
 "id": "Hautefort",
 "t": "Hautefort, la ville sur les hauteurs | TGV M — Le Monde",
-"d": "Des tours, une grande gare et des plateaux verts tout autour. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des tours, une grande gare et des plateaux verts tout autour. Son monument : Le Donjon de Hautefort. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "plateau, ville",
 "img": "mini/villes/Hautefort.webp",
 "nom": "Hautefort",
@@ -62,7 +65,7 @@
 {
 "id": "Sable-dOr",
 "t": "Sable-d’Or, une ville géante en plein désert | TGV M — Le Monde",
-"d": "Des tours au milieu des dunes, sous un soleil doré. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des tours au milieu des dunes, sous un soleil doré. Son monument : La Rose des Sables. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "désert, dunes",
 "img": "mini/villes/Sable-dOr.webp",
 "nom": "Sable-d’Or",
@@ -71,7 +74,7 @@
 {
 "id": "Savane-Royale",
 "t": "Savane-Royale, une ville au milieu de la savane | TGV M — Le Monde",
-"d": "Des girafes et des lions à quelques minutes des gratte-ciel. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des girafes et des lions à quelques minutes des gratte-ciel. Son monument : Le Baobab géant. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "savane, animaux",
 "img": "mini/villes/Savane-Royale.webp",
 "nom": "Savane-Royale",
@@ -80,7 +83,7 @@
 {
 "id": "Lagon-Bleu",
 "t": "Lagon-Bleu, une ville au bord du lagon | TGV M — Le Monde",
-"d": "Une eau turquoise, des plages et une ville entière à explorer. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Une eau turquoise, des plages et une ville entière à explorer. Son monument : La Grande Conque. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "lagon, plage",
 "img": "mini/villes/Lagon-Bleu.webp",
 "nom": "Lagon-Bleu",
@@ -89,7 +92,7 @@
 {
 "id": "Glacebourg",
 "t": "Glacebourg, une ville au pays du froid | TGV M — Le Monde",
-"d": "La capitale de la Norvalie, entre les glaciers et la neige. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "La capitale de la Norvalie, entre les glaciers et la neige. Son monument : Le Palais des Glaces. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "neige, glacier",
 "img": "mini/villes/Glacebourg.webp",
 "nom": "Glacebourg",
@@ -98,7 +101,7 @@
 {
 "id": "Port-Alize",
 "t": "Port-Alizé, une ville sur une île | TGV M — Le Monde",
-"d": "On y arrive en train, par un grand viaduc au-dessus de la mer. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "On y arrive en train, par un grand viaduc au-dessus de la mer. Son monument : Les Voiles des Alizés. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "île, viaduc, train",
 "img": "mini/villes/Port-Alize.webp",
 "nom": "Port-Alizé",
@@ -107,7 +110,7 @@
 {
 "id": "Porte-de-lOuest",
 "t": "Porte-de-l’Ouest, la porte des grandes prairies | TGV M — Le Monde",
-"d": "Une grande ville aux portes de l’Ouest, entre un lac et des ranchs. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Une grande ville aux portes de l’Ouest, entre un lac et des ranchs. Son monument : La Porte de l’Ouest. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "ouest, prairie",
 "img": "mini/villes/Porte-de-lOuest.webp",
 "nom": "Porte-de-l’Ouest",
@@ -116,7 +119,7 @@
 {
 "id": "Prairie-Royale",
 "t": "Prairie-Royale, une ville au milieu des prairies | TGV M — Le Monde",
-"d": "Des tours, des champs à perte de vue et des bisons tout près. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des tours, des champs à perte de vue et des bisons tout près. Son monument : Les Épis d’Or. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "prairie, bisons",
 "img": "mini/villes/Prairie-Royale.webp",
 "nom": "Prairie-Royale",
@@ -125,7 +128,7 @@
 {
 "id": "Port-Paletuvier",
 "t": "Port-Palétuvier, la ville de la mangrove | TGV M — Le Monde",
-"d": "Une ville tropicale, juste à côté des palétuviers et des pilotis. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Une ville tropicale, juste à côté des palétuviers et des pilotis. Son monument : Le Phare aux Racines. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "mangrove, tropiques",
 "img": "mini/villes/Port-Paletuvier.webp",
 "nom": "Port-Palétuvier",
@@ -134,7 +137,7 @@
 {
 "id": "Altavie",
 "t": "Altavie, une ville perchée dans les montagnes | TGV M — Le Monde",
-"d": "Des sommets tout autour et un train qui grimpe jusqu’au centre. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des sommets tout autour et un train qui grimpe jusqu’au centre. Son monument : La Tour de la Vie. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "montagne, train",
 "img": "mini/villes/Altavie.webp",
 "nom": "Altavie",
@@ -143,7 +146,7 @@
 {
 "id": "Equatoria",
 "t": "Équatoria, la ville où il pleut presque tous les jours | TGV M — Le Monde",
-"d": "Une grande ville entourée de forêt tropicale, près du centre spatial. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Une grande ville entourée de forêt tropicale, près du centre spatial. Son monument : Le Grand Astrolabe. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "jungle, pluie",
 "img": "mini/villes/Equatoria.webp",
 "nom": "Équatoria",
@@ -152,7 +155,7 @@
 {
 "id": "Fort-Ponant",
 "t": "Fort-Ponant, la capitale de la Ponantie | TGV M — Le Monde",
-"d": "Le grand pays de l’Ouest : des pampas sans fin et la Cordillère du Couchant. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Le grand pays de l’Ouest : des pampas sans fin et la Cordillère du Couchant. Son monument : Le Soleil du Ponant. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "pampa, cordillère",
 "img": "mini/villes/Fort-Ponant.webp",
 "nom": "Fort-Ponant",
@@ -161,7 +164,7 @@
 {
 "id": "Cap-Boreal",
 "t": "Cap-Boréal, la capitale de la Boréalie | TGV M — Le Monde",
-"d": "Le pays des glaces, des fjords et des aurores. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Le pays des glaces, des fjords et des aurores. Son monument : La Tour des Aurores. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "banquise, aurore boréale",
 "img": "mini/villes/Cap-Boreal.webp",
 "nom": "Cap-Boréal",
@@ -170,7 +173,7 @@
 {
 "id": "Port-Austral",
 "t": "Port-Austral, la capitale de la Méridia | TGV M — Le Monde",
-"d": "Le grand Sud, avec la plus grande forêt du monde du jeu. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Le grand Sud, avec la plus grande forêt du monde du jeu. Son monument : La Queue de la Baleine. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "jungle, grand sud",
 "img": "mini/villes/Port-Austral.webp",
 "nom": "Port-Austral",
@@ -179,7 +182,7 @@
 {
 "id": "Port-Levant",
 "t": "Port-Levant, une ville sur une île volcanique | TGV M — Le Monde",
-"d": "La capitale de la Lévanie, au bout du plus long viaduc du jeu. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "La capitale de la Lévanie, au bout du plus long viaduc du jeu. Son monument : La Pagode du Levant. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "volcan, île, viaduc",
 "img": "mini/villes/Port-Levant.webp",
 "nom": "Port-Levant",

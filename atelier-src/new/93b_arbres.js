@@ -78,7 +78,14 @@ const XTREE=(()=>{const T=THREE,TAU=Math.PI*2;
     fougere:{b:'brun',t:'fern',k:.62,f:s=>palm({H:1.75,bend:.12,r0:.07,n:17,el0:.95,el1:.1,L:1.25,g:.55,w:.2,fold:.25},s),c:['#ffffff','#eaf6d0'],far:'#7fa858'},
     banane:{b:'vert',t:'banane',f:s=>palm({H:1.15,bend:.05,r0:.12,n:10,el0:1.25,el1:.35,L:1.25,g:.7,w:.2,fold:.3},s),c:['#ffffff','#f4ffd4'],far:'#dce8a0'},
     paletuvier:{b:'mang',t:'paletuvier',f:paletuvier,c:['#ffffff','#e6f2d0','#f8f2c6'],far:'#5f8a42'},
-    bambou:{b:'vert',t:'bambou',f:bambou,c:['#ffffff','#f8f8c8'],far:'#b8c870'}};
+    bambou:{b:'vert',t:'bambou',f:bambou,c:['#ffffff','#f8f8c8'],far:'#b8c870'},
+    /* 3.8r : arbres d'avenue, élagués comme en ville : tronc haut, couronne plus étroite. On passe dessous et on voit les vitrines */
+    chene_v:{b:'brun',t:'chene',f:s=>broad({th:1.55,r0:.108,b0:.68,nb:8,up:.6,len:.85,cy:2.16,e:[.93,.80],n:86,cs:.64},s),c:['#ffffff','#eef2d8','#e2ecc8','#fff3d6'],far:'#aebb82'},
+    hetre_v:{b:'gris',t:'hetre',f:s=>broad({th:1.65,r0:.092,b0:.62,nb:9,up:.8,len:.82,cy:2.34,e:[.78,.98],n:86,cs:.58},s),c:['#ffffff','#f2f7d8','#e6f0cc'],far:'#b9c98a'},
+    erable_v:{b:'gris',t:'erable',f:s=>broad({th:1.55,r0:.092,b0:.66,nb:8,up:.75,len:.85,cy:2.18,e:[.85,.84],n:84,cs:.6},s),c:['#ffffff','#ffe2b8','#ffd0c0','#ffeec0'],far:'#d08a4a'},
+    manguier_v:{b:'brun',t:'mangue',f:s=>broad({th:1.55,r0:.115,b0:.70,nb:9,up:.55,len:.85,cy:2.10,e:[.98,.80],n:94,cs:.68},s),c:['#ffffff','#e6eed0','#ffe9cc'],far:'#6f8a4a'},
+    flamboyant_v:{b:'gris',t:'flamb',f:s=>broad({th:1.32,r0:.10,b0:.76,nb:7,up:.62,len:1.0,cy:2.0,e:[1.2,.45],n:84,cs:.64},s),c:['#ffffff','#fff0d8','#ffdccc'],far:'#d0623a'},
+    sapinN_v:{b:'brun',t:'sapinN',f:s=>conif({H:3.5,r0:.075,y0:1.28,dr:.34,w:.42,pf:f=>Math.pow(1-f,.8)*.60+.05},s),c:['#ffffff','#f0f4fa'],far:'#ffffff'}};
   /* ---------- matières : feuilles traversées par la lumière, vent, écorce ---------- */
   const SU=LEAFU,A0=new T.Color(.40,.47,.52),A1=new T.Color(.030,.042,.070);
   const lmat=k=>leafMat(tex(k),{vertexColors:true},'{float hh=max(0.,position.y-.4);float s=sin(uTime*1.15+ip.x*.021+ip.z*.017);float q=sin(uTime*4.3+position.x*9.+position.z*7.+ip.x);transformed.x+=(s*.020*hh+q*.008)*(.5+hh*.4);transformed.z+=(s*.014*hh+cos(uTime*3.7+position.x*8.)*.007);transformed.y+=q*.005;}',TS);
@@ -89,9 +96,9 @@ const XTREE=(()=>{const T=THREE,TAU=Math.PI*2;
   /* ---------- quelle espèce pousse ici ---------- */
   const PK=(L,h)=>{let s=0;for(const q of L)s+=q[1];h*=s;for(const q of L)if((h-=q[1])<=0)return q[0];return L[0][0]};
   function species(t){const h=ihash(t.x|0,t.y|0,77),ty=t.type;if(ty==='banana')return'banane';if(ty==='orch')return'fruitier';if(ty==='acacia')return'acacia';if(ty==='baobab')return'baobab';let b='plaine',py='home';try{b=XPAYS.bio(t.x,t.y);py=XPAYSV.at(t.x,t.y)}catch(e){}
-    if(ty==='palm')return b==='desert'?'dattier':'cocotier';if(ty==='spine')return h<.86?'sapinN':'bouleau';const z=vnoise(t.x*.00085+13,t.y*.00085-7);
-    if(b==='tropique'){if(t.street)return h<.5?'cocotier':h<.8?'flamboyant':'manguier';if(py==='equ'||py==='mer'||z>.6)return PK([['fromager',.2],['fougere',.26],['bambou',.2],['manguier',.2],['cocotier',.06],['flamboyant',.08]],h);return PK([['manguier',.3],['flamboyant',.2],['cocotier',.16],['bambou',.14],['fromager',.1],['fougere',.1]],h)}
-    if(b==='savane')return h<.75?'acacia':'baobab';if(b==='desert')return h<.6?'dattier':'acacia';if(t.street)return z<.4?'hetre':z<.6?'erable':'chene';
+    if(ty==='palm')return b==='desert'?'dattier':'cocotier';if(ty==='spine')return t.street?(h<.6?'sapinN_v':'bouleau'):h<.86?'sapinN':'bouleau';const z=vnoise(t.x*.00085+13,t.y*.00085-7);
+    if(b==='tropique'){if(t.street)return h<.5?'cocotier':h<.8?'flamboyant_v':'manguier_v';if(py==='equ'||py==='mer'||z>.6)return PK([['fromager',.2],['fougere',.26],['bambou',.2],['manguier',.2],['cocotier',.06],['flamboyant',.08]],h);return PK([['manguier',.3],['flamboyant',.2],['cocotier',.16],['bambou',.14],['fromager',.1],['fougere',.1]],h)}
+    if(b==='savane')return h<.75?'acacia':t.street?'flamboyant_v':'baobab';if(b==='desert')return h<.6?'dattier':'acacia';if(t.street)return z<.4?'hetre_v':z<.6?'erable_v':'chene_v';
     if(ty==='pine'||b==='montagne'||py==='alt')return py==='alt'?PK([['meleze',.55],['sapin',.25],['pin',.2]],h):z<.42?PK([['sapin',.7],['pin',.2],['bouleau',.1]],h):PK([['pin',.55],['sapin',.25],['meleze',.2]],h);
     let wet=false;for(let k=0;k<4&&!wet;k++){const a=k*1.57;wet=isWater(t.x+Math.cos(a)*70,t.y+Math.sin(a)*70)}if(wet&&h<.6)return'saule';
     if(z<.36)return PK([['chene',.5],['hetre',.35],['bouleau',.15]],h);if(z<.5)return PK([['hetre',.45],['chene',.2],['peuplier',.2],['bouleau',.15]],h);if(z<.62)return PK([['erable',.5],['chene',.25],['bouleau',.25]],h);return PK([['peuplier',.34],['chene',.33],['hetre',.23],['erable',.1]],h)}

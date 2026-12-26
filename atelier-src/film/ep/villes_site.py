@@ -24,8 +24,12 @@ def page():
     A=json.load(open(E+'yt/autres.json',encoding='utf-8'));D={a['id']:a for a in A};L=[c for c in [0,1,2,3,4,5,6,7,8]+list(range(9,21)) if os.path.exists(G+'video/villes/%s.mp4'%V.slug(V.NOMS[c]))]
     if not L: return
     h='<!--VILLES--><h2 id="villes">Les grandes villes <span class="muted">(%d film%s de 30 secondes)</span></h2><div class="vids">'%(len(L),'s' if len(L)>1 else '')
+    if os.path.exists(G+'video/Vingt-monuments-geants.mp4'): h+='<figure class="card"><video controls preload="none" poster="mini/Vingt-monuments-geants.webp" src="video/Vingt-monuments-geants.mp4"></video><figcaption><b>20 monuments géants</b> · Un par grande ville, en 52 secondes. Lequel préfères-tu ?</figcaption></figure>'
     for c in L:
         s=V.slug(V.NOMS[c]);a=D.get(s);d=(a['d'].split(' Images de mon jeu')[0] if a else V.SUB.get(V.NOMS[c],[''])[0])
+        mo='Son monument : %s.'%V.MONU[c] if c in V.MONU else ''
+        if mo and mo not in d: d=d.rstrip()+' '+mo
+        if a and mo and mo not in a['d']: a['d']=a['d'].replace(' Images de mon jeu',' '+mo+' Images de mon jeu',1) if ' Images de mon jeu' in a['d'] else a['d'].rstrip()+' '+mo
         h+='<figure class="card"><video controls preload="none" poster="mini/villes/%s.webp" src="video/villes/%s.mp4"></video><figcaption><b>%s</b> · %s</figcaption></figure>'%(s,s,V.NOMS[c],d)
         if a: a['img']='mini/villes/%s.webp'%s;a['n']='video/villes/%s.mp4'%s;a['d']=a['d'].replace('(version 3.7)','(version 3.8)')
     h+='</div><!--/VILLES-->';p=G+'index.html';t=open(p,encoding='utf-8').read();t=re.sub(r'<!--VILLES-->.*?<!--/VILLES-->','',t,flags=re.S);m='<h2>Vidéos</h2>';assert t.count(m)==1;t=t.replace(m,h+m.replace('Vidéos','Vidéos plus anciennes et nature') if False else h+m)

@@ -21,10 +21,10 @@ def film(ci,ordre,durees,sortie=None):
     tot=t+X;mo=ordre[0]=='monu';T0=titre(n,SUB.get(n,['',''])[0],H-400 if mo else None);MO=bande(MONU[ci]) if mo else None;BA=[bande(EXTRA[ci][1]) if q=='x' else bande(LAB[q]) if LAB[q] else None for q in ordre];o=sortie or E+'out/villes/%s-TGVM-3.8.mp4'%slug(n);os.makedirs(os.path.dirname(o),exist_ok=True);wv=o+'.wav'
     subprocess.run([sys.executable,B+'son2.py','%.2f'%tot,SUB.get(n,['','ville'])[1],wv],check=True,cwd=B,stdout=subprocess.DEVNULL)
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r',str(FPS),'-i','-','-i',wv,'-map','0:v','-map','1:a','-c:v','libx264','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-g','60','-c:a','aac','-b:a','160k','-ar','48000','-ac','2','-movflags','+faststart','-t','%.3f'%tot,o],stdin=subprocess.PIPE)
-    CL=np.array([min(255,int(255*(x/255.)**(1/1.36)*1.04)) for x in range(256)],np.uint8)   # la nuit : un peu plus claire à l'écran
+    CL=np.array([min(255,int(255*(x/255.)**(1/1.36)*1.04)) for x in range(256)],np.uint8);CS=np.array([min(255,int(255*(x/255.)**(1/1.22)*1.03)) for x in range(256)],np.uint8)   # la nuit : un peu plus claire à l'écran
     def halo(a):   # lueur des lumières (teintes chaudes seulement, pas la neige) : calculée au quart de la taille
         g=cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA);m=cv2.convertScaleAbs(cv2.subtract(g[:,:,2],g[:,:,0]),alpha=6);g=cv2.multiply(cv2.subtract(g,(46,46,46,0)),cv2.merge([m,m,m]),scale=1/255.);g=cv2.addWeighted(cv2.GaussianBlur(g,(0,0),2.2),1.1,cv2.GaussianBlur(g,(0,0),11),1.5,0);return cv2.add(a,cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR))
-    def plan(i,u): s=S[i];r=plein(s.get(min(s.dur,u*min(1.,s.dur/durees[i]))));return halo(cv2.LUT(r,CL)) if ordre[i]=='nuit' or (ordre[i]=='monu' and ci in (5,10,18)) else r
+    def plan(i,u): s=S[i];r=plein(s.get(min(s.dur,u*min(1.,s.dur/durees[i]))));return halo(cv2.LUT(r,CL)) if ordre[i]=='nuit' or (ordre[i]=='monu' and ci==18) else cv2.LUT(r,CS) if ordre[i]=='monu' and ci in (5,10) else r
     for k in range(int(tot*FPS)):
         t=k/FPS;i=max(0,sum(a<=t for a in st)-1);u=t-st[i];fr=plan(i,u)
         fr=cv2.addWeighted(plan(i-1,t-st[i-1]),1-ez(u/X),fr,ez(u/X),0) if i and u<X else fr.copy()
