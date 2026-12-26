@@ -60,6 +60,14 @@ async def handle(r,w):
                 cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.collectGarbage');chunks=[];cdp.on('HeapProfiler.addHeapSnapshotChunk',lambda e:chunks.append(e['chunk']));await cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False});open(q['path'],'w').write(''.join(chunks));await cdp.detach();o=q['path']
             elif c=='key': await pg.keyboard.press(q['k']);o='ok'
             elif c=='logs': o=[l for l in S['logs'] if 'ERR_TUNNEL' not in l and 'net::' not in l and 'GPU stall' not in l][-q.get('n',30):]
+            elif c=='pile0':
+                S['dbg']=await S['ctx'].new_cdp_session(pg);S['pz']=[];S['dbg'].on('Debugger.paused',lambda e:S['pz'].append(e));await S['dbg'].send('Debugger.enable');o='prêt'
+            elif c=='pile':
+                # où en est la page en ce moment (même si elle calcule sans fin) ; appeler pile0 avant
+                S['pz'].clear();t=asyncio.ensure_future(S['dbg'].send('Debugger.pause'));o=['pas de réponse']
+                for _ in range(100):
+                    await asyncio.sleep(.1)
+                    if S['pz']: o=[f['functionName']+':'+str(f['location']['lineNumber']+1)+':'+str(f['location'].get('columnNumber',0)) for f in S['pz'][-1]['callFrames'][:25]];await S['dbg'].send('Debugger.resume');break
             elif c=='prof':
                 cdp=await S['ctx'].new_cdp_session(pg);await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{'interval':400});await cdp.send('Profiler.start');t0=time.time();r1=await pg.evaluate("async c=>{const r=await __tg.ev(c);return r===undefined?null:String(r)}",q['code']);T=time.time()-t0;P=(await cdp.send('Profiler.stop'))['profile'];await cdp.detach()
                 N={n['id']:n for n in P['nodes']};par={k:n['id'] for n in P['nodes'] for k in n.get('children',[])};se={}

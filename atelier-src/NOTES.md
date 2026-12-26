@@ -209,6 +209,15 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - L'édition ULTIME lisait `dayK`, qui n'existait pas : ses finitions (heure dorée) ne tournaient jamais. C'est `DAY.dayK`.
 - Zone d'échange : après un redémarrage de la machine, `swapon /swapf`.
 
+### Fluidité (3.8s) — mêmes images, beaucoup moins de travail (mesures sur le banc, rue de Port-Azur)
+- **Lampes** (`new/early/00r_lampes`, `XLUM`) : 25 lampes ponctuelles étaient calculées pour chaque point de l'image, dont une par hôtel du monde, éteintes ou à 100 km. Seules les `XLUM.K` plus utiles restent (3 ; 5 en ULTIME), complétées par des lampes éteintes : leur nombre ne change jamais, donc aucun programme n'est refait. Toute nouvelle `THREE.PointLight` est prise en compte toute seule.
+- **Tri du monde** (`new/98g4_tri.js`, `XTRI`) : `scene.children` est remplacé, le temps du dessin, par les objets utiles (≈ 800 sur 17 200). Une bulle par objet immobile, revue chaque seconde ; ce qui bouge ou change est toujours gardé. Contrôle : `tests/vues/tri.py` et `tests/vues/special.py plan1,plan2…` (image avec et sans tri, écart attendu : 0 pixel). `XTRI.on=false` pour comparer, `XT.sansTri` pour couper.
+- **Envois** (`new/early/00s_envois`, crochet `__IR`) : pour les objets répétés, seuls les exemplaires montrés sont envoyés : 4 080 Ko → 263 Ko par image. Contrôle : `tests/vues/envois_egalite.py`, `tests/live/envois.js`.
+- **Programmes** (`new/99y1_sans_a_coup.js`, `XPRE`, crochets `LIB2` de `build.py`) : préparés en parallèle derrière l'écran de chargement, puis au calme pendant le jeu ; un petit objet nouveau attend son programme, un grand jamais. Il faut l'extension `KHR_parallel_shader_compile` : elle n'existe pas sur le banc, on l'imite avec `EXTRA='window.__PRFAUX=400;' bash film/relance.sh`. Page d'essai seule : `tests/programmes/`. Interrupteur : `?sync`.
+- **Ombres de contact** (`new/98g2_ombres_contact.js`, `XAO`, qualités Ultra et plus) : la seconde passe ne refait plus les ombres du soleil et s'arrête à 1 100 u.
+- `build.py` : `LIB` à `LIB4` = retouches de la bibliothèque 3D, posées une seule fois dans chaque page.
+- Calcul du dessin : 37 → 21 ms par image ; logique du jeu : 13,5 → 12,7 ms. Leçon : chercher d'abord ce qui est fait pour rien (`tests/vues/profil.py dessin|jeu`).
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).

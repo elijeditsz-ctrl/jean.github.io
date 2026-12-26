@@ -18,5 +18,5 @@ const XTROT=(()=>{const RW=6.5,LT=5;let der=null;
   XT.sol=(prev=>(x,y,h)=>{const p=prev?prev(x,y,h):null;if(p!=null)return p;const r=haut(x,y);if(r==null||ME._d.deckAt(x,y,h)!=null)return null;const g=gH(x,y);if(g>r||g<SEA_LEVEL+.25)return null;
     return r})(XT.sol);
   /* le corps monte et descend la marche en douceur (le sol, lui, garde sa vraie hauteur) */
-  let hs=null;function lisse(h,dt){if(hs==null||Math.abs(h-hs)>.75)hs=h;else hs+=(h-hs)*Math.min(1,dt*15);return hs}
+  let hs=null;function lisse(h,dt){if(!Number.isFinite(h))/* 3.8t : une hauteur inconnue pendant une image ne doit jamais rester collée au personnage */h=Number.isFinite(hs)?hs:0;if(!(Math.abs(h-hs)<=.75))hs=h;else hs+=(h-hs)*Math.min(1,(dt||0)*15);return hs}
   return{haut,ville,lisse}})();

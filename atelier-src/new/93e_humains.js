@@ -297,13 +297,24 @@ const XHUM=(()=>{const T=THREE,D=ME._d,HI=!!XED.detail,LOW=(MOBILE||XED.k==='mob
     let q=p.sub;if(!q){q=p.sub=Object.create(p);q.C=null;q.top='tshirt';q.bot='pantalon';q.shoe='basket';q.hair=p.hair==='chauve'?'chauve':p.sx?'long':'court';q.beard=null;q.hat=null;q.x=null;q.apron=null}for(const l of[2,1,0])if(R.add(q,M.elements,A,l)){C.n[l]++;return true}return false}
   /* ---------- personnages nommés, commerçants, voyageurs assis, famille… ---------- */
   const HALL=D.HALL||[];let gi=0;
-  const hide=G=>{const u=G.userData;if(u.nh)return;u.nh=1;for(const m of u.ms)if(m.layers.mask!==0){m.userData.nhL=m.layers.mask;m.layers.mask=0}},show=G=>{const u=G.userData;if(!u.nh)return;u.nh=0;for(const m of u.ms)if(m.userData.nhL){m.layers.mask=m.userData.nhL;delete m.userData.nhL}};
+  /* 3.8s : corps léger. L'ancien corps (25 formes, 30 ms de calcul par personne) n'était plus montré, mais il était encore fabriqué : entrer dans un magasin
+     figeait le jeu. On ne garde que l'articulation, le corps moderne s'en sert ; l'ancien n'est fabriqué que si on coupe les corps modernes (u.fab). */
+  const PXG=new T.BoxGeometry(2.8,4.8,2.8).translate(0,2.4,0),PXM=new T.MeshBasicMaterial({visible:false}),FL=(LOW?300:560)*XED.far;
+  function leger(o,HU,HA,plein){const G=new T.Group(),st=!!o.seat,JT=!!o.joints&&!st,legs=[],arms=[],knees=[],elbows=[];
+    for(const s of[-1,1]){const P=new T.Group();P.position.set(0,1.95,s*(o.female?.255:.23));G.add(P);legs.push(P);if(JT){const K=new T.Group();K.position.set(0,-1,0);P.add(K);knees.push(K)}}
+    for(const s of[-1,1]){const P=new T.Group();P.position.set(0,3.42,s*(o.female?.52:.57));P.rotation.x=s*.07;G.add(P);arms.push(P);if(JT){const E=new T.Group();E.position.set(0,-1.05,0);P.add(E);elbows.push(E)}}
+    const glasses=new T.Group();glasses.visible=!!o.glasses;glasses.userData.lodSkip=1;G.add(glasses);G.scale.setScalar(o.scale||.95);const u=G.userData={legs,arms,tm:null,tm2:null,glasses,ph:0,o,ms:[]};
+    if(o.face||JT){const mo=new T.Object3D(),li=new T.Object3D();mo.position.set(.372,3.962,0);mo.scale.y=.06;mo.visible=li.visible=false;mo.userData.lodSkip=li.userData.lodSkip=1;G.add(mo,li);u.mouth=mo;u.lids=li}if(JT){u.knees=knees;u.elbows=elbows}
+    const px=new T.Mesh(PXG,PXM);G.add(px);u.proxy=px;HU.push(G);HA.push(G);
+    u.fab=()=>{u.fab=null;try{const N=plein(Object.assign({},o,{plein:1})),v=N.userData;for(const L of[HU,HA]){const i=L.indexOf(N);if(i>=0)L.splice(i,1)}const vers=(a,b)=>{if(a&&b)for(const c of[...a.children])if(c.isMesh){a.remove(c);b.add(c)}};for(const k of['legs','arms','knees','elbows'])if(v[k])v[k].forEach((q,i)=>vers(q,u[k]&&u[k][i]));vers(v.glasses,u.glasses);for(const c of[...N.children])if(c.isMesh&&c!==v.proxy&&c!==v.mouth&&c!==v.lids){N.remove(c);G.add(c)}
+      u.tm=v.tm;u.tm2=v.tm2;u.ms=v.ms.filter(m=>m!==v.mouth&&m!==v.lids);u.nh=0}catch(e){XERR('corps',e)}};return G}
+  const hide=G=>{const u=G.userData;if(u.nh)return;u.nh=1;for(const m of u.ms)if(m.layers.mask!==0){m.userData.nhL=m.layers.mask;m.layers.mask=0}},show=G=>{const u=G.userData;if(u.fab&&!C.on&&!av(G))u.fab();if(!u.nh)return;u.nh=0;for(const m of u.ms)if(m.userData.nhL){m.layers.mask=m.userData.nhL;delete m.userData.nhL}};
   const shown=G=>{let o=G;while(o){if(o.visible===false)return false;if(o===scene)return true;o=o.parent}return false};
   const av=G=>typeof AVATAR!=='undefined'&&AVATAR.C&&AVATAR.C.on&&AVATAR.P&&(G===D.ME3||AVATAR.INST.has(G));
   function groupes(dt){const c=camera.position,me=D.ME3;let hx=c.x,hy=c.y,hz=c.z;if(me&&me.visible&&shown(me)){me.updateWorldMatrix(true,false);PP.setFromMatrixPosition(me.matrixWorld);hx=PP.x;hy=PP.y+4;hz=PP.z}C.g=0;
     for(let i=0;i<HALL.length;i++){const G=HALL[i],u=G.userData;if(!u.o||!u.ms)continue;if(!C.on||av(G)){show(G);continue}if(!shown(G))continue;
-      const e=G.matrixWorld.elements;let dx=e[12]-c.x,dy=e[13]-c.y,dz=e[14]-c.z,d2=dx*dx+dy*dy+dz*dz;if(d2>FR*FR*1.7){show(G);continue}
-      G.updateWorldMatrix(true,false);dx=e[12]-c.x;dy=e[13]-c.y;dz=e[14]-c.z;d2=dx*dx+dy*dy+dz*dz;if(d2>FR*FR){show(G);continue}
+      const e=G.matrixWorld.elements;let dx=e[12]-c.x,dy=e[13]-c.y,dz=e[14]-c.z,d2=dx*dx+dy*dy+dz*dz,FM=u.fab?FL*FL:FR*FR;if(d2>FM*1.7){show(G);continue}
+      G.updateWorldMatrix(true,false);dx=e[12]-c.x;dy=e[13]-c.y;dz=e[14]-c.z;d2=dx*dx+dy*dy+dz*dz;if(d2>FM){show(G);continue}
       if(u.oN!==u.o){u.oN=u.o;u.p=HUMR.look(deO(u.o,G));u.p.seed=((hs(G.uuid)%9973)/9973)}
       const p=u.p,sd=p.seed,o=u.o,seat=!!o.seat,nk=NR*NR*(u.lk||1);let lod=d2<nk?0:d2<MR*MR?1:2;
       const lg=u.legs,ar=u.arms,kn=u.knees,el=u.elbows,a=A[0],b=A[1];for(let k=0;k<2;k++){a[k]=lg[k]?lg[k].rotation.z:0;a[k+2]=kn&&kn[k]?kn[k].rotation.z:0;const r=ar[k]?ar[k].rotation.z:0;if(seat){a[k]+=1.6+(u.bas?.10:0);a[k+2]-=1.6-(u.bas?.86:0);if(!el){b[k]=r*.62;b[k+2]=.35+r*.55}else{b[k]=r;b[k+2]=el[k].rotation.z}}else{b[k]=r;b[k+2]=el&&el[k]?el[k].rotation.z:.16+Math.abs(r)*.25}A[2][k]=ar[k]?ar[k].rotation.x+(k?-.07:.07)+(k?.05:-.05):0}
@@ -318,7 +329,7 @@ const XHUM=(()=>{const T=THREE,D=ME._d,HI=!!XED.detail,LOW=(MOBILE||XED.k==='mob
       if(BR&&BR.o&&typeof XBOI!=='undefined')XBOI.main(M,A,BR.k,p.sx,BR);let ok=false;for(;lod<3;lod++)if(R.add(p,M.elements,A,lod)){ok=true;C.n[lod]++;break}if(ok){C.g++;hide(G)}else show(G)}}
   /* ---------- branchement sur la boucle du jeu ---------- */
   let last=performance.now(),open=false;
-  const api={plus:[],C,R,draw,rnd,deO,NR,MR,FR,A,HALL,begin(){if(!C.on)return;const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;api.dt=dt;tt+=dt;BUD=tt<20?16:7;R.begin(BUD);C.n[0]=C.n[1]=C.n[2]=0;open=true},
+  const api={leger,plus:[],C,R,draw,rnd,deO,NR,MR,FR,A,HALL,begin(){if(!C.on)return;const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;api.dt=dt;tt+=dt;BUD=tt<20?16:7;R.begin(BUD);C.n[0]=C.n[1]=C.n[2]=0;open=true},
     end(){if(!open){if(C.on)api.begin();else{for(const G of HALL)if(G.userData.ms)show(G);R.hide();return}}try{groupes(api.dt||.016);for(const f of api.plus)f(R,A,setHip)}catch(e){if(!C.err){C.err=String(e&&e.stack||e);XERR('habitants',e)}}R.end();open=false},
     set(v){C.on=v;if(!v){for(const G of HALL)if(G.userData.ms)show(G);R.hide()}},t:()=>tt};
   HUMX=api;XT.postDay=XT.postDay||[];XT.postDay.push(()=>api.end());for(const k in DM)DM[k].visible=false;
