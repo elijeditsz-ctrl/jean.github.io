@@ -854,4 +854,7 @@ PATCHES=[
 ('if(nd<D[f.id]){D[f.id]=nd;PR[f.id]=i;push(nd,f.id)}}}\n    if(end<0)return null;const L=[];','if(nd<D[f.id]){D[f.id]=nd;PR[f.id]=i;push(nd,f.id,f.b)}}}\n    if(end<0)return null;const L=[];'),
 # 3.8t : jamais de vitesse invalide dans la marche
 ('  function animJoints(G,dt,speed){const u=G.userData;u.ph+=dt*','  function animJoints(G,dt,speed){const u=G.userData;if(!(speed>=0))speed=0;u.ph+=dt*'),
+# 3.8v : plus jamais d'écran noir après une erreur de dessin
+('composer.render()}\n  else renderer.render(scene,camera)}',"composer.render()}\n  else{/* 3.8v : toujours vers l'écran, jamais vers une image cachée restée branchée */if(renderer.getRenderTarget())renderer.setRenderTarget(null);renderer.render(scene,camera)}}"),
+('function XFRAME(now){try{frame(now)}catch(e){xfErr++;','function XFRAME(now){try{frame(now)}catch(e){xfErr++;try{renderer.setRenderTarget(null)}catch(_){}'),
 ]

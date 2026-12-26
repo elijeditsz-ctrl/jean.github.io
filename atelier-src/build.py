@@ -45,6 +45,10 @@ LIB2=[("a.linkProgram(x),t.debug.checkShaderErrors){","a.linkProgram(x),t.debug.
 ("}else o.uniforms=et.getUniforms(t),t.onBuild(o,f),t.onBeforeCompile(o,f),h=et.acquireProgram(o,l),c.set(l,h),i.uniforms=o.uniforms;const u=i.uniforms;","}else{if(PR&&!PR.place(e.__om?null:n))return null;o.uniforms=et.getUniforms(t),t.onBuild(o,f),t.onBeforeCompile(o,f),f.__asy=PR?1:0;try{h=et.acquireProgram(o,l)}finally{f.__asy=0}c.set(l,h),i.uniforms=o.uniforms}if(PR&&!PR.pret(h,e.__om?null:n))return null;const u=i.uniforms;"),
 ("let p=c.currentProgram;!0===u&&(p=Pt(n,e,i));","let p=c.currentProgram;if(!0===u&&(p=Pt(n,e,i),null===p))return c.__version=-1,null;"),
 ("this.renderBufferDirect=function(t,e,n,i,r,s){null===e&&(e=k);const a=r.isMesh&&r.matrixWorld.determinant()<0,o=It(t,e,i,r);q.setMaterial(i,a);","this.renderBufferDirect=function(t,e,n,i,r,s){null===e&&(e=this.__om||k);const a=r.isMesh&&r.matrixWorld.determinant()<0,o=It(t,e,i,r);if(null===o)return;q.setMaterial(i,a);")]
+# 3.8v : une même matière peut servir à des objets répétés avec et sans couleurs propres : il faut alors deux programmes.
+# Sans cela, le moteur prenait le premier venu : couleurs perdues, ou erreur en plein dessin (et écran noir en qualité basse).
+LIB5=[("n.outputEncoding=e.outputEncoding,n.instancing=e.instancing,","n.outputEncoding=e.outputEncoding,n.instancing=e.instancing,n.icol=e.instancingColor,"),
+("c.outputEncoding!==a||i.isInstancedMesh&&!1===c.instancing?u=!0:","c.outputEncoding!==a||i.isInstancedMesh&&(!1===c.instancing||c.icol!==(null!==i.instanceColor)&&!n.isMeshDepthMaterial&&!n.isMeshDistanceMaterial)?u=!0:")]
 def lib(h,ed):
     h=h.replace('null===e&&(e=f.__om||k)','null===e&&(e=this.__om||k)') # f est redéfini plus loin dans cette fonction
     if 'c.io!==r' not in h:
@@ -53,6 +57,10 @@ def lib(h,ed):
             h=h.replace(o,n)
     if 'globalThis.__IR&&' not in h[:700000]:
         for o,n in LIB4:
+            if h.count(o)!=1: print('BIBLIOTHÈQUE',ed,h.count(o),o[:80]);sys.exit(1)
+            h=h.replace(o,n)
+    if 'n.icol=e.instancingColor' not in h:
+        for o,n in LIB5:
             if h.count(o)!=1: print('BIBLIOTHÈQUE',ed,h.count(o),o[:80]);sys.exit(1)
             h=h.replace(o,n)
     if 'PR.place(' not in h:
