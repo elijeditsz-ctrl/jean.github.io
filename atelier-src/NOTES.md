@@ -173,6 +173,16 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - Roche (`override/11_r_terrain.js`) : troisième échelle de roche `kC` (grandes fractures), relief visible jusqu'à 6 500 u (`xBuB`, `xBkB`), roche moins claire, alpages verts sur les pentes douces.
 - Essai du terrain hors du jeu : `/tmp/monde/fab.py` puis `node carte.js` (les modules 00 à 08 tournent seuls dans node ; `MONDE.ev('…')` lit n'importe quelle variable).
 
+## Étape 36 (25 décembre, caches 3.8m à 3.8o) — ciel, électricité, rues, affiches
+- `new/98c_ciel.js`, `XCIEL.NU` : nuages en volume. Une carte du ciel (projection stéréographique, 1536²) est peinte morceau par morceau, trois images se relaient en fondu ; `uNA`, `uNB`, `uNF` sont partagés avec les façades (`FACU`, reflet `cielV` dans 15a), la mer (99c) et les cascades (99a). Rien à recalculer ailleurs : lire ces trois valeurs.
+- `new/99b2_electricite.js` (`XELEC`) : centrale de Valmont, 8 postes, 6 lignes, 490 pylônes, câbles tendus. `new/99b1_barrage.js` : voir étape 35.
+- Bois lointains : images des arbres (`bbTex`, `bbMat`) refaites dans `patches.py`, acacias et baobabs lointains (`fk` dans 93b).
+- `new/93d2_lampadaires.js` (`XLAMP`) : lampadaires détaillés près du joueur (deux styles selon la ville), modèle simple au loin (`override/15_r_traffic.js`). Le modèle détaillé se pose à y = 0.
+- `override/15_r_traffic.js` : feux tricolores (mât, boîtier, casquettes, répétiteur pour piétons). **Leçon** : dans three r128, un objet répété doit avoir ses couleurs (`instanceColor`) *avant* sa première image, sinon il reste blanc pour toujours. Contrôle : `/tmp/coul5.py` (liste ceux dont la couleur est ignorée).
+- `new/early/15c_affiches@16_r_city.js` (`AFFI`) : huit affiches de voyage dessinées une fois ; `AFFI.uv(i)`, `AFFI.arc()`, `AFFI.M`. Servent aux panneaux de rue, colonnes, abribus (`STREETF`) et quais (97i).
+- Vérification du code entier : `/tmp/lint` (eslint 8, noms non définis). Trouvés et corrigés : `XSCR.nearest` (la télé ne s'allumait pas), amis sur la petite carte, grands animaux marins jamais créés, danse au bal, majordome qui amène la voiture, température du tableau de bord.
+- Films des villes : `villes_film.py`, le halo de nuit ne prend que les lumières chaudes (sinon la neige brille comme un néon).
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).

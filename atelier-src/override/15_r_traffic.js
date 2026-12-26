@@ -58,13 +58,15 @@ function updateTraffic(dt){simClock+=dt;if(XCARN)XCARN.begin(dt);
   for(const k in VM){VM[k].count=cnt[k];VM[k].instanceMatrix.needsUpdate=true;if(VM[k].instanceColor)VM[k].instanceColor.needsUpdate=true;if(VM[k].userData.iL)VM[k].userData.iL.needsUpdate=true}updateLights()}
 /* feux tricolores (toutes les villes) */
 const sigPoles=[];for(const n of TN)if(n.sig)for(const e of n.ins){const h=e.hEnd,px=n.x-Math.cos(h)*12.8-Math.sin(h)*8.6,pz=n.y-Math.sin(h)*12.8+Math.cos(h)*8.6;sigPoles.push({n,e,x:px,z:pz,h})}
-const TLMAX=MOBILE?500:1100,tlPole=inst(new THREE.CylinderGeometry(.16,.2,1,6,1,true).translate(0,.5,0),std('#2f3338',{metalness:.6,roughness:.45}),TLMAX,true),tlHead=inst(new THREE.BoxGeometry(.75,2.3,.7),std('#17191c',{roughness:.5}),TLMAX,true);
-const tlLamp=inst(new THREE.BoxGeometry(.36,.36,.2),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),TLMAX*3,false);
+const TLMAX=MOBILE?500:1100,/* 3.8o : vrais feux : mât mouluré, boîtier avec casquettes, plaque noire à bord blanc, lentilles rondes (elles restaient blanches : couleurs ignorées) */
+  tlPole=inst(new THREE.LatheGeometry([[.42,0],[.42,.03],[.30,.06],[.26,.16],[.17,.19],[.14,1],[.0,1.003]].map(q=>new THREE.Vector2(q[0],q[1])),9),std('#2f3338',{metalness:.6,roughness:.45}),TLMAX,true),
+  tlHead=inst((()=>{const D='#17191c',L=[{s:[.55,2.36,.80],p:[0,0,0],c:D},{s:[.05,2.86,1.24],p:[.29,0,0],c:'#e8ebee'},{s:[.05,2.86,1.24],p:[.342,0,0],c:'#1b1e22'},{s:[.06,2.72,1.10],p:[.275,0,0],c:'#0c0d0f'},{s:[.42,1.0,.5],p:[0,-2.75,0],c:D},{s:[.05,.30,.30],p:[-.22,-2.53,0],c:'#5a1410'},{s:[.05,.30,.30],p:[-.22,-2.95,0],c:'#0f5a2c'},{s:[.22,.5,.24],p:[-.1,-4.1,0],c:'#f2c230'}];for(let i=0;i<3;i++){const g=new THREE.CylinderGeometry(.30,.30,.34,10,1,true,Math.PI*.92,Math.PI*1.16);g.rotateZ(Math.PI/2);L.push({g,p:[-.42,.75-i*.72,0],c:D})}return partsGeo(L)})(),std(null,{vertexColors:true,roughness:.5,side:THREE.DoubleSide}),TLMAX,true);
+const tlLamp=inst(new THREE.CylinderGeometry(.25,.25,.07,14).rotateZ(Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),TLMAX*3,false);tlLamp.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(TLMAX*9).fill(.05),3);
 const SPH=new SHash(400);sigPoles.forEach(p=>SPH.add(p.x,p.z,p));let tlKey='',tlNear=[];
 const TLC={R:[SC('#ff2a1f'),SC('#2a0806'),SC('#06200c')],Y:[SC('#2a0806'),SC('#ffb21a'),SC('#06200c')],G:[SC('#2a0806'),SC('#2a1c04'),SC('#3dff74')]};
 let tlT=0;function updateLights(){tlT-=1;if(tlT>0)return;tlT=6;const key=Math.round(cs.tx/150)+','+Math.round(cs.ty/150);if(cs.dist>3000){tlPole.count=tlHead.count=tlLamp.count=0;tlKey='';return}
   if(key!==tlKey){tlKey=key;tlNear=[];SPH.each(cs.tx,cs.ty,1300,p=>{if(tlNear.length<TLMAX&&(p.x-cs.tx)**2+(p.z-cs.ty)**2<1300*1300)tlNear.push(p)});
-    tlNear.forEach((p,i)=>{setI(tlPole,i,p.x,0,p.z,1,5.6,1);setI(tlHead,i,p.x,6.6,p.z,1,1,1,-p.h);for(let k=0;k<3;k++){const fx=-Math.cos(p.h)*.38,fz=-Math.sin(p.h)*.38;setI(tlLamp,i*3+k,p.x+fx,7.35-k*.72,p.z+fz,1,1,1)}});
+    tlNear.forEach((p,i)=>{setI(tlPole,i,p.x,0,p.z,1,5.6,1);setI(tlHead,i,p.x,6.6,p.z,1,1,1,-p.h);for(let k=0;k<3;k++){const fx=-Math.cos(p.h)*.28,fz=-Math.sin(p.h)*.28;setI(tlLamp,i*3+k,p.x+fx,7.35-k*.72,p.z+fz,1,1,1,-p.h)}});
     tlPole.count=tlHead.count=tlNear.length;tlLamp.count=tlNear.length*3;tlPole.instanceMatrix.needsUpdate=tlHead.instanceMatrix.needsUpdate=tlLamp.instanceMatrix.needsUpdate=true}
   tlNear.forEach((p,i)=>{const st=sigState(p.n,p.e.axis),c=TLC[st];for(let k=0;k<3;k++)tlLamp.setColorAt(i*3+k,c[k])});if(tlLamp.instanceColor)tlLamp.instanceColor.needsUpdate=true}
 /* réverbères des villes */

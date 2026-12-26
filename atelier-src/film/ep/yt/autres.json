@@ -160,10 +160,11 @@
 {
 "id": "Cap-Boreal",
 "t": "Cap-Boréal, la capitale de la Boréalie | TGV M — Le Monde",
-"d": "Le pays des glaces, des fjords et des aurores. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Le pays des glaces, des fjords et des aurores. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "banquise, aurore boréale",
-"img": "mini/Cap-Boreal-TGVM-3.7.webp",
-"nom": "Cap-Boréal"
+"img": "mini/villes/Cap-Boreal.webp",
+"nom": "Cap-Boréal",
+"n": "video/villes/Cap-Boreal.mp4"
 },
 {
 "id": "Port-Austral",
