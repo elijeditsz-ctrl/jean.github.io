@@ -1,0 +1,3 @@
+/* 3.9 : dans chaque grande ville, le parc le plus proche du centre devient la place du monument (dessiné par 97j_monuments) */
+const XMOP=[];for(const c of CITIES){if(!c.idx)continue;const G=c.grid,gx=(G.VX[0]+G.VX[G.NK])/2,gy=(G.HY[0]+G.HY[G.NJ])/2;let b=null,bd=1e9;for(const p of PARKS){if(p.city!==c.idx||p.kind==='lineaire')continue;const dx=p.x+p.w/2-gx,dy=p.y+p.h/2-gy,d=Math.hypot(dx,dy)-120*Math.cos(Math.atan2(dy,dx)-2.79);/* de préférence du côté du soleil */if(d<bd){bd=d;b=p}}
+  if(b){b.kind='monument';const x=b.x+b.w/2,y=b.y+b.h/2;XMOP[c.idx]={ci:c.idx,x,y,a:Math.atan2(y-gy,x-gx),gx,gy}}}

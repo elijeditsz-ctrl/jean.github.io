@@ -3,18 +3,23 @@ import os,sys,json,re,time,subprocess,shutil
 E='/home/claude/atelier/film/ep/';G='/home/claude/jean.github.io/galerie/';sys.path[:0]=[E,E+'yt/']
 import villes_film as V
 from plans import LIB
-O4=(['jour','rue','gare','x','nuit'],[6.8,6.4,6.0,5.8,7.2]);O5=(['jour','rue','mairie','gare','x','nuit'],[6.2,5.8,5.6,5.4,5.4,6.8])
-C=[2,3,4,6,7,9,10,11,12,13,14,15,16,17,18,19,20,0,1,5,8];CHOIX={c:(O5 if c in(0,1,5,8) else O4) for c in C}
+O4=(['monu','rue','gare','x','nuit'],[6.8,6.4,6.0,5.8,7.2]);O5=(['monu','rue','mairie','gare','x','nuit'],[6.4,5.8,5.6,5.4,5.4,6.8]);O0=(['jour']+O5[0][1:],O5[1])  # 3.9 : on ouvre sur le monument de la ville
+C=[2,3,4,6,7,9,10,11,12,13,14,15,16,17,18,19,20,0,1,5,8];CHOIX={c:(O0 if c==0 else O5 if c in(1,5,8) else O4) for c in C}
 def fait(k):
     d=E+'plans/F_'+k;l=LIB[k]
     if l.get('g'): return os.path.exists(d+'/g.mp4') and time.time()-os.path.getmtime(d+'/g.mp4')>20
     m=d+'/meta.json';return os.path.exists(m) and (lambda q:q.get('ok') or q.get('n',0)>=int(l['s']*l['ips'])+2)(json.load(open(m)))
+def cle(c,q): return V.EXTRA[c][0] if q=='x' else 'v%d_%s'%(c,q)
+def date(k):
+    d=E+'plans/F_'+k;f=d+('/g.mp4' if LIB[k].get('g') else '/meta.json');return os.path.getmtime(f) if os.path.exists(f) else 0
+def refaire(c):   # pas encore monté, ou un plan a été retourné depuis
+    o=sortie(c);return not os.path.exists(o) or 'monu' in CHOIX[c][0] and max(date(cle(c,q)) for q in CHOIX[c][0] if q in('monu','x','jour'))>os.path.getmtime(o) or 'monu' in CHOIX[c][0] and not date(cle(c,'monu'))
 def sortie(c): return E+'out/villes/%s-TGVM-3.8.mp4'%V.slug(V.NOMS[c])
 def leger(c):
     os.makedirs(G+'video/villes',exist_ok=True);os.makedirs(G+'mini/villes',exist_ok=True);s=V.slug(V.NOMS[c]);o=G+'video/villes/%s.mp4'%s
     if os.path.exists(o) and os.path.getmtime(o)>=os.path.getmtime(sortie(c)): return
     subprocess.run(['nice','-n','15','ffmpeg','-y','-loglevel','error','-i',sortie(c),'-vf','scale=1280:720:flags=lanczos','-c:v','libx264','-preset','slow','-crf','30','-pix_fmt','yuv420p','-g','150','-c:a','aac','-b:a','96k','-movflags','+faststart',o],check=True)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-ss','9.6','-i',sortie(c),'-frames:v','1','-vf','scale=640:-2','-quality','80',G+'mini/villes/%s.webp'%s],check=True);print('   site',s,os.path.getsize(o)//1024,'Ko',flush=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-ss','1.9','-i',sortie(c),'-frames:v','1','-vf','scale=640:-2','-quality','80',G+'mini/villes/%s.webp'%s],check=True);print('   site',s,os.path.getsize(o)//1024,'Ko',flush=True)
 def page():
     A=json.load(open(E+'yt/autres.json',encoding='utf-8'));D={a['id']:a for a in A};L=[c for c in [0,1,2,3,4,5,6,7,8]+list(range(9,21)) if os.path.exists(G+'video/villes/%s.mp4'%V.slug(V.NOMS[c]))]
     if not L: return
@@ -32,9 +37,9 @@ def page():
     open(p,'w',encoding='utf-8').write(t);json.dump(A,open(E+'yt/autres.json','w',encoding='utf-8'),ensure_ascii=False,indent=0);import kit;kit.page();print('galerie :',len(L),'villes',flush=True)
 if __name__=='__main__':
     while True:
-        R=[c for c in C if not os.path.exists(sortie(c))]
+        R=[c for c in C if refaire(c)]
         if os.path.exists('/tmp/stop_villes') or not R: break
-        L=[c for c in R if all(fait(V.EXTRA[c][0] if q=='x' else 'v%d_%s'%(c,q)) for q in CHOIX[c][0])]
+        L=[c for c in R if all(fait(cle(c,q)) for q in CHOIX[c][0])]
         if not L:
             if len(sys.argv)>1: break
             time.sleep(30);continue

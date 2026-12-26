@@ -8,7 +8,7 @@ NOMS=['Métropole','Port-Azur','Valmont','Bellerive','Hautefort','Valneige','Sab
 SUB=json.load(open(B+'plans/villes.json',encoding='utf-8'));SUB.update({'Métropole':['La plus grande ville du pays','ville'],'Port-Azur':['La grande ville au bord de l’eau','port'],'Valneige':['La ville de la neige','neige'],'Tropica':['La ville sous les tropiques','tropique']})
 # un plan de la région par ville (déjà tourné pour la série) : ville → (plan, texte)
 EXTRA={0:('lev','La SYMPHOR n° 1'),1:('mer','Au large'),2:('ours','Dans la forêt'),3:('v3_x','La gare du TGV M'),4:('v4_x','L’aéroport'),5:('loup','Dans la montagne'),6:('tgvB','Le TGV'),7:('savane','Dans la savane'),8:('jaguar','Dans la jungle'),9:('corail','Au fond du lagon'),10:('v10_x','Les aurores boréales'),11:('yacht','Dans la baie'),12:('tgvA','Le TGV'),13:('cerf','Dans la prairie'),14:('v14_x','Dans la mangrove'),15:('camp','Une nuit au camp'),16:('singe','Dans la jungle'),17:('cargo','Au large'),18:('v18_x','Les ours polaires'),19:('paquebot','Au large'),20:('requin','Sous la mer')}
-LAB={'jour':'','rue':'Le centre-ville','gare':'La gare','mairie':'La mairie','soir':'Le soir','nuit':'La nuit'}
+LAB={'jour':'','monu':'','rue':'Le centre-ville','gare':'La gare','mairie':'La mairie','soir':'Le soir','nuit':'La nuit'}
 def slug(t): return re.sub(r'[^A-Za-z0-9]+','-',unicodedata.normalize('NFD',t).encode('ascii','ignore').decode()).strip('-')
 def titre(a,b):
     im=Image.new('RGBA',(W,360),(0,0,0,0));d=ImageDraw.Draw(im);d.text((W/2,120),a,font=F(136),fill=(255,255,255,255),anchor='mm',stroke_width=8,stroke_fill=(9,13,24,235));d.text((W/2,244),b,font=F(54),fill=(79,227,255,255),anchor='mm',stroke_width=5,stroke_fill=(9,13,24,235));return cal(im,0,H/2-190)
@@ -23,7 +23,7 @@ def film(ci,ordre,durees,sortie=None):
     CL=np.array([min(255,int(255*(x/255.)**(1/1.36)*1.04)) for x in range(256)],np.uint8)   # la nuit : un peu plus claire à l'écran
     def halo(a):   # lueur des lumières (teintes chaudes seulement, pas la neige) : calculée au quart de la taille
         g=cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA);m=cv2.convertScaleAbs(cv2.subtract(g[:,:,2],g[:,:,0]),alpha=6);g=cv2.multiply(cv2.subtract(g,(46,46,46,0)),cv2.merge([m,m,m]),scale=1/255.);g=cv2.addWeighted(cv2.GaussianBlur(g,(0,0),2.2),1.1,cv2.GaussianBlur(g,(0,0),11),1.5,0);return cv2.add(a,cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR))
-    def plan(i,u): s=S[i];r=plein(s.get(min(s.dur,u*min(1.,s.dur/durees[i]))));return halo(cv2.LUT(r,CL)) if ordre[i]=='nuit' else r
+    def plan(i,u): s=S[i];r=plein(s.get(min(s.dur,u*min(1.,s.dur/durees[i]))));return halo(cv2.LUT(r,CL)) if ordre[i]=='nuit' or (ordre[i]=='monu' and ci in (5,10,18)) else r
     for k in range(int(tot*FPS)):
         t=k/FPS;i=max(0,sum(a<=t for a in st)-1);u=t-st[i];fr=plan(i,u)
         fr=cv2.addWeighted(plan(i-1,t-st[i-1]),1-ez(u/X),fr,ez(u/X),0) if i and u<X else fr.copy()

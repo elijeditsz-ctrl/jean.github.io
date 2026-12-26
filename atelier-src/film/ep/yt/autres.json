@@ -169,18 +169,20 @@
 {
 "id": "Port-Austral",
 "t": "Port-Austral, la capitale de la Méridia | TGV M — Le Monde",
-"d": "Le grand Sud, avec la plus grande forêt du monde du jeu. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Le grand Sud, avec la plus grande forêt du monde du jeu. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "jungle, grand sud",
-"img": "mini/Port-Austral-TGVM-3.7.webp",
-"nom": "Port-Austral"
+"img": "mini/villes/Port-Austral.webp",
+"nom": "Port-Austral",
+"n": "video/villes/Port-Austral.mp4"
 },
 {
 "id": "Port-Levant",
 "t": "Port-Levant, une ville sur une île volcanique | TGV M — Le Monde",
-"d": "La capitale de la Lévanie, au bout du plus long viaduc du jeu. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "La capitale de la Lévanie, au bout du plus long viaduc du jeu. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "volcan, île, viaduc",
-"img": "mini/Port-Levant-TGVM-3.7.webp",
-"nom": "Port-Levant"
+"img": "mini/villes/Port-Levant.webp",
+"nom": "Port-Levant",
+"n": "video/villes/Port-Levant.mp4"
 },
 {
 "id": "La-nature",
