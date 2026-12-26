@@ -159,6 +159,20 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - Le plan de la porte du hall est à 18 du centre du bâtiment, côté voies : la façade avant (`F`=17,7 ; verrière à 17,9) laisse un passage libre au milieu (`av`). La salle `LAY.gare` n'a plus de mur avant (`front:false`) : on voit dehors par la verrière (les vitres `gl` n'ont qu'une face).
 - Contrôle hors du jeu : `/tmp/tg.js` compte sommets et triangles (bibliothèque : `lib/three.min.js` du site).
 
+- `new/97h_aeroport.js` (`XAERO`) : aérogare en vagues (toile, bois, verre), tour de contrôle au radar tournant, hangars, passerelles d'avion, voitures garées ; `sol(x,y)` = zones bétonnées (`window.__sol0` combine celle du centre spatial, renommée `__solE`, et celle des aéroports). Terrain aplati sous les aéroports (`FLAT`), arbres tenus à l'écart (`inAirport` avec m = -200 devient 130), ronds-points remis à côté des aérogares.
+
+## Étape 34 (25 décembre, cache 3.8k) — quais
+- `new/97i_quais.js` (`XQUAI`) : travées répétées (types I central, O central avec escalier, S latéral, M TGV M), bancs, distributeurs, horloges, affiches, bacs, rampes, passerelle avec escaliers. Les anciens quais (`st.qv`) et l'ancienne passerelle (`st.fb`) restent pour la vue de loin.
+- On marche vraiment dessus : `XT.sol(x,y,h)` donne la hauteur du sol artificiel (h = hauteur actuelle, null à l'apparition). Avant, `floorH` rendait 0 sur les quais. Tout nouveau sol artificiel se chaîne ainsi : `XT.sol=(prev=>(x,y,h)=>…)(XT.sol)`.
+- `window.__quai(x,y)` : vrai sous un quai (les passants de la rue y sont cachés). `personP` et `spot` corrigés : les voyageurs prennent l'escalier, personne dans les marches.
+- `villes_film.py` : `EXTRA` = un plan de nature par ville. `SANS=galerie bash pub.sh …` publie tout sauf ce dossier.
+
+## Étape 35 (25 décembre, cache 3.8l) — barrage de Valmont, falaises, roche
+- `new/early/06c_barrage@07_world_city.js` (`XBAR`) : terrain du barrage (lac plein, gorge, terre-pleins, bassins), repère local u (crête) et v (aval) ; `XRELZ` et `XWETF` sont enveloppés. `new/99b1_barrage.js` (`XDAM`) : voûte, crête où l'on marche, vannes, jets, coursives, tour de prise d'eau, belvédères, eau. L'ancien barrage est coupé dans `patches.py`.
+- Falaises des cascades et des grottes : `XREL.sites/net/pres` ; `terrGeo` ramène les sommets proches sur l'arête (plus de pointes), `gHm` rend la hauteur exacte à cet endroit. `libre` (93h) et `grassOk` refusent la paroi.
+- Roche (`override/11_r_terrain.js`) : troisième échelle de roche `kC` (grandes fractures), relief visible jusqu'à 6 500 u (`xBuB`, `xBkB`), roche moins claire, alpages verts sur les pentes douces.
+- Essai du terrain hors du jeu : `/tmp/monde/fab.py` puis `node carte.js` (les modules 00 à 08 tournent seuls dans node ; `MONDE.ev('…')` lit n'importe quelle variable).
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).

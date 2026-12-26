@@ -269,7 +269,8 @@ const XPLA=(()=>{const T=THREE,PL=typeof ME!=='undefined'?ME.PL:{},TAU=Math.PI*2
   /* fiche d'une petite zone (90 u) : climat, forêt, altitude, présence de ville */
   function zone(x,y){const i=Math.floor(x/90),j=Math.floor(y/90),k=i*1e6+j;let z=ZC.get(k);if(z)return z;const X=(i+.5)*90,Y=(j+.5)*90;let b='plaine',py='home';try{b=XPAYS.bio(X,Y);py=XPAYSV.at(X,Y)}catch(e){}const c=coldAt(Y),bz=XBIO.at(X,Y);z={b,py,fo:forestAt(X,Y),cold:c,mt:massifH(X,Y),town:inTown(X,Y),est:inEst(X,Y),jg:bz.k==='jungle'&&bz.w>.4||py==='equ',dune:XDUNE.m(X,Y)>.25,road:nearRoad(X,Y,75),wat:null,air:inAirport(X,Y,-240),sea:false};
     let w=0;for(let a=0;a<8&&!w;a++)for(const r of[30,62])if(isWater(X+Math.cos(a*.785)*r,Y+Math.sin(a*.785)*r)){w=1;break}z.wat=w||isWater(X,Y)?1:0;try{z.sea=X>46000&&seaD(X,Y)>-220}catch(e){}if(ZC.size>9000)ZC.clear();ZC.set(k,z);return z}
-  const libre=(x,y,r,h,o,z)=>!((window.__sol0&&window.__sol0(x,y))||(z.road&&nearRoad(x,y,r))||HG.near(x,y,h)||inObst(x,y,o)||nearBld(x,y,2.5)||nearStation(x,y,30)||onEPave(x,y,3)||inField(x,y,1));
+  const raide=(x,y)=>{const a=gHm(x+2.5,y)-gHm(x-2.5,y),b=gHm(x,y+2.5)-gHm(x,y-2.5);return a*a+b*b>30};/* plus de 48° : rocher nu */
+  const libre=(x,y,r,h,o,z)=>!((XREL.on&&XREL.pres(x,y,.6))||raide(x,y)||(window.__sol0&&window.__sol0(x,y))||(z.road&&nearRoad(x,y,r))||HG.near(x,y,h)||inObst(x,y,o)||nearBld(x,y,2.5)||nearStation(x,y,30)||onEPave(x,y,3)||inField(x,y,1));
   const choix=(L,h)=>{let s=0;for(const q of L)s+=q[1];h*=s;for(const q of L)if((h-=q[1])<=0)return q[0];return L[0][0]};
   /* une plante : [espèce, x, z, hauteur, taille, angle, couleur, matrice] */
   const M4=new T.Matrix4(),Q=new T.Quaternion(),Q2=new T.Quaternion(),UP=new T.Vector3(0,1,0),V=new T.Vector3(),SC3=new T.Vector3(),NR=new T.Vector3();

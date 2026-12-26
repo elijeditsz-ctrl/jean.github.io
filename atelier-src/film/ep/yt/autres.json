@@ -88,42 +88,47 @@
 {
 "id": "Glacebourg",
 "t": "Glacebourg, une ville au pays du froid | TGV M — Le Monde",
-"d": "La capitale de la Norvalie, entre les glaciers et la neige. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "La capitale de la Norvalie, entre les glaciers et la neige. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "neige, glacier",
-"img": "mini/Glacebourg-TGVM-3.7.webp",
-"nom": "Glacebourg"
+"img": "mini/villes/Glacebourg.webp",
+"nom": "Glacebourg",
+"n": "video/villes/Glacebourg.mp4"
 },
 {
 "id": "Port-Alize",
 "t": "Port-Alizé, une ville sur une île | TGV M — Le Monde",
-"d": "On y arrive en train, par un grand viaduc au-dessus de la mer. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "On y arrive en train, par un grand viaduc au-dessus de la mer. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "île, viaduc, train",
-"img": "mini/Port-Alize-TGVM-3.7.webp",
-"nom": "Port-Alizé"
+"img": "mini/villes/Port-Alize.webp",
+"nom": "Port-Alizé",
+"n": "video/villes/Port-Alize.mp4"
 },
 {
 "id": "Porte-de-lOuest",
 "t": "Porte-de-l’Ouest, la porte des grandes prairies | TGV M — Le Monde",
-"d": "Une grande ville aux portes de l’Ouest, entre un lac et des ranchs. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Une grande ville aux portes de l’Ouest, entre un lac et des ranchs. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "ouest, prairie",
-"img": "mini/Porte-de-lOuest-TGVM-3.7.webp",
-"nom": "Porte-de-l’Ouest"
+"img": "mini/villes/Porte-de-lOuest.webp",
+"nom": "Porte-de-l’Ouest",
+"n": "video/villes/Porte-de-lOuest.mp4"
 },
 {
 "id": "Prairie-Royale",
 "t": "Prairie-Royale, une ville au milieu des prairies | TGV M — Le Monde",
-"d": "Des tours, des champs à perte de vue et des bisons tout près. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Des tours, des champs à perte de vue et des bisons tout près. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "prairie, bisons",
-"img": "mini/Prairie-Royale-TGVM-3.7.webp",
-"nom": "Prairie-Royale"
+"img": "mini/villes/Prairie-Royale.webp",
+"nom": "Prairie-Royale",
+"n": "video/villes/Prairie-Royale.mp4"
 },
 {
 "id": "Port-Paletuvier",
 "t": "Port-Palétuvier, la ville de la mangrove | TGV M — Le Monde",
-"d": "Une ville tropicale, juste à côté des palétuviers et des pilotis. Images de mon jeu TGV M — Le Monde (version 3.7).",
+"d": "Une ville tropicale, juste à côté des palétuviers et des pilotis. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "mangrove, tropiques",
-"img": "mini/Port-Paletuvier-TGVM-3.7.webp",
-"nom": "Port-Palétuvier"
+"img": "mini/villes/Port-Paletuvier.webp",
+"nom": "Port-Palétuvier",
+"n": "video/villes/Port-Paletuvier.mp4"
 },
 {
 "id": "Altavie",

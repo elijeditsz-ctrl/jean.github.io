@@ -476,7 +476,7 @@ PATCHES=[
 # 3.4w : la neige au sol fond vite dès qu'on quitte le froid (elle suivait le joueur jusque sous les tropiques) ; neige moins brûlée ; bassin de la villa turquoise en plein soleil
 ("snowAmt+=((k>.05?Math.min(1,k*1.8):0)-snowAmt)*Math.min(1,dt*(k>.05?.04:.015));","{const d0=XFUS_P?Math.hypot(XFUS_P[0]-P[0],XFUS_P[1]-P[1]):0;XFUS_P=P;if(d0>1500)snowAmt=k>.05?Math.min(1,k*1.8):0;else snowAmt+=((k>.05?Math.min(1,k*1.8):0)-snowAmt)*Math.min(1,dt*(k>.05?.04:coldAt(P[1])<.05?.6:.02))}"),
 ("let snowAmt=0;","let snowAmt=0,XFUS_P=null;"),
-("diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.87,.92)*mix(1.,.92+.16*dA.r,cold),sn);","diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.655,.74)*(.80+.24*dA.r+.20*dB.g)*mix(1.,.90+.2*gA.b,xNear),sn);"),
+("diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.87,.92)*mix(1.,.92+.16*dA.r,cold),sn);","diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.525,.575,.66)*(.76+.28*dA.r+.24*dB.g)*mix(1.,.90+.2*gA.b,xNear),sn);"),
 ("xGr),.4,sn),kA.a*1.5+kB.a*.55,","xGr),.34+gA.a*.30+gB.b*.35,sn),kA.a*1.5+kB.a*.55,"),
 ("const tileM=std(null,{map:tileT,roughness:.35,emissive:'#33c8e6',emissiveIntensity:0});","const tileM=std('#6fa9ba',{map:tileT,roughness:.35,emissive:'#33c8e6',emissiveIntensity:0});"),
 ("const pw=std('#6fd8ec',{transparent:true,opacity:.42,","const pw=std('#2f9fbd',{transparent:true,opacity:.46,"),
@@ -735,4 +735,22 @@ PATCHES=[
 ('G.add(box(10,DECK-PLAT+5.5,9,stGlass,0,PLAT+(DECK-PLAT+5.5)/2,0,false));','{const cg=box(10,DECK-PLAT+5.5,9,stGlass,0,PLAT+(DECK-PLAT+5.5)/2,0,false);cg.userData.noCol=1;G.add(cg)}'),
 # 3.8k : personne dans les marches
 ('PQ3[2]=p.y;if(!al||st.priv)return PQ3;',"PQ3[2]=p.y;if(!al||st.priv){if(st.fbN){/* 3.8k : à côté de l'escalier, pas dedans */const ca=Math.cos(st.a),sa=Math.sin(st.a),dx=p.x-st.x,dy=p.y-st.y,u=Math.abs(dx*ca+dy*sa),v=-dx*sa+dy*ca;if(u>4.6&&u<30.5&&v>-3.2&&v<3.2){const d=(v<0?-3.6:3.6)-v;PQ3[0]-=sa*d;PQ3[2]+=ca*d}}return PQ3}"),
+# 3.8l : barrage de Valmont refait
+('const m=new THREE.Mesh(g,waterMat);m.position.y=R.H-2;scene.add(m);\n  const conc=',"/* 3.8l : l'eau du lac est refaite dans 99b1_barrage */\n  const conc="),
+('const top=R.H+26;for(let k=-8;k<=8;k++){const a=k/8*.5,','const top=R.H+26;if(0/* 3.8l : la voûte est dans 99b1_barrage */)for(let k=-8;k<=8;k++){const a=k/8*.5,'),
+("  G.add(box(DAM.w*1.04,3,8,std('#9aa0a6',{metalness:.6,roughness:.4}),0,top+1.5,0));",'  '),
+('P0=[DAM.x,DAM.y+40],P1=[HYDRO.x,HYDRO.y-70]','P0=XBAR.abs(150,246),P1=[HYDRO.x,HYDRO.y-70]'),
+('if(u*u+v*v<1.06&&g<R.H-2.25)return{surf:R.H-2,bot:g}}','if(u*u+v*v<1.06&&g<R.H-2.25)return{surf:R.H-2,bot:g,fresh:1};const q=XBAR.eau(x,y,g);if(q)return q}'),
+# 3.8l : pas d'herbe sur la paroi des falaises
+('&&XREL.slope(x,y,6)<.72&&!nearRoad(x,y,3)','&&XREL.slope(x,y,6)<.72&&!(XREL.on&&XREL.pres(x,y,3))&&!nearRoad(x,y,3)'),
+# 3.8l : centrale refaite
+("H2.add(box(150,34,64,std('#c9c2b4',{map:stoneTex,roughness:.85}),0,17,0));H2.add(box(156,4,70,std('#5d646b',{metalness:.5,roughness:.5}),0,36,0));\n  for(let k=0;k<3;k++)H2.add(box(10,10,10,std('#3c4148',{metalness:.6}),-40+k*40,5,-40));H2.add(box(60,1,40,conc,30,.5,60));for(let k=0;k<3;k++)H2.add(box(8,14,8,std('#6b7178',{metalness:.6}),10+k*20,7,60));\n",'/* 3.8l : la centrale est refaite dans 99b2_electricite */\n'),
+# 3.8l : bois vus de loin
+('  for(let c=0;c<4;c++){const N=c?13:9;for(let i=0;i<N;i++){const f=((i*5)%N+.5)/N,av=i/N,A=H*(.96-.42*av)*(.82+.18*R()),ox=W4*(c+.13+.74*f);g.save();g.translate(ox,0);g.scale(.34,1);/* le bosquet est trois fois plus large que haut : on garde les proportions des arbres */if(c)pin(0,H,A*1.02,A,c>1,.74+.34*av);else feu(0,H,A*1.12,A,60,.74+.34*av);g.restore()}}});',"  /* 3.8l : un vrai petit bois : arbres de toutes tailles, les uns derrière les autres (avant : une rangée droite, comme un peigne) */\n  for(let c=0;c<4;c++){const N=c?10:7,L=[];for(let i=0;i<N;i++){const a=i*2.39996+c*1.3,q=Math.sqrt((i+.5)/N);L.push([Math.cos(a)*q,.5+.5*Math.sin(a)*q,R()])}L.sort((a,b)=>b[1]-a[1]);\n    for(const[ex,d,r]of L){const A=H*(.50+.42*r)*(1-.26*Math.abs(ex)),by=H*(.935-.13*d);g.save();g.translate(W4*(c+.5+.40*ex),0);g.scale(.34,1);g.fillStyle=c>1?'#5d6b62':'#1d2a17';g.beginPath();g.ellipse(0,by-H*.012,A*.30,H*.022,0,0,7);g.fill();if(c)pin(0,by,A*1.06,A,c>1,.62+.44*(1-d));else feu(0,by,A*1.16,A,64,.62+.44*(1-d));g.restore()}}});"),
+('  feu(W4*.5,h,W4,H,170,1);pin(W4*1.5,h,W4,H,0,1);pin(W4*2.5,h,W4,H,1,1);pin(W4*3.5,h,W4,H,1,1);','  {const A=H*.93;feu(W4*.5,h,W4,A,170,1);pin(W4*1.5,h,W4,A,0,1);pin(W4*2.5,h,W4,A,1,1);pin(W4*3.5,h,W4,A,1,1)}'),
+('const bbTex=ctex(1024,512,(g,w,h)=>{','const bbTex=ctex(XED.detail?2048:1024,XED.detail?1024:512,(g,w,h)=>{'),
+('vUv.y=(clamp(vUv.y,.004,.99)+1.-mod(cd,2.))*.5;}','float gq=1.-mod(cd,2.);vUv.y=(mix(clamp(vUv.y,.004,1.)*.95,.062+vUv.y*.93,gq)+gq)*.5;}'),
+('vec3 wp=ctr+rgt*transformed.x*sx+vec3(0.,1.,0.)*(transformed.y*sy+gp*',"vec3 tv=cameraPosition-ctr;float ph=asin(clamp(tv.y/max(1.,length(tv)),0.,1.))*.72;/* 3.8l : vu d'en haut, le panneau se couche un peu : on voit des cimes, pas des tirets */vec3 wp=ctr+rgt*transformed.x*sx+(vec3(0.,cos(ph),0.)-toC*sin(ph))*transformed.y*sy+vec3(0.,1.,0.)*(gp*"),
+# 3.8l : cocotiers du domaine
+("  {const n=PALMS.length,tm=inst(new THREE.CylinderGeometry(.42,.78,1,7).translate(0,.5,0),std('#7a6146',{roughness:.95}),n,true),cm=inst(palmGeo(),fm,n,true);\n    cm.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:fm.map,alphaTest:.36,side:THREE.DoubleSide});const q=new THREE.Quaternion(),e=new THREE.Euler(),up=new THREE.Vector3();\n    PALMS.forEach((p,i)=>{COL.disc(p.x,p.y,.65,p.gy-3,p.gy+40);const th=p.r*2.7;e.set(Math.cos(p.rot)*p.tilt,0,Math.sin(p.rot)*p.tilt);q.setFromEuler(e);VP.set(p.x,p.gy-.5,p.y);VS.set(1,th,1);M4.compose(VP,q,VS);tm.setMatrixAt(i,M4);\n      up.set(0,th,0).applyQuaternion(q);VP.set(p.x+up.x,p.gy-.5+up.y,p.y+up.z);VS.set(p.r*1.1,p.r*1.1,p.r*1.1);q.setFromAxisAngle(YAX,p.rot);M4.compose(VP,q,VS);cm.setMatrixAt(i,M4);cm.setColorAt(i,WHITE)})}\n","  /* 3.8l : de vrais cocotiers (93b_arbres) au lieu des anciens troncs lisses */\n  for(const p of PALMS){COL.disc(p.x,p.y,.65,p.gy-3,p.gy+40);FIXH.add(p.x,p.y,{x:p.x,y:p.y,gy:p.gy-.1,type:'palm',r:p.r*1.02,rot:p.rot,tc:ihash(p.x|0,7,p.y|0),village:1})}\n"),
 ]

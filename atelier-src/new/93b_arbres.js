@@ -66,8 +66,8 @@ const XTREE=(()=>{const T=THREE,TAU=Math.PI*2;
     manguier:{b:'brun',t:'mangue',f:s=>broad({th:.75,r0:.14,b0:.5,nb:9,up:.45,cy:1.42,e:[1.12,.92],n:96,cs:.72},s),c:['#ffffff','#e6eed0','#ffe9cc'],far:'#6f8a4a'},
     fromager:{b:'gris',t:'jungle',k:1.75,f:s=>broad({th:2.15,r0:.17,but:2.6,b0:.66,nb:9,up:.42,len:1.0,cy:2.45,e:[1.15,.55],n:84,cs:.7},s),c:['#ffffff','#e4f0cc'],far:'#6b9150'},
     flamboyant:{b:'gris',t:'flamb',f:s=>broad({th:.8,r0:.12,b0:.6,nb:7,up:.62,len:1.05,cy:1.5,e:[1.28,.46],n:84,cs:.66},s),c:['#ffffff','#fff0d8','#ffdccc'],far:'#d0623a'},
-    acacia:{b:'brun',t:'acacia',f:s=>broad({th:1.0,r0:.075,b0:.55,nb:6,up:1.05,len:1.15,cy:1.92,e:[1.5,.2],n:76,cs:.72,flat:1,lift:-.03},s),c:['#ffffff','#f6eec6','#e8e6b4'],far:'#b0b070'},
-    baobab:{b:'baobab',t:'acacia',f:s=>broad({th:1.45,r0:.34,b0:.88,nb:9,up:.55,len:.75,cy:1.95,e:[1.0,.42],n:40,cs:.46,but:.5},s),c:['#ffffff','#f0ecc4'],far:'#a8ad72'},
+    acacia:{b:'brun',t:'acacia',f:s=>broad({th:1.0,r0:.075,b0:.55,nb:6,up:1.05,len:1.15,cy:1.92,e:[1.5,.2],n:76,cs:.72,flat:1,lift:-.03},s),c:['#ffffff','#f6eec6','#e8e6b4'],far:'#b0b070',fk:[4.6,2.7,2.4]/* 3.8l : même teinte de près et de loin */},
+    baobab:{b:'baobab',t:'acacia',f:s=>broad({th:1.45,r0:.34,b0:.88,nb:9,up:.55,len:.75,cy:1.95,e:[1.0,.42],n:40,cs:.46,but:.5},s),c:['#ffffff','#f0ecc4'],far:'#a8ad72',fk:[2.2,1.6,1.5]},
     fruitier:{b:'brun',t:'fruit',f:s=>broad({th:.7,r0:.09,b0:.5,nb:6,up:.6,cy:1.35,e:[.86,.76],n:60,cs:.6},s),c:['#ffffff','#f0f6d6'],far:'#b0c482'},
     sapin:{b:'brun',t:'sapin',f:s=>conif({H:3.3,r0:.085,y0:.42},s),c:['#ffffff','#e4eedc','#f0f4e0'],far:'#a9b89a'},
     sapinN:{b:'brun',t:'sapinN',f:s=>conif({H:3.2,r0:.085,y0:.36,dr:.46},s),c:['#ffffff','#f0f4fa'],far:'#ffffff'},
@@ -85,7 +85,7 @@ const XTREE=(()=>{const T=THREE,TAU=Math.PI*2;
   const bmat=k=>std(null,{map:bark(k),roughness:.93,vertexColors:true});const LM={},BM={};
   const MOD={};function model(k){let m=MOD[k];if(m)return m;const s=SP[k],g=s.f(900+k.length*17+k.charCodeAt(0)),lmm=LM[s.t]||(LM[s.t]=lmat(s.t)),bm=BM[s.b]||(BM[s.b]=bmat(s.b));
     const mk=(geo,mat,tx)=>{const q=inst(geo,mat,CAP,true);q.count=0;q.frustumCulled=false;if(tx)q.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:mat.map,alphaTest:.36,side:T.DoubleSide});q.instanceColor=new T.InstancedBufferAttribute(new Float32Array(CAP*3).fill(1),3);q.instanceMatrix.setUsage(T.DynamicDrawUsage);return q};
-    m=MOD[k]={w:(q=>{q.castShadow=HV;return q})(mk(g[0],bm)),l:g.slice(1).map((q,i)=>mk(q,i?(LM.pend||(LM.pend=lmat('saule'))):lmm,1)),n:0,c:s.c.map(h=>SC(h)),far:LC(s.far).clone()};return m}
+    m=MOD[k]={w:(q=>{q.castShadow=HV;return q})(mk(g[0],bm)),l:g.slice(1).map((q,i)=>mk(q,i?(LM.pend||(LM.pend=lmat('saule'))):lmm,1)),n:0,c:s.c.map(h=>SC(h)),far:(c=>{if(s.fk){c.r*=s.fk[0];c.g*=s.fk[1];c.b*=s.fk[2]}return c})(LC(s.far).clone())};return m}
   /* ---------- quelle espèce pousse ici ---------- */
   const PK=(L,h)=>{let s=0;for(const q of L)s+=q[1];h*=s;for(const q of L)if((h-=q[1])<=0)return q[0];return L[0][0]};
   function species(t){const h=ihash(t.x|0,t.y|0,77),ty=t.type;if(ty==='banana')return'banane';if(ty==='orch')return'fruitier';if(ty==='acacia')return'acacia';if(ty==='baobab')return'baobab';let b='plaine',py='home';try{b=XPAYS.bio(t.x,t.y);py=XPAYSV.at(t.x,t.y)}catch(e){}

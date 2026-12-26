@@ -7,15 +7,15 @@
 const XFALL=(()=>{const T=THREE,TAU=Math.PI*2,PL=ME.PL,D=ME._d,X=XREL;if(!X.on)return{on:false};
   const LOW=(MOBILE||XED.k==='mobile'||XED.k==='gratuite')&&!XED.heavy,HV=!!XED.detail,NOI=typeof XCIEL!=='undefined'&&XCIEL.on?XCIEL.U.uN.value:null;
   /* ---------- matière de l'eau douce : ciel reflété, fond visible, écume, courant ---------- */
-  const U={uT:{value:0},uF:{value:new T.Color()},uZ:{value:new T.Color(.12,.34,.68)},uS:{value:new T.Vector3()},uD:{value:1},uN:{value:NOI},uW:{value:waterNormal},uFog:{value:.0002},uC:{value:new T.Color(1,1,1)}};
+  const U={uT:{value:0},uF:{value:new T.Color()},uZ:{value:new T.Color(.12,.34,.68)},uS:{value:new T.Vector3()},uD:{value:1},uN:{value:NOI},uW:{value:waterNormal},uFog:{value:.0002},uC:{value:new T.Color(1,1,1)},uNA:XCIEL.U?XCIEL.U.uNA:{value:null},uNB:XCIEL.U?XCIEL.U.uNB:{value:null},uNF:XCIEL.U?XCIEL.U.uNF:{value:0}};
   const VS='attribute vec2 fo;varying vec2 vU,vF;varying vec3 vP;void main(){vU=uv;vF=fo;vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}';
   const FOGF='float fd=length(vP-cameraPosition)*uFog;float fg=1.-exp(-fd*fd);c=mix(c,uF,fg);';
-  const HD='precision highp float;varying vec2 vU,vF;varying vec3 vP;uniform sampler2D uN,uW;uniform vec3 uF,uZ,uS,uC;uniform float uT,uD,uFog;';
+  const HD='precision highp float;varying vec2 vU,vF;varying vec3 vP;uniform sampler2D uN,uW,uNA,uNB;uniform float uNF;uniform vec3 uF,uZ,uS,uC;uniform float uT,uD,uFog;';
   const surfM=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:VS,fragmentShader:HD+`
     void main(){float fl=vF.y;vec2 q=vP.xz*.035;vec2 f1=vU*vec2(.055,.03)-vec2(0.,uT*fl*.42);
       vec3 n1=texture2D(uW,mix(q+uT*.012,f1,step(.05,fl))).xyz*2.-1.,n2=texture2D(uW,mix(q*2.3-uT*.017,f1*2.1+.3,step(.05,fl))).xyz*2.-1.;
       vec3 n=normalize(vec3((n1.xy+n2.xy)*(.055+.2*fl+.22*vF.x),1.)).xzy;vec3 v=normalize(cameraPosition-vP);float fr=.03+.97*pow(1.-clamp(dot(n,v),0.,1.),4.2);
-      vec3 r=reflect(-v,n);vec3 sk=mix(uF,uZ,smoothstep(0.,.6,abs(r.y)));vec3 deep=vec3(.025,.20,.22)*(.18+.82*uD),sh=vec3(.12,.46,.44)*(.18+.82*uD);
+      vec3 r=reflect(-v,n);vec3 sk=mix(uF,uZ,smoothstep(0.,.6,abs(r.y)));{vec3 q3=normalize(vec3(r.x,abs(r.y)+.02,r.z));vec2 cu=q3.xz/(1.+q3.y)*.5+.5;vec4 nu=mix(texture2D(uNA,cu),texture2D(uNB,cu),uNF);sk=sk*(1.-nu.a*.8)+nu.rgb*.8;}vec3 deep=vec3(.025,.20,.22)*(.18+.82*uD),sh=vec3(.12,.46,.44)*(.18+.82*uD);
       vec3 c=mix(mix(deep,sh,clamp(.25+n1.x*.35+vF.x*.5,0.,1.)),sk,clamp(fr*.92,0.,1.));c+=uC*pow(max(dot(r,normalize(uS)),0.),220.)*1.6*uD;
       float fo=texture2D(uN,vP.xz*.021+vec2(0.,-uT*.02)).r*.55+texture2D(uN,(fl>.05?vU*vec2(.03,.012)-vec2(0.,uT*fl*.17):vP.xz*.073+uT*.01)).g*.45;float w=smoothstep(1.10-vF.x*.95,1.32-vF.x*.8,fo+.30);
       c=mix(c,vec3(.93,.97,1.)*(.16+.84*uD),w*.92);${FOGF}gl_FragColor=vec4(c,mix(.86,1.,max(fr,w)));}`});
@@ -71,16 +71,16 @@ const XFALL=(()=>{const T=THREE,TAU=Math.PI*2,PL=ME.PL,D=ME._d,X=XREL;if(!X.on)r
   function audio(){if(A)return true;A=xac();if(!A)return false;const n=A.sampleRate*3,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.03*w)/1.03;d[i]=l*3+w*.12}for(let i=0;i<4000;i++){const k=i/4000;d[i]=d[i]*k+d[n-4000+i]*(1-k)}
     const mk=(ty,f,q)=>{const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=b;s.loop=true;s.playbackRate.value=ty==='lowpass'?.8:1.2;fl.type=ty;fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(A.destination);s.start(0,Math.random()*2);return[g,fl]};
     [g1]=mk('lowpass',420,.4);[g2,flt]=mk('bandpass',1900,.5);return true}
-  let tk=0,push=0;const st={near:null,d:1e9,built:0};
-  XT.frame.push(dt=>{tk-=dt;if(tk<=0){tk=.4;const p=PL.pos?PL.pos():PL,cx=camera.position.x,cy=camera.position.z;let nb=null,nd=1e9;st.built=0;for(const S of X.FALLS){const d=Math.min(Math.hypot(S.x-cx,S.y-cy),Math.hypot(S.x-p.x,S.y-p.y));const RB=LOW?2600:HV?5200:4000;if(d<RB&&!S.G){try{build(S)}catch(e){S.G=new T.Group();XERR('cascade',e)}}else if(d>RB*1.35&&S.G)drop(S);if(S.G)st.built++;const[fx,fy]=X.abs(S,X.edge(S,0)+14,0),q=Math.hypot(fx-cx,fy-cy)/(S.big?1.8:1);if(q<nd){nd=q;nb=S}}st.near=nb;st.d=nd;
+  let tk=0,push=0;const st={near:null,d:1e9,built:0,f:0,ex:[]};
+  XT.frame.push(dt=>{tk-=dt;if(tk<=0){tk=.4;const p=PL.pos?PL.pos():PL,cx=camera.position.x,cy=camera.position.z;let nb=null,nd=1e9;st.built=0;for(const S of X.FALLS){const d=Math.min(Math.hypot(S.x-cx,S.y-cy),Math.hypot(S.x-p.x,S.y-p.y));const RB=LOW?2600:HV?5200:4000;if(d<RB&&!S.G){try{build(S)}catch(e){S.G=new T.Group();XERR('cascade',e)}}else if(d>RB*1.35&&S.G)drop(S);if(S.G)st.built++;const[fx,fy]=X.abs(S,X.edge(S,0)+14,0),q=Math.hypot(fx-cx,fy-cy)/(S.big?1.8:1);if(q<nd){nd=q;nb=S}}for(const S of st.ex){const q=Math.hypot(S.x-cx,S.y-cy)/1.8;if(q<nd){nd=q;nb=S}}st.near=nb;st.d=nd;
       const mode=PL.mode,ind=(XT.modes[mode]&&XT.modes[mode].indoor)||(typeof UNDER!=='undefined'&&UNDER);const k=nb&&!ind&&sndOn()&&!document.hidden?clamp(1-nd/1500,0,1):0;if(k>0&&XAC&&XAC.state==='running'&&audio()){const t=A.currentTime;g1.gain.setTargetAtTime(.9*k*k,t,.35);g2.gain.setTargetAtTime(.32*k*k*k,t,.35);flt.frequency.setTargetAtTime(900+1500*k,t,.4)}else if(A){g1.gain.setTargetAtTime(0,A.currentTime,.3);g2.gain.setTargetAtTime(0,A.currentTime,.3)}
       if(k>.02&&nb&&!nb.told&&PL.ctrl&&nd>220&&nd<1300){nb.told=1;ME.toast('💧 Tu entends une cascade : '+nb.n+' est à '+Math.round(nd*(nb.big?1.8:1)*.45/10)*10+' m')}}
     // le courant du torrent
     if(PL.mode==='walk'&&PL.swimS!=null){const q=X.water(PL.x,PL.y);if(q&&q.fx!=null){const v=q.k==='torrent'?5.5:3;PL.x+=q.fx*v*dt;PL.y+=q.fy*v*dt}}});
-  XT.postDay.push(()=>{if(!st.built)return;U.uT.value=performance.now()/1000%4000;U.uD.value=DAY.dayK*(1-.35*WEATHER.clouds)+.02;U.uF.value.copy(scene.fog.color);U.uZ.value.setRGB(.02+.10*DAY.dayK,.03+.31*DAY.dayK,.07+.6*DAY.dayK).lerp(scene.fog.color,clamp(WEATHER.clouds*.7+WEATHER.rain*.6,0,.9));U.uS.value.copy(sunDir);U.uC.value.copy(sun.color);U.uFog.value=scene.fog.density;
+  XT.postDay.push(()=>{if(!st.built&&!st.f)return;U.uT.value=performance.now()/1000%4000;U.uD.value=DAY.dayK*(1-.35*WEATHER.clouds)+.02;U.uF.value.copy(scene.fog.color);U.uZ.value.setRGB(.02+.10*DAY.dayK,.03+.31*DAY.dayK,.07+.6*DAY.dayK).lerp(scene.fog.color,clamp(WEATHER.clouds*.7+WEATHER.rain*.6,0,.9));U.uS.value.copy(sunDir);U.uC.value.copy(sun.color);U.uFog.value=scene.fog.density;
     for(const S of X.FALLS)if(S.bow){const b=S.bow,dx=b.position.x+S.x-camera.position.x,dz=b.position.z+S.y-camera.position.z,l=Math.hypot(dx,dz)||1;b.rotation.y=Math.atan2(-dx,-dz);const k=-(dx*sunDir.x+dz*sunDir.z)/l;b.material.uniforms.uA.value=.34*sstep(-.1,.6,k)*DAY.dayK*(1-WEATHER.clouds*.8)*sstep(90,260,l)*(sunDir.y<.72?1:.3)}});
   /* lieux à voir et carte */
   for(const S of X.FALLS)POIS.push({name:S.n,icon:'💧',x:X.abs(S,S.pu,0)[0],y:X.abs(S,S.pu,0)[1],h:S.L1+S.H*.35,yaw:S.a+.35,pitch:.12,dist:S.pr*2.6+S.H*1.25,fall:S,txt:'Une chute de '+Math.round((S.L0-S.L1)*.45)+' mètres près de '+(CITIES[S.ci]?CITIES[S.ci].name:'nulle part')+'. On peut se baigner dans le bassin et suivre le torrent jusqu’à l’étang.'});
-  return{on:true,U,st,build,drop,surfM,fallM,rockG,rockM}})();
+  return{on:true,U,st,build,drop,surfM,fallM,partM,bowM,rockG,rockM}})();
 /* pose d'escalade : bras levés, jambes qui cherchent des prises */
 XT.postDay.push(()=>{const PL=ME.PL;if(!(PL.climb>0))return;PL.climb-=.016;if(PL.mode!=='walk')return;const u=ME._d.ME3.userData,t=performance.now()/1000*5.2;if(!u.arms)return;u.arms[0].rotation.z=2.35+Math.sin(t)*.45;u.arms[1].rotation.z=2.35-Math.sin(t)*.45;u.legs[0].rotation.z=.55+Math.sin(t+1)*.4;u.legs[1].rotation.z=.55-Math.sin(t+1)*.4;if(u.knees){u.knees[0].rotation.z=-1-Math.sin(t+1)*.4;u.knees[1].rotation.z=-1+Math.sin(t+1)*.4}});
