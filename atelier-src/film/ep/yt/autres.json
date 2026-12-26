@@ -1,8 +1,18 @@
 [
 {
+"id": "Vingt-monuments",
+"t": "20 monuments GÉANTS dans mon jeu 3D ! Lequel préfères-tu ? | TGV M — Le Monde",
+"d": "Un phare en spirale, un donjon, une fleur haute comme un immeuble, un baobab géant, une queue de baleine, une tour d’aurores… Vingt villes, vingt monuments. Dis-moi ton préféré en commentaire ! Images de mon jeu TGV M — Le Monde (version 3.8).",
+"k": "monuments, villes, architecture, monde ouvert",
+"img": "mini/Vingt-monuments-geants.webp",
+"nom": "20 monuments géants",
+"n": "video/Vingt-monuments-geants.mp4",
+"v": "video/shorts/Vingt-monuments-geants.mp4"
+},
+{
 "id": "Metropole",
 "t": "Métropole, la plus grande ville de mon jeu 3D | TGV M — Le Monde",
-"d": "Des avenues, des centaines de tours, la mairie, la Tour Céleste, le coucher du soleil et la nuit. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des avenues, des centaines de tours, la mairie, la gare, la SYMPHOR n° 1 et la nuit. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "gratte-ciel",
 "img": "mini/villes/Metropole.webp",
 "nom": "Métropole",
@@ -20,7 +30,7 @@
 {
 "id": "Port-Azur",
 "t": "Port-Azur, la grande ville au bord de l’eau | TGV M — Le Monde",
-"d": "La gare, la mairie, le coucher du soleil et la ville la nuit. Son monument : Le Phare d’Azur. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Le centre-ville, la mairie, la gare, la mer et la ville la nuit. Son monument : Le Phare d’Azur. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "port, mer",
 "img": "mini/villes/Port-Azur.webp",
 "nom": "Port-Azur",
@@ -38,7 +48,7 @@
 {
 "id": "Valmont",
 "t": "Valmont, la grande ville du pied des montagnes | TGV M — Le Monde",
-"d": "Le centre-ville, la mairie et la gare d’une ville entourée de forêts. Son monument : Le Belvédère des Cimes. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Le centre-ville et la gare d’une ville entourée de forêts. Son monument : Le Belvédère des Cimes. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "montagne",
 "img": "mini/villes/Valmont.webp",
 "nom": "Valmont",
@@ -47,7 +57,7 @@
 {
 "id": "Bellerive",
 "t": "Bellerive, une ville au bord de l’eau | TGV M — Le Monde",
-"d": "Des avenues, une gare centrale et des quais : bienvenue à Bellerive. Son monument : Le Grand Carillon. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des avenues, une gare centrale et la gare du TGV M : bienvenue à Bellerive. Son monument : Le Grand Carillon. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "fleuve, ville",
 "img": "mini/villes/Bellerive.webp",
 "nom": "Bellerive",
@@ -74,7 +84,7 @@
 {
 "id": "Savane-Royale",
 "t": "Savane-Royale, une ville au milieu de la savane | TGV M — Le Monde",
-"d": "Des girafes et des lions à quelques minutes des gratte-ciel. Son monument : Le Baobab géant. Images de mon jeu TGV M — Le Monde (version 3.8).",
+"d": "Des girafes, des zèbres et des éléphants à quelques minutes des gratte-ciel. Son monument : Le Baobab géant. Images de mon jeu TGV M — Le Monde (version 3.8).",
 "k": "savane, animaux",
 "img": "mini/villes/Savane-Royale.webp",
 "nom": "Savane-Royale",

@@ -218,6 +218,16 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - `build.py` : `LIB` à `LIB4` = retouches de la bibliothèque 3D, posées une seule fois dans chaque page.
 - Calcul du dessin : 37 → 21 ms par image ; logique du jeu : 13,5 → 12,7 ms. Leçon : chercher d'abord ce qui est fait pour rien (`tests/vues/profil.py dessin|jeu`).
 
+### À-coups (3.8t) — ce qui bloquait une image de temps en temps
+- Mesurer : `python3 tests/vues/a_coups.py marche,voiture,campagne,avion` (médiane, p95, p99, pires images et fonctions en cause). **Leçon : en mode régie (`REG`), `performance.now()` est figé** ; les travaux « 3 ms par image » n'y finissent jamais ou d'un coup. La mesure remet la vraie horloge.
+- **Corps légers** (`new/93e_humains.js`, `leger`) : l'ancien corps, caché sous le nouveau, coûtait 25 à 30 ms par personne ; il n'est plus fabriqué (sauf si les corps modernes sont coupés, ou avec `plein:1`).
+- **Intérieurs** : montés en plusieurs images (`B.jobs`, `B.une`, `B.avance(ms)`, `B.fin`) ; `enter` termine ce qui manque. Une nouvelle décoration doit passer par `B.jobs.push(()=>…)`. Une seule façade de magasin par image. Temps de chaque lieu : `tests/vues/interieurs_temps.py`.
+- **Habitants** (`new/99l_habitants.js`) : quatre créés par image, un seul trajet cherché par image.
+- **Itinéraires** (`XIA.startEdge/goalNode/route`) : voies et carrefours rangés par carrés de 600 u, recherche A* ; mêmes réponses que l'ancienne (70 trajets comparés, `tests/live/itineraires.js`), 5 ms → 0,5 ms pour trouver la voie de départ.
+- **Carte du monde** : mise en page seulement quand on l'ouvre. **Panneaux** : 300 objets vérifiés par image au lieu de tout le pays toutes les 20 s.
+- **Filet de sécurité** (`new/99y0_filet.js`) : une position ou un angle invalide reprend la dernière bonne valeur (sinon le personnage et la caméra disparaissaient pour toujours).
+- Page qui ne répond plus sur le banc : `lv.call(c='pile0')` avant, puis `lv.call(c='pile')` donne l'endroit du calcul en cours.
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).
