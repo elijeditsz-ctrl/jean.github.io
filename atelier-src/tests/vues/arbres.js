@@ -1,0 +1,6 @@
+const fs=require('fs');const THREE=require('/tmp/monu/three.min.js');global.THREE=THREE;
+const S=fs.readFileSync('/home/claude/atelier/new/93b_arbres.js','utf8');
+const a=S.indexOf("  const V=(x,y,z)=>new T.Vector3"),b=S.indexOf("  /* ---------- matières : feuilles");
+const code="const T=THREE,TAU=Math.PI*2,LOW=false,HV=false,lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const mergeGeos=L=>L[0];"+S.slice(a,b)+";return SP";
+const SP=new Function('THREE',code)(THREE);
+for(const k of['chene','chene_v','hetre','hetre_v','erable','erable_v','manguier','manguier_v','flamboyant','flamboyant_v','sapinN','sapinN_v','bouleau','acacia']){const g=SP[k].f(900+k.length*17+k.charCodeAt(0)),L=g[1].attributes.position,W=g[0].attributes.position;let lo=9,hi=-9,r=0;const ys=[];for(let i=0;i<L.count;i++){const y=L.getY(i);lo=Math.min(lo,y);hi=Math.max(hi,y);r=Math.max(r,Math.hypot(L.getX(i),L.getZ(i)));ys.push(y)}ys.sort((p,q)=>p-q);const s=4.6*1.2;console.log(k.padEnd(14),'bas',(lo*s).toFixed(1),'5%',(ys[ys.length*.05|0]*s).toFixed(1),'haut',(hi*s).toFixed(1),'rayon',(r*s).toFixed(1),'tri',(g[0].index.count+g[1].index.count)/3)}

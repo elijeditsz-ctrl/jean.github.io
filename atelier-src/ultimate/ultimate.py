@@ -4,10 +4,10 @@ R='/home/claude/jean.github.io/';U='/home/claude/atelier/ultimate/';N='TGV M Le 
 shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 S=D+'1 - TGVM STUDIO/'
 shutil.copytree(R,S,ignore=lambda d,F:[f for f in F if f in('.git','atelier-src','.nojekyll','README.md','video') and (f!='video' or d.rstrip('/').endswith('galerie'))])
-W='https://elijeditsz-ctrl.github.io/jean.github.io/galerie/';n=0
+W='https://elijeditsz-ctrl.github.io/tgvm-videos/';n=0
 for g in os.listdir(S+'galerie'):
     if g.endswith('.html'):
-        p=S+'galerie/'+g;s=open(p,encoding='utf-8').read();n+=len(re.findall(r'(["\'(])video/',s));s=re.sub(r'(["\'(])video/',r'\1'+W+'video/',s);open(p,'w',encoding='utf-8').write(s)
+        p=S+'galerie/'+g;s=open(p,encoding='utf-8').read().replace('../../tgvm-videos/video/','video/');n+=len(re.findall(r'(["\'(])video/',s));s=re.sub(r'(["\'(])video/',r'\1'+W+'video/',s);open(p,'w',encoding='utf-8').write(s)
 shutil.copytree(U+'ext',D+'2 - EXTENSIONS CHROME')
 os.makedirs(D+'3 - DOSSIER RESTE A FAIRE');shutil.copy('/home/claude/atelier/dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf',D+'3 - DOSSIER RESTE A FAIRE/')
 shutil.copy(U+'LISEZ-MOI.txt',D+'LISEZ-MOI.txt')

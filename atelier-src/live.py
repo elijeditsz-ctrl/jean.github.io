@@ -5,14 +5,14 @@ ARGS=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-bloc
 if os.environ.get('JSGC'): ARGS=ARGS[:-1]+['--js-flags=--max-old-space-size=4096 --expose-gc','--enable-precise-memory-info']  # mesure de la mémoire par module
 os.environ.setdefault('CHROMIUM_LAVAPIPE_THREADS','2')  # les deux cœurs pour le dessin
 PORT=int(os.environ.get('LVPORT','8790'));S={'logs':[],'pg':None,'b':None,'ctx':None,'p':None}
-async def load(ed,w=1280,h=720,mobile=False,url=None,extra='',d=1):
+async def load(ed,w=1280,h=720,mobile=False,url=None,extra='',d=1,sans=False):
     if S['b']:
         try: await S['b'].close()
         except Exception: pass
     S['logs']=[];b=await S['p'].chromium.launch(headless=True,args=ARGS,executable_path='/usr/bin/google-chrome');S['b']=b
     ctx=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=d,has_touch=mobile,is_mobile=mobile);S['ctx']=ctx
     init="window.__TEST=1;"+extra;cf='/home/claude/atelier/secret/crea.txt'
-    if os.path.exists(cf): init+="try{localStorage.setItem('tgvm_crea',%s)}catch(e){};"%json.dumps(open(cf).read().strip())
+    if os.path.exists(cf) and not sans: init+="try{localStorage.setItem('tgvm_crea',%s)}catch(e){};"%json.dumps(open(cf).read().strip())
     await ctx.add_init_script(init);pg=await ctx.new_page();S['pg']=pg
     pg.on('console',lambda m:S['logs'].append(f'[{m.type}] {m.text}'[:600]));pg.on('pageerror',lambda e:S['logs'].append('PAGEERROR '+str(e)[:900]))
     if os.environ.get('HSAMP'):
@@ -41,7 +41,11 @@ async def handle(r,w):
             if l.lower().startswith('content-length:'): n=int(l.split(':')[1])
         q=json.loads((await r.readexactly(n)).decode());c=q['c'];pg=S['pg']
         try:
-            if c=='load': o=await load(q.get('ed'),q.get('w',1280),q.get('h',720),q.get('mobile',False),q.get('url'),q.get('extra',''),q.get('d',1))
+            if c=='load': o=await load(q.get('ed'),q.get('w',1280),q.get('h',720),q.get('mobile',False),q.get('url'),q.get('extra',''),q.get('d',1),q.get('sans',False))
+            elif c=='relire':  # recharge la même page (la sauvegarde reste) : pour vérifier une reprise de partie
+                S['logs']=[];await pg.evaluate("()=>{try{__tg.ev('ME._d.saveGame()')}catch(e){}}");await pg.reload(wait_until='load',timeout=600000);t0=time.time()
+                while time.time()-t0<600 and not await pg.evaluate("()=>{const l=document.getElementById('loading');return !l||l.classList.contains('off')||!!window.__tgReady}"): await asyncio.sleep(1)
+                o=f'relu en {time.time()-t0:.0f} s'
             elif c=='js': o=await pg.evaluate(q['code'])
             elif c=='ev': o=await pg.evaluate("async c=>{const r=await __tg.ev(c);try{JSON.stringify(r);return r===undefined?null:r}catch(e){return String(r)}}",q['code'])
             elif c=='shot': o=await shot(q['path'])

@@ -10,4 +10,4 @@ if li and li not in s:
     open(p,'w',encoding='utf-8').write(s)
 p=R+'sw.js';t=open(p).read();t=re.sub(r'tgvm-site-[0-9.a-z]+','tgvm-site-'+sys.argv[1],t);open(p,'w').write(t)
 P
-bash sync.sh "$2" 2>&1 | tail -2
+bash sync.sh "$2" 2>&1 | tail -6

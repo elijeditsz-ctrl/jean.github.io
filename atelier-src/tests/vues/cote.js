@@ -1,0 +1,5 @@
+const fs=require('fs');const J=fs.readFileSync('/home/claude/atelier/jeu.js','utf8');const i=J.indexOf('  const CT=[],CB='),j=J.indexOf('return L};\n',i)+10;const code='(()=>{'+J.slice(i,j)+';return cote})()';
+globalThis.__apres=async W=>{const f=W.ev(code);const C=W.ev('CITIES');let n=0,t0=process.hrtime.bigint(),K={},ov=0,rate={};
+ for(const c of C)for(const B of c.grid.blocks){if(B.type==='vide')continue;for(let si=0;si<4;si++){const L=f(c,B,si);n++;const s=new Set(L.map(e=>e[0].replace(/p\d/,'jard')));for(const k of s)K[k]=(K[k]||0)+1;const M=L.filter(e=>e[0]!=='bollard');for(let a=0;a<M.length;a++)for(let b=a+1;b<M.length;b++)if(Math.abs(M[a][1]-M[b][1])<M[a][3]+M[b][3]-.01&&Math.abs(M[a][2]-M[b][2])<M[a][4]+M[b][4]-.01)ov++}}
+ console.log('trottoirs',n,'ms',Number(process.hrtime.bigint()-t0)/1e6|0,'chevauchements',ov,K);const c=C[8],B=c.grid.blocks.find(b=>b.type==='res');for(let si=0;si<4;si++)console.log(si,JSON.stringify(f(c,B,si).map(e=>[e[0],+e[1].toFixed(1),e[2]])))};
+require('/tmp/monde_seul.js');

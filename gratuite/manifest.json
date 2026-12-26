@@ -2,7 +2,7 @@
  "name": "TGV M — Le Monde (version gratuite)",
  "short_name": "TGV M",
  "description": "Un monde en 3D : villes, trains, métiers et animaux. Version gratuite.",
- "id": "./",
+ "id": "/jean.github.io/gratuite/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

@@ -234,3 +234,12 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - Une extension Chrome charge le jeu trois fois plus lentement que le site (170 s contre 60 s sur le banc) : mêmes fichiers, mais le ramasse-miettes tourne beaucoup plus souvent dans une page d'extension. Mesurer : `tests/vues/chargement_reel.py <url> <s>`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).
 - Banc : 6 Go de mémoire d'échange (`/swapf`) évitent les coupures en ville.
+
+## Les quatre sites (26 décembre 2026)
+
+- **TGVM Studio** (dépôt `jean.github.io`, branche main) reste le site complet. Trois sites séparés sont fabriqués à partir de lui : `tgvm-videos` (galerie, 79 vidéos, images), `tgvm-fichiers` (documents, applications Android, Mes fichiers), `tgvm-jeu` (les 8 éditions). Copies locales : `/home/claude/sites/<nom>`, branche `gh-pages` (GitHub allume le site tout seul sur cette branche).
+- `sites.py` refait les trois dossiers et s'arrête si un texte attendu manque ; `sites.sh "message"` les publie. `sync.sh` et `pub.sh` font tout d'un coup : rien à lancer en plus.
+- Les vidéos ne sont plus dans le Studio (il est passé de 990 à 157 Mo). `galerie/video` y est un raccourci local ignoré par git, vers `sites/tgvm-videos/video` ; les pages publiées lisent `../../tgvm-videos/video/…`. Pour ajouter une vidéo : la mettre dans `galerie/video/…` comme avant, puis `pub.sh`. Limites : 100 Mo par fichier, 1 000 Mo par site (celui des vidéos en est à 853).
+- Les quatre sites ont la même origine : même sauvegarde, même coffre « Mes fichiers ». Donc un `id` différent dans chaque manifeste (avec `"./"` Chrome les prenait pour la même application) et un nom de cache différent dans chaque `sw.js`, qui n'efface que les siens.
+- Un visiteur (ni `tgvm_studio`, ni `tgvm_crea` dans la mémoire de l'appareil) ne voit que la version gratuite sur `tgvm-jeu`, et aucun lien vers TGVM Studio sur `tgvm-videos` et `tgvm-jeu`.
+- Essai à la même adresse que sur GitHub : `python3 /home/claude/sites/serveur.py 8899` (copie dans `tests/vues/serveur_sites.py`), puis `tests/vues/sites.py` (vidéos, liens, identités, caches) et `tests/vues/jeu_seul.py visiteur,toi`.
