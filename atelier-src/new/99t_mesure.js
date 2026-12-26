@@ -3,7 +3,7 @@
    Réglages › 📏 Vitesse du jeu (ou le téléphone) : le résultat en clair, un bouton pour le copier, un autre pour rendre le jeu plus fluide.
    Rien n'est envoyé : tout reste sur l'appareil.
    ===================================================================== */
-const XVIT=(()=>{const D=ME._d,PL=ME.PL,K='tgvm_vitesse_'+XED.k,LS='tgvm_regl_'+XED.k,VER='3.4';let R={};try{R=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const XVIT=(()=>{const D=ME._d,PL=ME.PL,K='tgvm_vitesse_'+XED.k,LS='tgvm_regl_'+XED.k,VER='3.8';let R={};try{R=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
   if(R.v!==VER||!R.z)R={v:VER,d:[],z:{}};
   const LIEU={ville:'🏙 En ville',camp:'🌳 À la campagne',dedans:'🏠 À l’intérieur',train:'🚄 En train ou en métro',route:'🚗 En voiture ou en bus',air:'✈️ En avion',mer:'⛵ En mer'};
   const M={car:'route',bus:'route',train:'train',metro:'train',vapeur:'train',waitTrain:'train',plane:'air',jet:'air',pilot:'air',yacht:'mer',dive:'mer',croisiere:'mer',inside:'dedans',pubIn:'dedans',bizIn:'dedans',grotte:'dedans',roof:'ville'};
@@ -16,7 +16,7 @@ const XVIT=(()=>{const D=ME._d,PL=ME.PL,K='tgvm_vitesse_'+XED.k,LS='tgvm_regl_'+
   const mots=f=>f>=50?['Très fluide','#7ee08f']:f>=32?['Fluide','#7ee08f']:f>=22?['Correct','#f2b33d']:['Ça rame','#ff7a6b'];
   function bilan(){const L=Object.keys(LIEU).filter(k=>R.z[k]&&R.z[k][0]>=6).map(k=>{const z=R.z[k];return{k,f:z[1]/z[0],a:z[2]/z[0]*60}});let s=0,f=0;for(const k in R.z){s+=R.z[k][0];f+=R.z[k][1]}const d=R.d||[];return{L,moy:s>5?f/s:0,s,dem:d.length?Math.round(d.reduce((a,b)=>a+b,0)/d.length):0}}
   const qual=()=>{try{return Q_LABEL[QUALITY]+', image à '+Math.round(RSCALE*100)+' %'}catch(e){return'?'}};
-  function texte(){const b=bilan();return'TGV M 3.4 · '+XED.n+' · démarrage '+b.dem+' s · '+b.L.map(o=>LIEU[o.k].slice(3)+' : '+Math.round(o.f)+' images/s, '+o.a.toFixed(1)+' à-coup(s)/min').join(' · ')+' · qualité '+qual()+' · écran '+innerWidth+'×'+innerHeight+' · '+puce()}
+  function texte(){const b=bilan();return'TGV M 3.8 · '+XED.n+' · démarrage '+b.dem+' s · '+b.L.map(o=>LIEU[o.k].slice(3)+' : '+Math.round(o.f)+' images/s, '+o.a.toFixed(1)+' à-coup(s)/min').join(' · ')+' · qualité '+qual()+' · écran '+innerWidth+'×'+innerHeight+' · '+puce()}
   function alleger(){let r={};try{r=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}for(const k of['far','dens','people','traf','life'])r[k]=Math.max(.4,Math.round((r[k]||1)*8)/10);try{localStorage.setItem(LS,JSON.stringify(r));R.z={};garder();ME.saveGame&&ME.saveGame()}catch(e){}D.toast('🪶 Le jeu redémarre, plus léger. Ta partie est gardée.');setTimeout(()=>location.reload(),900)}
   function ecran(){const b=bilan(),q=mots(b.moy);
     D.openDlg('📏 Vitesse du jeu',XED.ic+' '+XED.n,(b.moy?`<p style="font-size:22px;margin:2px 0 8px"><b style="color:${q[1]}">${q[0]}</b> · ${Math.round(b.moy)} images par seconde</p>`:'<p style="font-size:18px">Joue une minute, puis reviens ici : le jeu se mesure tout seul.</p>')+`<div class="row2"><span>⏱ Démarrage du jeu</span><b>${b.dem?b.dem+' s':'—'}</b></div>`+b.L.map(o=>`<div class="row2"><span>${LIEU[o.k]}</span><b style="color:${mots(o.f)[1]}">${Math.round(o.f)} images/s${o.a>=.5?' · '+Math.round(o.a)+' à-coup'+(o.a>=1.5?'s':'')+' par minute':''}</b></div>`).join('')+`<div class="row2"><span>🖼 Qualité en ce moment</span><b>${qual()}</b></div><p style="color:var(--muted);margin-top:8px">Au-dessus de 30 images par seconde, le jeu est fluide.</p>`,

@@ -196,6 +196,19 @@ Voir `dossier/DOSSIER-RESTE-A-FAIRE-3.4.pdf`. Il reste surtout la grande carte (
 - `live.py` : `JSGC=1` (mémoire exacte après nettoyage), `HSAMP=1` puis commande `hs` (quelles fonctions gardent la mémoire), commande `gc`.
 - `film/ep/monuments_film.py` puis `monuments_site.py` : film « 20 monuments géants » (52 s, large et vertical), monté sur les mesures de la musique, à partir des plans `vN_monu`.
 
+## Étape 38 (26 décembre, caches 3.8r et 3.8s) — rues, trottoirs, façades, boutiques
+- **Trottoirs sans encombre** : `STREETF.cote0/cote(c,B,si)` (93d) donne la liste des objets d'un côté de pâté de maisons ; chaque objet glisse jusqu'à une place libre (`OC`, `RZ`, `RS`, `GLI`, occupation dans `P.oc[si]`). Contrôle : `tests/vues/cote.js` (0 chevauchement sur 102 584 trottoirs). Côtés : 0 et 2 = lampadaires, 1 et 3 = arbres.
+- `new/93e_trottoir.js` : `window.__evite(x,y,…)`, les passants contournent le mobilier (11,7 % de passages à travers un objet avant, 0,3 % après). Contrôle : `tests/live/surroute.js`, `tests/vues/routesuivi.py villes secondes`.
+- `new/93b_arbres.js` : arbres d'avenue au tronc haut (`chene_v`, `hetre_v`, `erable_v`, `manguier_v`, `flamboyant_v`, `sapinN_v`), aussi de loin ; on voit enfin les vitrines dessous.
+- `new/early/15a_facade@16_r_city.js` : halls (`HALL_GLSL`, `hallC`) au pied des tours, étagères sur les murs des boutiques, briques et pierres de taille vraies (`APP` : largeur, hauteur, joint, teintes min et max, relief, couleur du joint, force), grain fin du béton, métal lisse. **Changer la clé de cache** (`fac3`) à chaque retouche du programme.
+- Chaussées `RUEX` (traces, rustines, fissures, plaques, avaloirs), trottoirs `PAVX`, places `PLAX`, grain `FINR`. Ne pas baisser la rugosité dans les traces de roues : la route brille en bandes.
+- `new/98h_nuit_en_ville.js` : la lumière chaude reste au niveau de la rue, rues lumineuses vues du ciel (`UH`), dôme orange au-dessus des villes (`DOME`).
+- `new/97ba_vetements.js` (`XVET`) : vêtements sur cintres (`g`, `cintre`, `rail`) et mannequins habillés (`mannequin(B,x,y,z,cap,tenue,couleurs)`, tenues `robe`, `tee`, `veste`, `jupe`, avant vers +z).
+- Enseignes : `signTexK` réduit la lettre jusqu'à ce que le nom entre en entier.
+- **Voir sans le jeu** (Chrome sans fenêtre, quelques secondes, possible pendant un tournage) : `tests/vues/`. Façades : `facades_fab.py` puis `facades_vue.sh sortie.png "st=N&x=…&z=…&n=1"` ; rues : `rue_maj.py` puis `rue_vue.sh` ; vêtements : `vetements_fab.py` puis `vetements_vue.sh`. Les pages attendent `three.min.js` à côté d'elles (dossiers `/tmp/fac`, `/tmp/rue`, `/tmp/vet`).
+- L'édition ULTIME lisait `dayK`, qui n'existait pas : ses finitions (heure dorée) ne tournaient jamais. C'est `DAY.dayK`.
+- Zone d'échange : après un redémarrage de la machine, `swapon /swapf`.
+
 ## Vidéos et dossier ULTIMATE
 - `film/espace.py` (24 images/s, une vraie image par pas de temps) puis `film/montage.py 24 sortie.mp4`. `film/ville.py nom` (trois images clés par plan avec leur profondeur, `vue` calcule le mouvement de caméra) puis `film/monter.py nom style "Titre" "Sous-titre" sortie.mp4`. Plans dans `film/plans/nom.js`, bandeaux dans `film/plans/nom.txt`. Musique calculée : `son.py`, `son2.py`.
 - `ultimate/ext.py` (extensions Chrome à partir des pages publiées), `ultimate/ultimate.py` (zip complet, arrêt si un secret est trouvé).

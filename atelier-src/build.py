@@ -35,7 +35,30 @@ LIB=[("update:function(e,r){if(e.isGLBufferAttribute)","update:function(e,r,nm){
 ("s.version<e.version&&(!function(e,i,r){const s=i.array,a=i.updateRange;","s.version<e.version&&(s.q?globalThis.__QU(t,e,s):!function(e,i,r){const s=i.array,a=i.updateRange;"),
 ("update:function(t){const n=t.attributes;for(const t in n)e.update(n[t],34962);","update:function(t){const n=t.attributes;for(const q in n)e.update(n[q],34962,q);"),
 ("const e=s.normalized,r=s.itemSize,a=n.get(s);if(void 0===a)continue;const l=a.buffer","const a=n.get(s);if(void 0===a)continue;const e=a.q?!0:s.normalized,r=a.q||s.itemSize,l=a.buffer")]
+# 3.8s : programmes de la carte graphique préparés en parallèle (crochets pour new/99y1_sans_a_coup.js ; sans effet si scene.__asy n'est pas posé)
+# 3.8s : un objet répété déjà branché sur les mêmes tampons ne les rebranche pas à chaque image
+LIB3=[("!0===r.isInstancedMesh&&(_=!0),","!0===r.isInstancedMesh&&(_||c.io!==r||c.im!==n.get(r.instanceMatrix)||c.ic!==(r.instanceColor?n.get(r.instanceColor):null))&&(_=!0,c.io=r,c.im=n.get(r.instanceMatrix),c.ic=r.instanceColor?n.get(r.instanceColor):null),")]
+# 3.8s : objets répétés, seuls les exemplaires montrés sont envoyés (new/early/00s_envois)
+LIB4=[("n.update(t.instanceMatrix,34962),null!==t.instanceColor&&n.update(t.instanceColor,34962)","globalThis.__IR&&globalThis.__IR(t,n),n.update(t.instanceMatrix,34962),null!==t.instanceColor&&n.update(t.instanceColor,34962)")]
+LIB2=[("a.linkProgram(x),t.debug.checkShaderErrors){","a.linkProgram(x),t.debug.checkShaderErrors&&!t.__asy){"),
+("function Pt(t,e,n){!0!==e.isScene&&(e=k);const i=Z.get(t),","function Pt(t,e,n){!0!==e.isScene&&(e=k);const i=Z.get(t),PR=e.__asy&&void 0===i.currentProgram&&globalThis.__PR,"),
+("}else o.uniforms=et.getUniforms(t),t.onBuild(o,f),t.onBeforeCompile(o,f),h=et.acquireProgram(o,l),c.set(l,h),i.uniforms=o.uniforms;const u=i.uniforms;","}else{if(PR&&!PR.place(e.__om?null:n))return null;o.uniforms=et.getUniforms(t),t.onBuild(o,f),t.onBeforeCompile(o,f),f.__asy=PR?1:0;try{h=et.acquireProgram(o,l)}finally{f.__asy=0}c.set(l,h),i.uniforms=o.uniforms}if(PR&&!PR.pret(h,e.__om?null:n))return null;const u=i.uniforms;"),
+("let p=c.currentProgram;!0===u&&(p=Pt(n,e,i));","let p=c.currentProgram;if(!0===u&&(p=Pt(n,e,i),null===p))return c.__version=-1,null;"),
+("this.renderBufferDirect=function(t,e,n,i,r,s){null===e&&(e=k);const a=r.isMesh&&r.matrixWorld.determinant()<0,o=It(t,e,i,r);q.setMaterial(i,a);","this.renderBufferDirect=function(t,e,n,i,r,s){null===e&&(e=this.__om||k);const a=r.isMesh&&r.matrixWorld.determinant()<0,o=It(t,e,i,r);if(null===o)return;q.setMaterial(i,a);")]
 def lib(h,ed):
+    h=h.replace('null===e&&(e=f.__om||k)','null===e&&(e=this.__om||k)') # f est redéfini plus loin dans cette fonction
+    if 'c.io!==r' not in h:
+        for o,n in LIB3:
+            if h.count(o)!=1: print('BIBLIOTHÈQUE',ed,h.count(o),o[:80]);sys.exit(1)
+            h=h.replace(o,n)
+    if 'globalThis.__IR&&' not in h[:700000]:
+        for o,n in LIB4:
+            if h.count(o)!=1: print('BIBLIOTHÈQUE',ed,h.count(o),o[:80]);sys.exit(1)
+            h=h.replace(o,n)
+    if 'PR.place(' not in h:
+        for o,n in LIB2:
+            if h.count(o)!=1: print('BIBLIOTHÈQUE',ed,h.count(o),o[:80]);sys.exit(1)
+            h=h.replace(o,n)
     if 'globalThis.__QZ&&globalThis.__QZ(t,e,nm)' in h: return h
     for o,n in LIB:
         if h.count(o)!=1: print('BIBLIOTHÈQUE',ed,h.count(o),o[:80]);sys.exit(1)

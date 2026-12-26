@@ -45,17 +45,17 @@ function feux(v,dt){const pv=v.pv==null?v.v:v.pv,ac=dt>0?(v.v-pv)/dt:0;v.pv=v.v;
   let t=0;if(v.type!=='bike'){if(v.s<0&&v.tr)t=v.tu||0;else if(v.nx&&v.e.len-v.s<44){const d=wrapA(v.nx.hStart-v.e.hEnd);t=d>.45?1:d<-.45?-1:0;v.tu=t}else v.tu=0}v.cl=t}
 const feuxI=(a,n,v)=>{const o=n*4;a[o]=v.br||0;a[o+1]=v.cl<0?1:0;a[o+2]=v.cl>0?1:0;a[o+3]=v.type==='police'?1:0};
 function poseV(v,x,y,z,a,p,cnt){const vk=v.vk||(v.vk=VKV(v)),m=VM[vk]||VM.sedan,n=cnt[vk]++;if(n>=m.instanceMatrix.count)return;VE.set(0,-a,Math.atan(p));VQ.setFromEuler(VE);VP.set(x,y,z);VS.set(1,1,1);M4.compose(VP,VQ,VS);m.setMatrixAt(n,M4);m.setColorAt(n,LC(v.type==='bike'?v.bc:v.type==='bus'?BUSC[v.ci||0]:v.col));if(m.userData.iL)feuxI(m.userData.iL.array,n,v)}
-let TFN=0;const TAC=new Float32Array(8);
+let TFN=0;const TAC=new Float32Array(16);
 function updateTraffic(dt){simClock+=dt;if(XCARN)XCARN.begin(dt);
-  /* loin de toi (autres villes, autres routes), un véhicule avance une image sur huit, d'un pas huit fois plus long : même circulation, huit fois moins de calcul */
-  TFN=(TFN+1)&7;for(let k=0;k<8;k++)TAC[k]+=dt;const dtL=Math.min(.5,TAC[TFN]);TAC[TFN]=0;
-  for(let i=0,n=vehicles.length;i<n;i++){const v=vehicles[i];if(v.pr)moveV(v,dt,v.type==='bike');else if((i&7)===TFN)moveV(v,dtL,v.type==='bike')}
+  /* loin de toi (autres villes, autres routes), un véhicule avance une image sur seize, d'un pas seize fois plus long : même circulation, seize fois moins de calcul */
+  TFN=(TFN+1)&15;for(let k=0;k<16;k++)TAC[k]+=dt;const dtL=Math.min(.5,TAC[TFN]);TAC[TFN]=0;
+  for(let i=0,n=vehicles.length;i<n;i++){const v=vehicles[i];if(v.pr)moveV(v,dt,v.type==='bike');else if((i&15)===TFN)moveV(v,dtL,v.type==='bike')}
   const far=cs.dist>6500,R=Math.max(1500,cs.dist*3.2),R2=R*R,NR2=(R+320)**2,cnt={};for(const k in VM)cnt[k]=0;
-  if(!far)for(let i=0,n=vehicles.length;i<n;i++){const v=vehicles[i];if(!v.pr&&(i&7)!==TFN)continue;const P=v.s<0&&v.tr?transPt(v.tr,Math.max(0,Math.min(1,(v.s+v.tr.len)/v.tr.len)),VPOS):edgePt(v.e,v.s,v,VPOS);let x=P[0],z=P[1];const a=P[3];
+  if(!far)for(let i=0,n=vehicles.length;i<n;i++){const v=vehicles[i];if(!v.pr&&(i&15)!==TFN)continue;const P=v.s<0&&v.tr?transPt(v.tr,Math.max(0,Math.min(1,(v.s+v.tr.len)/v.tr.len)),VPOS):edgePt(v.e,v.s,v,VPOS);let x=P[0],z=P[1];const a=P[3];
     if(v.type==='bike'){x+=-Math.sin(a)*2.3;z+=Math.cos(a)*2.3}v.wx=x;v.wz=z;v.wy=P[2];v.wa=a;const q=(x-cs.tx)**2+(z-cs.ty)**2;v.pr=q<NR2;if(q>R2){v.vis=false;continue}v.vis=true;if(v===window.__rideHide)continue;
     feux(v,dt);if(window.__vu&&!window.__vu(x,P[2],z,12))continue;/* 3.8 : derrière toi, il roule mais on ne le dessine pas */if(XCARN&&XCARN.put(v,x,P[2]+.34,z,a,P[4]||0,dt))continue;poseV(v,x,P[2]+.34,z,a,P[4]||0,cnt)}
   if(XCARN)XCARN.end(cnt,poseV);
-  for(const k in VM){VM[k].count=cnt[k];VM[k].instanceMatrix.needsUpdate=true;if(VM[k].instanceColor)VM[k].instanceColor.needsUpdate=true;if(VM[k].userData.iL)VM[k].userData.iL.needsUpdate=true}updateLights()}
+  for(const k in VM){const n=Math.min(cnt[k],VM[k].instanceMatrix.count);VM[k].count=n;if(!n)continue;VM[k].instanceMatrix.needsUpdate=true;if(VM[k].instanceColor)VM[k].instanceColor.needsUpdate=true;const a=VM[k].userData.iL;if(a){a.updateRange.offset=0;a.updateRange.count=n*4;a.needsUpdate=true}}updateLights()}
 /* feux tricolores (toutes les villes) */
 const sigPoles=[];for(const n of TN)if(n.sig)for(const e of n.ins){const h=e.hEnd,px=n.x-Math.cos(h)*12.8-Math.sin(h)*8.6,pz=n.y-Math.sin(h)*12.8+Math.cos(h)*8.6;sigPoles.push({n,e,x:px,z:pz,h})}
 const TLMAX=MOBILE?500:1100,/* 3.8o : vrais feux : mât mouluré, boîtier avec casquettes, plaque noire à bord blanc, lentilles rondes (elles restaient blanches : couleurs ignorées) */
@@ -65,10 +65,10 @@ const tlLamp=inst(new THREE.CylinderGeometry(.25,.25,.07,14).rotateZ(Math.PI/2),
 const SPH=new SHash(400);sigPoles.forEach(p=>SPH.add(p.x,p.z,p));let tlKey='',tlNear=[];
 const TLC={R:[SC('#ff2a1f'),SC('#2a0806'),SC('#06200c')],Y:[SC('#2a0806'),SC('#ffb21a'),SC('#06200c')],G:[SC('#2a0806'),SC('#2a1c04'),SC('#3dff74')]};
 let tlT=0;function updateLights(){tlT-=1;if(tlT>0)return;tlT=6;const key=Math.round(cs.tx/150)+','+Math.round(cs.ty/150);if(cs.dist>3000){tlPole.count=tlHead.count=tlLamp.count=0;tlKey='';return}
-  if(key!==tlKey){tlKey=key;tlNear=[];SPH.each(cs.tx,cs.ty,1300,p=>{if(tlNear.length<TLMAX&&(p.x-cs.tx)**2+(p.z-cs.ty)**2<1300*1300)tlNear.push(p)});
+  if(key!==tlKey){tlKey=key;tlNear=[];SPH.each(cs.tx,cs.ty,1300,p=>{if(tlNear.length<TLMAX&&(p.x-cs.tx)**2+(p.z-cs.ty)**2<1300*1300){p.__i=-1;tlNear.push(p)}});
     tlNear.forEach((p,i)=>{setI(tlPole,i,p.x,0,p.z,1,5.6,1);setI(tlHead,i,p.x,6.6,p.z,1,1,1,-p.h);for(let k=0;k<3;k++){const fx=-Math.cos(p.h)*.28,fz=-Math.sin(p.h)*.28;setI(tlLamp,i*3+k,p.x+fx,7.35-k*.72,p.z+fz,1,1,1,-p.h)}});
     tlPole.count=tlHead.count=tlNear.length;tlLamp.count=tlNear.length*3;tlPole.instanceMatrix.needsUpdate=tlHead.instanceMatrix.needsUpdate=tlLamp.instanceMatrix.needsUpdate=true}
-  tlNear.forEach((p,i)=>{const st=sigState(p.n,p.e.axis),c=TLC[st];for(let k=0;k<3;k++)tlLamp.setColorAt(i*3+k,c[k])});if(tlLamp.instanceColor)tlLamp.instanceColor.needsUpdate=true}
+  /* 3.8s : seuls les feux qui changent sont repeints */let ch=false;tlNear.forEach((p,i)=>{const st=sigState(p.n,p.e.axis);if(p.__st===st&&p.__i===i)return;p.__st=st;p.__i=i;ch=true;const c=TLC[st];for(let k=0;k<3;k++)tlLamp.setColorAt(i*3+k,c[k])});if(ch&&tlLamp.instanceColor)tlLamp.instanceColor.needsUpdate=true}
 /* réverbères des villes */
 {const lpM=std('#3f444a',{metalness:.6,roughness:.5}),lhM=std('#fff7da',{emissive:SC('#ffe9b0'),emissiveIntensity:.25});window.__lampM=lhM;for(const c of CITIES){const L=LAMPS.filter(l=>l[3]===c.idx);if(!L.length)continue;const t=c.town,bx=[t.x-t.w/2-100,t.y-t.h/2-100,t.x+t.w/2+100,t.y+t.h/2+100,6,20];
   const lp=instB(new THREE.CylinderGeometry(.2,.28,1,6,1,true).translate(0,.5,0),lpM,L.length,true,bx),/* 3.8l : bras fin, coque sombre et plaque lumineuse mince ; lanterne dans les villes de charme (avant : un gros bloc beige) */an=[1,2,3,5,8,9,11,14,17,19].includes(c.idx)?'B':'A',LG=window.__lampG||(window.__lampG={A:[mergeGeos([new THREE.BoxGeometry(2.5,.17,.17).translate(-1.2,11.12,0),new THREE.BoxGeometry(1.7,.15,.62).translate(-3.05,11.06,0)]),new THREE.BoxGeometry(1.35,.07,.5).translate(-3.1,10.95,0)],B:[mergeGeos([new THREE.BoxGeometry(3.0,.12,.12).translate(-1.5,11.12,0),new THREE.BoxGeometry(.7,.16,.7).translate(-3.05,10.52,0),new THREE.BoxGeometry(.08,.6,.08).translate(-3.05,10.8,0)]),new THREE.BoxGeometry(.52,.86,.52).translate(-3.05,9.96,0)]}),la=instB(LG[an][0],lpM,L.length,false,bx),lh=instB(LG[an][1],lhM,L.length,false,bx);

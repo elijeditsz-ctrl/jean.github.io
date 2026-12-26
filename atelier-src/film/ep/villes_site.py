@@ -12,8 +12,8 @@ def fait(k):
 def cle(c,q): return V.EXTRA[c][0] if q=='x' else 'v%d_%s'%(c,q)
 def date(k):
     d=E+'plans/F_'+k;f=d+('/g.mp4' if LIB[k].get('g') else '/meta.json');return os.path.getmtime(f) if os.path.exists(f) else 0
-def refaire(c):   # pas encore monté, ou un plan a été retourné depuis
-    o=sortie(c);return not os.path.exists(o) or 'monu' in CHOIX[c][0] and max(date(cle(c,q)) for q in CHOIX[c][0] if q in('monu','x','jour'))>os.path.getmtime(o) or 'monu' in CHOIX[c][0] and not date(cle(c,'monu'))
+def refaire(c):   # pas encore monté, un plan manque, ou un plan a été retourné depuis
+    o=sortie(c);D=[date(cle(c,q)) for q in CHOIX[c][0]];return not os.path.exists(o) or min(D)==0 or max(D)>os.path.getmtime(o)
 def sortie(c): return E+'out/villes/%s-TGVM-3.8.mp4'%V.slug(V.NOMS[c])
 def leger(c):
     os.makedirs(G+'video/villes',exist_ok=True);os.makedirs(G+'mini/villes',exist_ok=True);s=V.slug(V.NOMS[c]);o=G+'video/villes/%s.mp4'%s

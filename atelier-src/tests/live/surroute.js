@@ -1,0 +1,7 @@
+/* personnes debout sur la chaussée, hors passages piétons, à moins de R de la caméra */
+(()=>{const R=170,cp=camera.position,out=[];const c=CITIES.find(c=>c.town&&Math.abs(cp.x-c.town.x)<c.town.w/2+50&&Math.abs(cp.z-c.town.y)<c.town.h/2+50);if(!c)return 'pas en ville';const G=c.grid;
+ const pres=(A,v)=>{let b=0,d=1e9;for(let i=0;i<A.length;i++){const e=Math.abs(A[i]-v);if(e<d){d=e;b=i}}return[b,v-A[b]]};
+ const sur=(x,y)=>{const[k,dx]=pres(G.VX,x),[j,dy]=pres(G.HY,y),V=Math.abs(dx)<6.3&&(G.hasV[k]&&(G.hasV[k][dy>0?j:j-1])),H=Math.abs(dy)<6.3&&(G.hasH[j]&&(G.hasH[j][dx>0?k:k-1]));if(!V&&!H)return null;const cz=(V&&!H&&Math.abs(dy)<12.6)||(H&&!V&&Math.abs(dx)<12.6);return[V?'V':'H',cz?'passage':'ROUTE',+dx.toFixed(1),+dy.toFixed(1)]};
+ let nw=0,np=0,nr=0;for(const w of walkers){if(w.st==='inside')continue;if(Math.hypot(w.x-cp.x,w.y-cp.z)>R)continue;nw++;const q=sur(w.x,w.y);if(q){if(q[1]==='passage')np++;else{nr++;out.push(['passant',w.st,q,w.L&&w.L.kind,+(w.f||0).toFixed(2),w.wait|0])}}}
+ let nh=0;const V=new THREE.Vector3();for(const g of ME._d.HUMANS){if(!g.parent||!g.visible)continue;g.getWorldPosition(V);if(Math.hypot(V.x-cp.x,V.z-cp.z)>R||Math.abs(V.y-cp.y)>40)continue;nh++;const q=sur(V.x,V.z);if(q&&q[1]!=='passage')out.push(['perso',g.name||g.userData.id||g.userData.nom||Object.keys(g.userData).slice(0,6).join('/'),q])}
+ return JSON.stringify({ville:c.name,passants:nw,surPassage:np,surRoute:nr,persos:nh,out:out.slice(0,14)})})()

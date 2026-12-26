@@ -19,7 +19,7 @@ if(uNl>.01){float fl=smoothstep(240.,1000.,length(vViewPosition));if(fl>0.){floa
     const b=new THREE.PlaneGeometry(2,1,1,1),g=new THREE.InstancedBufferGeometry();g.index=b.index;g.setAttribute('position',b.attributes.position);const A=new Float32Array(L.length*4),K=new Float32Array(L.length);L.forEach((q,i)=>{A.set(q.slice(0,4),i*4);K[i]=q[4]});g.setAttribute('aP',new THREE.InstancedBufferAttribute(A,4));g.setAttribute('aK',new THREE.InstancedBufferAttribute(K,1));g.instanceCount=L.length;
     const U={uN:NIGHTU,uF:{value:0},uC:{value:0}},m=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,
       vertexShader:`attribute vec4 aP;attribute float aK;uniform float uN,uF,uC;varying vec2 vU;varying float vA;
-void main(){vec3 d=cameraPosition-aP.xyz;float l=max(1.,length(d.xz)),R=aP.w;vec3 r=vec3(d.z,0.,-d.x)/l;vU=vec2(position.x,position.y+.5);vA=aK*uN*(1.+.5*uC)*smoothstep(.45,1.7,l/R)*exp(-l*uF);
+void main(){vec3 d=cameraPosition-aP.xyz;float l=max(1.,length(d.xz)),R=aP.w;vec3 r=vec3(d.z,0.,-d.x)/l;vU=vec2(position.x,position.y+.5);vA=aK*uN*(1.+.5*uC)*smoothstep(.30,1.15,l/R)*exp(-l*uF);
 vec3 p=aP.xyz+r*position.x*R*1.7+vec3(0.,vU.y*R*.72-R*.03,0.);gl_Position=vA<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);}`,
       fragmentShader:`varying vec2 vU;varying float vA;
 void main(){float x=1.-vU.x*vU.x,a=x*x*x*(exp(-vU.y*4.2)-.015)*vA;a=max(0.,a+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012*step(.004,a));gl_FragColor=vec4(vec3(1.,.50,.19)*a*.47,1.);}`});

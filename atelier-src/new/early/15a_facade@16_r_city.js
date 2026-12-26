@@ -83,7 +83,8 @@ vec3 hallC(vec2 p,vec3 rd,float s){float H=6.9,D=12.+h1(s*3.1)*4.;vec3 o=vec3(p.
   return c;}`;
 function facadeMat2(st){const TF=FACADES[st],glassy=st===4||st===6,B=BAYW[st],WR=WINR[st]||WINR[3],fx=v=>v.toFixed(3),rc=(r,g)=>`vec4(${fx(r[0]/256*B)},${fx(g?(1-(r[3]-256)/256)*GF:(1-r[3]/256)*FLOOR)},${fx(r[2]/256*B)},${fx(g?(1-(r[1]-256)/256)*GF:(1-r[1]/256)*FLOOR)})`,noG=WR[1][2]===0,LOB=WR[2]===1&&!noG;
   const m=new THREE.MeshStandardMaterial({map:TF.col,roughnessMap:TF.rm,metalnessMap:TF.rm,bumpMap:TF.bp,bumpScale:.06,roughness:1,metalness:1,envMapIntensity:glassy?1.3:1});
-  const PLA=st===2||st===3||st===7||st===11||st===13||st===9;
+  const APP=st===1||st===12?[.52,.175,.015,.70,1.24,.35,'vec3(.20,.185,.165)',.45]:st===0?[1.62,.76,.012,.90,1.07,.55,'vec3(.05,.042,.03)',.35]:null;
+  const PLA=st===2||st===3||st===7||st===11||st===13||st===9||st===5||st===15||st===16||st===1||st===12;/* 3.8r : béton et école : grain fin (avant : relief de rocher) */
   const LITE=(MOBILE||XED.k==='mobile'||XED.k==='gratuite')&&!XED.heavy,ND=LITE?120:XED.detail?460:260;
   m.onBeforeCompile=sh=>{sh.uniforms.uNight=NIGHTU;Object.assign(sh.uniforms,FACU);sh.uniforms.uWall={value:wallTex};holeUni(sh);
     sh.vertexShader='varying vec3 vFac;varying vec2 vSeed;varying vec3 vHW;varying vec3 vRay;varying vec3 vDim;\n'+sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
@@ -162,7 +163,7 @@ emR+=sk*tv*(.135+.40*pow(1.-c2,2.5)+.08*hh)/* 3.8r : verre plus brillant (.065, 
 if(uNight>.01)emR+=uNight*kF*(1.-step(.5,vFac.z))*vec3(.115,.062,.026)*exp(-vFac.y*.016);/* la nuit : la lueur des rues monte au pied des tours */`:''}
 // usure des murs
 wBm=0.;{float wm=rmT.r*(vFac.z<.5?1.:0.)*(1.-step(.001,revS)),nk=1.-smoothstep(70.,${LITE?'150.':'420.'},nd),age=fract(vSeed.x*.0137+vSeed.y*.0071);vec2 wp=vec2(vFac.x+vDim.z*37.,vFac.y);
-  if(wm>.05){vec4 w1=texture2D(uWall,wp*.034+vSeed.yx*.0031),w2=texture2D(uWall,wp*${PLA?'.47':'.19'}+.37),w3=texture2D(uWall,vec2(wp.x*.05,wp.y*.011)+vSeed*.0017);wBm=(w2.r*.7+w1.a*.3)*wm*nk*${PLA?'.34':'1.'};
+  if(wm>.05){vec4 w1=texture2D(uWall,wp*.034+vSeed.yx*.0031),w2=texture2D(uWall,wp*${PLA||st===0||st===14?'.47':'.19'}+.37),w3=texture2D(uWall,vec2(wp.x*.05,wp.y*.011)+vSeed*.0017);wBm=(w2.r*.7+w1.a*.3)*wm*nk*${st===8?'.08':PLA?'.30':st===0||st===14?'.34':'.85'};${APP?`{/* 3.8r : vraies briques et vraies pierres de taille : rangs croisés, joints fins, chaque bloc a sa teinte */vec2 bq=vec2(wp.x/${fx(APP[0])},wp.y/${fx(APP[1])});float br=floor(bq.y);bq.x+=.5*mod(br,2.);vec2 bi=mod(vec2(floor(bq.x),br),977.),bf=vec2(fract(bq.x)*${fx(APP[0])},fract(bq.y)*${fx(APP[1])});float bp=.004+nd*.0018,bh=fract(sin(dot(bi,vec2(12.9898,78.233)))*43758.5453),jm=(1.-smoothstep(${fx(APP[2])},${fx(APP[2])}+bp,min(min(bf.x,${fx(APP[0])}-bf.x),min(bf.y,${fx(APP[1])}-bf.y))))*clamp(${fx(APP[2]*3)}/bp,0.,1.)${st===0?`*step(${fx(GF)},wp.y)`:''};diffuseColor.rgb*=mix(1.,mix(${fx(APP[3])},${fx(APP[4])},bh),wm*clamp(1.4-bp*${fx(1.2/APP[1])},0.,1.)${st===0?`*step(${fx(GF)},wp.y)`:''});diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*${fx(APP[5])}+${APP[6]},jm*wm*.8);wBm-=jm*wm*${fx(APP[7])};}`:''}
     diffuseColor.rgb*=mix(1.,.74+.52*w2.r,wm*nk*.8)*mix(1.,.86+.28*w1.a,wm);
     float co=smoothstep(.50,.78,w3.g)*(.35+.65*smoothstep(.25,.7,w1.a))*(.25+.75*age);if(!gr){vec4 f=${rc(WR[0],0)};if(side>.5)f.xz=vec2(-9.);float px=fract(vUv.x)*${B.toFixed(2)},py=fract((vFac.y-${GF.toFixed(2)})/${FLOOR.toFixed(2)})*${FLOOR.toFixed(2)};co+=smoothstep(f.y,f.y-.2,py)*smoothstep(-1.2,f.y,py)*max(smoothstep(.5,.0,abs(px-f.x)),smoothstep(.5,.0,abs(px-f.z)))*.8*w3.g;}
     diffuseColor.rgb*=1.-wm*co*${st===4||st===6?'.08':'.34'};
