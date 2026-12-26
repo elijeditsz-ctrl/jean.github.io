@@ -1,5 +1,5 @@
 # titres, descriptions et mots-clés YouTube de la série (25 épisodes)
-LIEN='https://elijeditsz-ctrl.github.io/jean.github.io/'
+LIEN='https://elijeditsz-ctrl.github.io/jean.github.io/gratuite/'  # le public voit la version gratuite, jamais TGVM Studio
 F={
 1:("Bienvenue dans le monde","Un monde immense en 3D : des villes, des montagnes, des trains, des métiers et même l'espace. Voici ce qui t'attend dans la série.","monde ouvert, jeu de vie"),
 2:("Créer ton personnage","Âge, coiffure, yeux, tenue : en une minute, tu crées un personnage qui te ressemble. Et si tu n'as pas d'idée, le bouton « Au hasard » choisit pour toi.","personnage, création de personnage"),

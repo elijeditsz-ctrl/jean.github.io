@@ -42,6 +42,7 @@ footer{color:var(--muted);font-size:13px}
 </main>
 <script src="coffre.js"></script>
 <script>
+try{localStorage.setItem("tgvm_studio","1")}catch(e){}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 (async function(){try{var C=TGVMCoffre;var p=await C.protect();await C.autoSnap();var t=C.saveInfo();var m=Math.round((Date.now()-t)/60000);
 document.getElementById("save").textContent=(t?"💾 Ta partie est enregistrée toute seule (dernière fois "+(m<1?"à l’instant":m<60?"il y a "+m+" min":m<1440?"il y a "+Math.round(m/60)+" h":"le "+new Date(t).toLocaleDateString("fr-FR"))+"). Copie de secours du jour faite.":"💾 Ta partie s’enregistrera toute seule dès que tu joues.")+(p?" Stockage protégé ✓":"")}catch(e){}})();

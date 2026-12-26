@@ -7,7 +7,7 @@ REL=json.load(open(E+'yt/telechargements.json')) if os.path.exists(E+'yt/telecha
 VOIX='Voix de synthèse : Kokoro, voix « Siwis » (CC BY 4.0).'
 def desc(n):
     t,d,k=F.F[n];s=('\n\nÉpisode suivant : %s'%F.F[n+1][0]) if n<25 else ''
-    return d+s+'\n\n▶ Pour essayer le jeu : '+F.LIEN+'\n\n'+VOIX+'\n#TGVM #jeuvideo #3D'
+    return d+s+'\n\n▶ Pour essayer la version gratuite : '+F.LIEN+'\n\n'+VOIX+'\n#TGVM #jeuvideo #3D'
 def tags(n): return F.BASE+', '+F.F[n][2]
 def bloc(i,titre,D,K,img,liens):
     o='<section class="card v" id="%s">'%i
@@ -22,13 +22,13 @@ def page():
     js='<script>addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;var p=b.parentNode.querySelector("pre"),t=p.textContent;function ok(){b.textContent="Copié ✓";setTimeout(function(){b.textContent="Copier"},1600)}function sel(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);try{if(document.execCommand("copy"))ok()}catch(x){}}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,sel);else sel()})</script>'
     b='<body><main><div class="top"><a class="back" href="./">← Galerie</a><h1>Kit YouTube</h1></div><div class="card"><b>Pour mettre une vidéo sur ta chaîne :</b><ol><li>Télécharge la vidéo avec le bouton rose.</li><li>Sur YouTube, touche « Créer », puis « Mettre en ligne une vidéo ».</li><li>Copie ici le titre, la description et les mots-clés, et colle-les.</li><li>Les vidéos verticales se mettent en ligne pareil : YouTube en fait des Shorts tout seul.</li></ol><p class="muted" style="margin:10px 0 0">Un bon rythme : un épisode par jour, à la même heure.</p></div>'
     if os.path.exists(E+'out/chapitres.json'):
-        C=json.load(open(E+'out/chapitres.json'));D='Tout le jeu expliqué en une seule vidéo : du premier pas en ville jusqu’à l’espace.\n\n'+'\n'.join('%s %s'%(a,n) for a,n in C)+'\n\n▶ Pour essayer le jeu : '+F.LIEN+'\n\n'+VOIX+'\n#TGVM #jeuvideo #3D';r=REL.get('grande',{})
+        C=json.load(open(E+'out/chapitres.json'));D='Tout le jeu expliqué en une seule vidéo : du premier pas en ville jusqu’à l’espace.\n\n'+'\n'.join('%s %s'%(a,n) for a,n in C)+'\n\n▶ Pour essayer la version gratuite : '+F.LIEN+'\n\n'+VOIX+'\n#TGVM #jeuvideo #3D';r=REL.get('grande',{})
         b+='<h2>La grande vidéo de 25 minutes</h2>'+bloc('grande','Le guide complet de mon jeu 3D : TGV M — Le Monde (25 épisodes)',D,F.BASE+', guide complet, tutoriel, monde ouvert','mini/serie/grande.webp' if os.path.exists(G+'mini/serie/grande.webp') else '',[(n+(' (%d Mo)'%round(os.path.getsize(G+r[k])/1048576) if k=='n' and os.path.exists(G+r[k]) else ''),r[k]) for n,k in (('Télécharger la vidéo','n'),('Sous-titres (.srt)','s'),('Miniature','m')) if r.get(k)])
     b+='<h2>Les 25 épisodes</h2>'
     for n in range(1,26):
         if not os.path.exists(G+'video/serie/ep%02d.mp4'%n): continue
         r=REL.get('ep%02d'%n,{});b+=bloc('ep%d'%n,F.titre(n),desc(n),tags(n),('mini/yt/miniature-%02d.jpg'%n if os.path.exists(G+'mini/yt/miniature-%02d.jpg'%n) else 'mini/serie/ep%02d.webp'%n),[(x,r[k]) for x,k in (('Vidéo verticale (Short)','v'),('Vidéo normale','n'),('Miniature','m')) if r.get(k)] or [('Vidéo','video/serie/ep%02d.mp4'%n)])
     A=json.load(open(E+'yt/autres.json',encoding='utf-8')) if os.path.exists(E+'yt/autres.json') else []
-    if A: b+='<h2>Les villes et la nature</h2>'+''.join(bloc(a['id'],a['t'],a['d']+'\n\n▶ Pour essayer le jeu : '+F.LIEN+'\n#TGVM #jeuvideo #3D',F.BASE+', '+a['k'],a.get('img',''),[(x,(REL.get(a['id'],{}) or a).get(k)) for x,k in (('Vidéo verticale (Short)','v'),('Télécharger la vidéo','n')) if (REL.get(a['id'],{}) or a).get(k)]) for a in A)
+    if A: b+='<h2>Les villes et la nature</h2>'+''.join(bloc(a['id'],a['t'],a['d']+'\n\n▶ Pour essayer la version gratuite : '+F.LIEN+'\n#TGVM #jeuvideo #3D',F.BASE+', '+a['k'],a.get('img',''),[(x,(REL.get(a['id'],{}) or a).get(k)) for x,k in (('Vidéo verticale (Short)','v'),('Télécharger la vidéo','n')) if (REL.get(a['id'],{}) or a).get(k)]) for a in A)
     open(G+'youtube.html','w',encoding='utf-8').write(tete+css+js+'</head>'+b+'</main></body></html>');print('kit',len(b)//1024,'Ko')
 if __name__=='__main__': page()
