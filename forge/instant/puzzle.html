@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Gemmes</title><style>html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;touch-action:none;font-family:system-ui,sans-serif}canvas{display:block;width:100vw;height:100vh}</style></head>
+<body><canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W=0,H=0,S=1;
+function resize(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.min(W,H)/600}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault();onKey&&onKey(e.key)});addEventListener('keyup',e=>{keys[e.key]=false});
+let state='titre',score=0,best=0,last=performance.now(),tt=0;try{best=+localStorage.getItem('best_'+document.title)||0}catch(e){}
+function saveBest(){if(score>best){best=score;try{localStorage.setItem('best_'+document.title,best)}catch(e){}}}
+function txt(t,x,y,sz,c,al){ctx.fillStyle=c||'#fff';ctx.font='700 '+Math.round(sz*S)+'px system-ui,sans-serif';ctx.textAlign=al||'center';ctx.fillText(t,x,y)}
+function screen(title,sub,hint){ctx.fillStyle='rgba(5,8,20,.72)';ctx.fillRect(0,0,W,H);txt(title,W/2,H/2-40*S,54,'#ffd23f');txt(sub,W/2,H/2+10*S,22,'#fff');txt(hint,W/2,H/2+50*S,16,'#9fb0c8')}
+const parts=[];function boom(x,y,c,n){for(let i=0;i<(n||16);i++){const a=Math.random()*6.28,v=(60+Math.random()*220)*S;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+Math.random()*.4,c})}}
+function drawParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*S*dt;p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=Math.min(1,p.l*2);ctx.fillStyle=p.c;ctx.fillRect(p.x-3*S,p.y-3*S,6*S,6*S)}ctx.globalAlpha=1}
+let onKey=null;
+// Gemmes : échange deux gemmes voisines pour en aligner trois ou plus
+const N=8,COL=[['#ff4d6d','#a8112f'],['#4fb8ff','#1257a8'],['#ffd23f','#b87f00'],['#58d68d','#157a42'],['#b57bff','#5a22a8'],['#ff9a3c','#b04a00']];let G=[],sel=null,anim=0,file=[],coups=0,combo=0,T=0,chute=0,dep=null;
+const D=()=>Math.min(W*.94,H*.80)/N,OX=()=>W/2-D()*N/2,OY=()=>H*.55-D()*N/2+10*S,al=()=>Math.floor(Math.random()*6);
+const neuf=(t,y)=>({t,dy:y||0,s:1});
+function reset(){do{G=Array.from({length:N},()=>Array.from({length:N},()=>neuf(al())))}while(trouver().length||!possible());score=0;coups=30;combo=0;sel=null;state='jeu'}
+function trouver(){const M=new Set();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const g=G[y][x];if(!g)continue;let n=1;while(x+n<N&&G[y][x+n]&&G[y][x+n].t===g.t)n++;if(n>=3)for(let i=0;i<n;i++)M.add(y*N+x+i);n=1;while(y+n<N&&G[y+n][x]&&G[y+n][x].t===g.t)n++;if(n>=3)for(let i=0;i<n;i++)M.add((y+i)*N+x)}return[...M]}
+const ech=(a,b)=>{const t=G[a[1]][a[0]];G[a[1]][a[0]]=G[b[1]][b[0]];G[b[1]][b[0]]=t};
+function possible(){for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(const[dx,dy]of[[1,0],[0,1]]){if(x+dx>=N||y+dy>=N)continue;ech([x,y],[x+dx,y+dy]);const k=trouver().length;ech([x,y],[x+dx,y+dy]);if(k)return true}return false}
+function jouer(a,b){if(chute>0||anim>0)return;ech(a,b);if(!trouver().length){ech(a,b);anim=.18;return}coups--;combo=0;resoudre()}
+function resoudre(){const M=trouver();if(!M.length){if(coups<=0){state='fin';saveBest()}else if(!possible()){for(let y=0;y<N;y++)for(let x=0;x<N;x++)G[y][x].t=al();if(trouver().length)resoudre()}return}combo++;score+=M.length*10*combo;for(const k of M){const x=k%N,y=k/N|0;boom(OX()+(x+.5)*D(),OY()+(y+.5)*D(),COL[G[y][x].t][0],8);G[y][x]=null}for(let x=0;x<N;x++){let v=0;for(let y=N-1;y>=0;y--){if(!G[y][x])v++;else if(v){G[y+v][x]=G[y][x];G[y+v][x].dy-=v;G[y][x]=null}}for(let y=0;y<v;y++)G[y][x]=neuf(al(),-v-.3*y)}chute=.42}
+const cel=e=>{const x=Math.floor((e.clientX-OX())/D()),y=Math.floor((e.clientY-OY())/D());return x>=0&&y>=0&&x<N&&y<N?[x,y]:null};
+addEventListener('pointerdown',e=>{if(state!=='jeu'){reset();return}const c=cel(e);if(!c)return;if(sel&&Math.abs(sel[0]-c[0])+Math.abs(sel[1]-c[1])===1){jouer(sel,c);sel=null}else{sel=c;dep=[e.clientX,e.clientY]}});
+addEventListener('pointermove',e=>{if(!dep||!sel)return;const dx=e.clientX-dep[0],dy=e.clientY-dep[1];if(Math.max(Math.abs(dx),Math.abs(dy))<D()*.45)return;const b=Math.abs(dx)>Math.abs(dy)?[sel[0]+Math.sign(dx),sel[1]]:[sel[0],sel[1]+Math.sign(dy)];if(b[0]>=0&&b[1]>=0&&b[0]<N&&b[1]<N)jouer(sel,b);sel=null;dep=null});addEventListener('pointerup',()=>{dep=null});
+onKey=k=>{if((k===' '||k==='Enter'||k==='r'||k==='R')&&state!=='jeu')reset()};
+function update(dt){anim=Math.max(0,anim-dt);let b=false;for(const r of G)for(const g of r)if(g&&g.dy<0){g.dy=Math.min(0,g.dy+dt*13);b=true}if(chute>0&&!b){chute=0;resoudre()}}
+function gemme(x,y,r,t,k){const c=COL[t],n=[6,4,8,5,3,12][t],g=ctx.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.25,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.beginPath();for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2+(k||0);ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2*S;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(x-r*.25,y-r*.4,r*.28,r*.14,-.6,0,7);ctx.fill()}
+function draw(dt){const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#241a4a');g.addColorStop(1,'#0c3a5a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);const d=D(),ox=OX(),oy=OY();ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(ox-8*S,oy-8*S,d*N+16*S,d*N+16*S);ctx.save();ctx.beginPath();ctx.rect(ox-8*S,oy-8*S,d*N+16*S,d*N+16*S);ctx.clip();for(let y=0;y<N;y++)for(let x=0;x<N;x++){ctx.fillStyle=(x+y)%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.14)';ctx.fillRect(ox+x*d,oy+y*d,d,d)}for(let y=0;y<G.length;y++)for(let x=0;x<N;x++){const q=G[y][x];if(!q)continue;const s=sel&&sel[0]===x&&sel[1]===y;gemme(ox+(x+.5)*d+(anim>0?Math.sin(tt*60)*2*S:0),oy+(y+.5+q.dy)*d,d*(s?.44+.03*Math.sin(tt*9):.40),q.t,s?Math.sin(tt*6)*.15:0);if(s){ctx.strokeStyle='#fff';ctx.lineWidth=3*S;ctx.strokeRect(ox+x*d+3,oy+y*d+3,d-6,d-6)}}ctx.restore();drawParts(dt);
+ if(state!=='titre'){txt('Score '+score,16*S,38*S,28,'#fff','left');txt('Coups '+Math.max(0,coups),W-16*S,38*S,28,'#ffd23f','right');if(combo>1&&chute>0)txt('Combo ×'+combo+' !',W/2,H*.12,34,'#ff9ad5')}
+ if(state==='titre')screen('GEMMES','Aligne trois gemmes de la même couleur','Glisse une gemme vers sa voisine · touche pour jouer');if(state==='fin')screen('BRAVO !','Score '+score+' · record '+best,'Touche l’écran pour rejouer')}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tt+=dt;if(state==='jeu')update(dt);draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>

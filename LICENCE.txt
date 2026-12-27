@@ -1,0 +1,9 @@
+TGV M — Le Monde
+© 2026 Elijahleboss. Tous droits réservés.
+
+Tu peux jouer au jeu sur les sites officiels. Sans l’accord écrit de l’auteur, il est interdit de :
+- copier le jeu, son code, ses images, ses vidéos, ses textes ou ses dessins ;
+- le publier ailleurs, le vendre ou en faire une version modifiée ;
+- enlever cette mention.
+
+Les outils libres utilisés par le jeu (three.js, WebLLM, les polices, etc.) restent à leurs auteurs et gardent leur propre licence.
