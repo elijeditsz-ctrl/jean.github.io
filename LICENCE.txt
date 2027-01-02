@@ -7,3 +7,4 @@ Tu peux jouer au jeu sur les sites officiels. Sans l’accord écrit de l’aute
 - enlever cette mention.
 
 Les outils libres utilisés par le jeu (three.js, WebLLM, les polices, etc.) restent à leurs auteurs et gardent leur propre licence.
+Les habitants sont fabriqués à partir de modèles libres de droits (CC0) : corps, visages et vêtements MakeHuman, animations Mesh2Motion et Quaternius.
